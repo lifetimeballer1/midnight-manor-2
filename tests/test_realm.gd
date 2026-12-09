@@ -188,6 +188,19 @@ func _scene_checks() -> void:
 	check(game._realm_ground.mesh.get_surface_count() == 1, "realm ground is one draw call")
 	var haunt_plane: MeshInstance3D = game._haunt_root.get_node_or_null("OutskirtsGround")
 	check(haunt_plane != null and (haunt_plane.mesh as PlaneMesh).size.x < 200.0, "the haunted ground is trimmed to the outskirts")
+	# The seam apron fills the band between the village and the realm (no moat).
+	check(is_instance_valid(game._realm_apron), "the seam apron is built")
+	if is_instance_valid(game._realm_apron):
+		var apron_box: AABB = game._realm_apron.get_aabb()
+		check(apron_box.size.x >= 74.0 and apron_box.size.z >= 66.0, "the apron spans the whole seam band (%.0f x %.0f)" % [apron_box.size.x, apron_box.size.z])
+		check(game._realm_apron.material_override == game._realm_ground.material_override, "the apron shares the realm ground material")
+		var apron_before: MeshInstance3D = game._realm_apron
+		game.sim.expansions.append("east")
+		game._realm_apron_sync()
+		check(game._realm_apron_inner.end.x >= 60.0, "claiming the east reach grows the seamless footprint")
+		check(game._realm_apron != apron_before, "the apron rebuilds when a reach is claimed")
+		game.sim.expansions.erase("east")
+		game._realm_apron_sync()
 
 	# At home only home-area chunks load; no settlement is close enough to load.
 	game.target = Vector3.ZERO

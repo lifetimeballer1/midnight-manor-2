@@ -31,6 +31,13 @@ const REALM_FAR: float = 460.0
 const REALM_NEAR_BACK: float = 240.0
 const REALM_GRID: float = 4.0
 const REALM_GRID_LOW: float = 8.0
+# The rectangle the realm ground leaves for the village. The seam apron fills the band
+# between the village's authorized footprint and this rectangle, so there is no moat.
+const REALM_SEAM: Rect2 = Rect2(-36.0, -32.0, 72.0, 64.0)
+const APRON_STEP: float = 2.0
+const APRON_BLEND: float = 10.0           # metres over which the apron eases into the realm
+const APRON_LIP_Y: float = 0.02           # meets the village lip's top
+const APRON_LIP_COLOR := Color("8a8a4c")  # the village terrain's edge tone
 const REALM_POLL: float = 0.25
 const REALM_TREE_CHUNKS: int = 36
 const REALM_TREE_CHUNKS_LOW: int = 16
@@ -65,6 +72,8 @@ var realm = null
 var _realm_root: Node3D = null
 var _realm_ground: MeshInstance3D = null
 var _realm_ground_revision: int = -1
+var _realm_apron: MeshInstance3D = null
+var _realm_apron_inner: Rect2 = Rect2()
 var _realm_side: int = 0
 var _realm_step: float = 4.0
 var _realm_heights := PackedFloat32Array()
@@ -119,6 +128,7 @@ func _ready() -> void:
 	_realm_trim_haunt()
 	_realm_build_water()
 	_realm_build_ground()
+	_realm_apron_sync()
 	_realm_build_outskirts()
 	_realm_build_river_works()
 	_realm_build_tree_meshes()
@@ -172,6 +182,7 @@ func _process(delta: float) -> void:
 	_realm_clock += delta
 	if _realm_clock >= REALM_POLL:
 		_realm_clock = 0.0
+		_realm_apron_sync()
 		realm_stream(false)
 
 
@@ -274,7 +285,7 @@ func _realm_build_ground() -> void:
 		for gx in cells:
 			var x0: float = -RealmMap.HALF + float(gx) * step
 			var z0: float = -RealmMap.HALF + float(gz) * step
-			if x0 >= -36.0 and x0 + step <= 36.0 and z0 >= -32.0 and z0 + step <= 32.0:
+			if x0 >= REALM_SEAM.position.x and x0 + step <= REALM_SEAM.end.x and z0 >= REALM_SEAM.position.y and z0 + step <= REALM_SEAM.end.y:
 				continue
 			var a: int = gz * side + gx
 			_realm_indices.append_array([a, a + 1, a + side, a + 1, a + side + 1, a + side])
@@ -340,6 +351,94 @@ func _realm_build_outskirts() -> void:
 	node.material_override = _realm_ground.material_override
 	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_realm_root.add_child(node)
+
+
+# --- Seam apron -------------------------------------------------------------------------------
+# The realm ground leaves REALM_SEAM for the village; the village slab is smaller (and grows
+# with each claimed reach), which used to leave a dark unrendered moat. The apron fills the
+# band: it meets the village lip at APRON_LIP_Y and eases into the realm's own height and
+# colour over APRON_BLEND metres. Rebuilt only when the authorized footprint changes.
+
+func _realm_footprint() -> Rect2:
+	var inner := Rect2(-20.0, -16.0, 40.0, 32.0)
+	for id: String in sim.expansions:
+		if not sim.EXPANSION_PLOTS.has(id):
+			continue
+		var r: Rect2i = sim.EXPANSION_PLOTS[id]["rect"]
+		inner = inner.merge(Rect2(float(r.position.x) * 2.0, float(r.position.y) * 2.0, float(r.size.x) * 2.0, float(r.size.y) * 2.0))
+	return inner
+
+
+func _realm_apron_sync() -> void:
+	var inner: Rect2 = _realm_footprint()
+	if inner == _realm_apron_inner and is_instance_valid(_realm_apron):
+		return
+	_realm_apron_inner = inner
+	_realm_build_apron(inner)
+
+
+func _realm_build_apron(inner: Rect2) -> void:
+	if is_instance_valid(_realm_apron):
+		_realm_apron.queue_free()
+	_realm_apron = null
+	var outer: Rect2 = REALM_SEAM.grow(APRON_STEP)
+	var cols: int = int(outer.size.x / APRON_STEP) + 1
+	var rows: int = int(outer.size.y / APRON_STEP) + 1
+	var vertices := PackedVector3Array()
+	var colors := PackedColorArray()
+	var normals := PackedVector3Array()
+	for gz in rows:
+		for gx in cols:
+			var x: float = outer.position.x + float(gx) * APRON_STEP
+			var z: float = outer.position.y + float(gz) * APRON_STEP
+			var edge: float = _rect_outside_distance(inner, Vector2(x, z))
+			var t: float = smoothstep(0.0, APRON_BLEND, edge)
+			var ground: float = realm.height_at(x, z)
+			var y: float = lerpf(APRON_LIP_Y, ground, t)
+			vertices.append(Vector3(x, y, z))
+			normals.append(Vector3.UP)
+			var realm_colour: Color = realm.ground_color(x, z, 0.0, ground)
+			var colour: Color = APRON_LIP_COLOR.lerp(realm_colour, t)
+			colour.a = lerpf(0.0, realm_colour.a, t)
+			colors.append(_colour_variation(colour, x, z))
+	var indices := PackedInt32Array()
+	for gz in rows - 1:
+		for gx in cols - 1:
+			var x0: float = outer.position.x + float(gx) * APRON_STEP
+			var z0: float = outer.position.y + float(gz) * APRON_STEP
+			var centre := Vector2(x0 + APRON_STEP * 0.5, z0 + APRON_STEP * 0.5)
+			if inner.has_point(centre):
+				continue
+			var a: int = gz * cols + gx
+			indices.append_array([a, a + 1, a + cols, a + 1, a + cols + 1, a + cols])
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = vertices
+	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_COLOR] = colors
+	arrays[Mesh.ARRAY_INDEX] = indices
+	var mesh := ArrayMesh.new()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+	_realm_apron = MeshInstance3D.new()
+	_realm_apron.name = "RealmSeamApron"
+	_realm_apron.mesh = mesh
+	_realm_apron.material_override = _realm_ground.material_override
+	_realm_apron.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_realm_root.add_child(_realm_apron)
+
+
+# 0 inside the rect, else the distance to its nearest edge.
+func _rect_outside_distance(rect: Rect2, point: Vector2) -> float:
+	var dx: float = maxf(maxf(rect.position.x - point.x, point.x - rect.end.x), 0.0)
+	var dz: float = maxf(maxf(rect.position.y - point.y, point.y - rect.end.y), 0.0)
+	return sqrt(dx * dx + dz * dz)
+
+
+# A little patchiness so the apron never reads as one flat wash (deterministic).
+func _colour_variation(colour: Color, x: float, z: float) -> Color:
+	var shade: float = sin(x * 0.37 + z * 0.61) * 0.03 + sin(x * 1.31 - z * 0.87) * 0.02
+	return Color(clampf(colour.r + shade, 0.0, 1.0), clampf(colour.g + shade, 0.0, 1.0),
+		clampf(colour.b + shade * 0.6, 0.0, 1.0), colour.a)
 
 
 # A point on the square of half-size radius, t in 0..1 once around (anticlockwise from the -x,-z
