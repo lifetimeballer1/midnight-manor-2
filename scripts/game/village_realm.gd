@@ -471,6 +471,10 @@ func _realm_outskirt_color(p: Vector2, y: float, slope: float, normal: Vector3) 
 		colour = colour.lerp(Color("e0c27a"), minf(facing * 0.9, 0.22))
 	else:
 		colour = colour.lerp(Color("1d2030"), minf(-facing * 1.1, 0.35))
+	# Distance haze: the far country fades into the sky so the realm reads as
+	# distance, not a wall. Eased in well past the playable edge.
+	var away_haze: float = smoothstep(RealmMap.HALF + 40.0, RealmMap.OUTER_HALF * 0.85, maxf(absf(p.x), absf(p.y)))
+	colour = colour.lerp(Color("39435a"), away_haze * 0.55)
 	colour.a = _realm_wooded(p.x, p.y)
 	return colour
 
@@ -1118,6 +1122,7 @@ func _realm_build_site(site: Dictionary) -> Dictionary:
 	var tier: int = realm.tier_of(site)
 	var plan: Array[Dictionary] = realm.layout(site)
 	var doors: Array[Vector3] = []
+	var spread: float = 0.0
 	for entry: Dictionary in plan:
 		var key: String = model_asset(str(entry["type"]), tier)
 		if not _asset_exists(key):
@@ -1135,6 +1140,28 @@ func _realm_build_site(site: Dictionary) -> Dictionary:
 		model.scale = Vector3.ONE * minf(1.6, (float(entry["size"]) * TILE - 0.15) / maxf(float(dims[0]), float(dims[2])))
 		holder.add_child(_ao_disc(float(entry["size"]) * TILE + 0.9))
 		doors.append(holder.position + holder.basis * Vector3(0, 0, float(entry["size"]) * 1.2))
+		spread = maxf(spread, pos.distance_to(site["centre"]))
+	# A landmark just outside the streets gives each neighbour its own
+	# silhouette from a distance: a watchtower, a bell mast or a beacon,
+	# all in the settlement's own colour.
+	var accent_pos: Vector2 = site["centre"] + Vector2(spread + 4.0, 0.0)
+	var accent_top: float = _realm_footing(root, accent_pos, 0.0, 2.0)
+	var landmark := Node3D.new()
+	landmark.position = Vector3(accent_pos.x, accent_top, accent_pos.y)
+	root.add_child(landmark)
+	var tint: Color = (site["color"] as Color).darkened(0.2)
+	match int(str(site["id"]).hash()) % 3:
+		0:
+			_box(Vector3(2.0, 8.0, 2.0), Vector3(0, 4.0, 0), tint.darkened(0.45), landmark)
+			_box(Vector3(2.8, 0.8, 2.8), Vector3(0, 8.4, 0), Color("2a2a33"), landmark)
+		1:
+			_box(Vector3(1.0, 9.0, 1.0), Vector3(0, 4.5, 0), Color("3a3440"), landmark)
+			_box(Vector3(3.2, 0.5, 3.2), Vector3(0, 9.2, 0), tint, landmark)
+			_box(Vector3(1.4, 1.0, 1.4), Vector3(0, 9.9, 0), Color("d4b275"), landmark)
+		_:
+			_box(Vector3(2.4, 5.0, 2.4), Vector3(0, 2.5, 0), tint.darkened(0.55), landmark)
+			_box(Vector3(0.6, 2.2, 0.6), Vector3(0, 6.0, 0), Color("2a2a33"), landmark)
+			_box(Vector3(1.2, 0.9, 1.2), Vector3(0, 7.4, 0), Color("f0c46e"), landmark)
 	var walkers: Array[Dictionary] = []
 	var count: int = mini(int(site["pop"]) / 2, REALM_WALKERS_LOW if _realm_phone else REALM_WALKERS)
 	var rng := RandomNumberGenerator.new()
