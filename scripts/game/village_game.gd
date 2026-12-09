@@ -4740,7 +4740,20 @@ func _refresh_hud() -> void:
 		if repairable != repair_glow:
 			repair_glow = repairable
 			_paint_ring(repair_all_button, UI.READY if repairable else UI.SLATE, 56.0)
-	hud.text = "Level %d  ·  %d XP" % [sim.village_level(), sim.xp]
+	# Short enough to survive the phone's clipped souls row; the bar is the
+	# XP-to-next-level gauge, so the caption says which level and how near.
+	var level_lower := 0
+	var level_upper := 1
+	for need: Variant in Sim.XP_LEVELS:
+		if sim.xp >= int(need):
+			level_lower = int(need)
+		else:
+			level_upper = int(need)
+			break
+	var level_span: int = maxi(1, level_upper - level_lower)
+	var level_percent: int = int(roundf(100.0 * clampf(float(sim.xp - level_lower), 0.0, float(level_span)) / float(level_span)))
+	hud.text = "Lv %d · %d%%" % [sim.village_level(), level_percent]
+	hud.tooltip_text = "Level %d · %d/%d XP to level %d" % [sim.village_level(), sim.xp - level_lower, level_span, sim.village_level() + 1]
 	needs_label.text = sim.needs.summary(sim)
 	needs_label.add_theme_color_override("font_color", UI.PAPER if sim.needs.hunger == 0.0 else UI.READY)
 	var lower := 0
