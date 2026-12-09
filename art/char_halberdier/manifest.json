@@ -17,7 +17,7 @@
     1.6633214950561523,
     0.5464210510253906
   ],
-  "triangles": 1177,
+  "triangles": 1139,
   "meshes": 3,
   "materials": 1,
   "images": 1,
@@ -35,6 +35,6 @@
     "death": "Death_A",
     "attack": "Melee_2H_Attack_Chop"
   },
-  "sha256": "2ea41567562b9a5cf52f853c2ae955b28bf8a274a2d168d1d47fdff336a50cda",
+  "sha256": "b9e63256c0cd84df2f8a2d99f0b987b4d85fa65bb7ab4c4a3eceafdffb38aa7f",
   "verified": true
 }

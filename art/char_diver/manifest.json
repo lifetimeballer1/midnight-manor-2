@@ -17,7 +17,7 @@
     1.7248719930648804,
     0.6325874328613281
   ],
-  "triangles": 1339,
+  "triangles": 1323,
   "meshes": 3,
   "materials": 2,
   "images": 1,
@@ -35,6 +35,6 @@
     "death": "Death_A",
     "gather": "Fishing_Reeling"
   },
-  "sha256": "cca36486dbc5a3e719c8df618ed929a29b3daf0d10ab43a9f5d6a153c9b628d6",
+  "sha256": "81c7f0e0fd0afb349606b1884b1227353f7977719a8f9173189e7b3eb7ce0b38",
   "verified": true
 }

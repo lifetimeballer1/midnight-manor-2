@@ -1,7 +1,7 @@
 {
   "passed": true,
   "assets": 310,
-  "bytes": 42037720,
+  "bytes": 41954248,
   "records": [
     {
       "asset": "manor_hall_t1",
@@ -1643,224 +1643,224 @@
     },
     {
       "asset": "char_builder",
-      "triangles": 1045,
-      "bytes": 233352,
+      "triangles": 997,
+      "bytes": 229908,
       "passed": true
     },
     {
       "asset": "char_warrior",
-      "triangles": 1167,
-      "bytes": 251112,
+      "triangles": 1119,
+      "bytes": 248192,
       "passed": true
     },
     {
       "asset": "char_archer",
-      "triangles": 1276,
-      "bytes": 278932,
+      "triangles": 1196,
+      "bytes": 273612,
       "passed": true
     },
     {
       "asset": "char_farmer",
-      "triangles": 1005,
-      "bytes": 227048,
+      "triangles": 973,
+      "bytes": 224732,
       "passed": true
     },
     {
       "asset": "char_lumberjack",
-      "triangles": 967,
-      "bytes": 226676,
+      "triangles": 935,
+      "bytes": 224508,
       "passed": true
     },
     {
       "asset": "char_miner",
-      "triangles": 1129,
-      "bytes": 256648,
+      "triangles": 1081,
+      "bytes": 253800,
       "passed": true
     },
     {
       "asset": "char_fisherman",
-      "triangles": 1083,
-      "bytes": 239612,
+      "triangles": 1067,
+      "bytes": 239220,
       "passed": true
     },
     {
       "asset": "char_shepherd",
-      "triangles": 1048,
-      "bytes": 229824,
+      "triangles": 1032,
+      "bytes": 229780,
       "passed": true
     },
     {
       "asset": "char_diver",
-      "triangles": 1339,
-      "bytes": 265944,
+      "triangles": 1323,
+      "bytes": 266020,
       "passed": true
     },
     {
       "asset": "char_sapper",
-      "triangles": 1129,
-      "bytes": 256664,
+      "triangles": 1081,
+      "bytes": 253948,
       "passed": true
     },
     {
       "asset": "char_smelter",
-      "triangles": 1157,
-      "bytes": 246928,
+      "triangles": 1125,
+      "bytes": 245440,
       "passed": true
     },
     {
       "asset": "char_forager",
-      "triangles": 954,
-      "bytes": 222240,
+      "triangles": 938,
+      "bytes": 222132,
       "passed": true
     },
     {
       "asset": "char_miller",
-      "triangles": 965,
-      "bytes": 220336,
+      "triangles": 933,
+      "bytes": 218712,
       "passed": true
     },
     {
       "asset": "char_butcher",
-      "triangles": 1005,
-      "bytes": 230080,
+      "triangles": 957,
+      "bytes": 226476,
       "passed": true
     },
     {
       "asset": "char_haggler",
-      "triangles": 1067,
-      "bytes": 232168,
+      "triangles": 1051,
+      "bytes": 231312,
       "passed": true
     },
     {
       "asset": "char_heartwarden",
-      "triangles": 956,
-      "bytes": 224228,
+      "triangles": 940,
+      "bytes": 223364,
       "passed": true
     },
     {
       "asset": "char_healer",
-      "triangles": 1094,
-      "bytes": 233308,
+      "triangles": 1062,
+      "bytes": 231952,
       "passed": true
     },
     {
       "asset": "char_chorister",
-      "triangles": 1050,
-      "bytes": 228852,
+      "triangles": 1018,
+      "bytes": 228116,
       "passed": true
     },
     {
       "asset": "char_sawyer",
-      "triangles": 1023,
-      "bytes": 224912,
+      "triangles": 975,
+      "bytes": 222348,
       "passed": true
     },
     {
       "asset": "char_woodward",
-      "triangles": 964,
-      "bytes": 224860,
+      "triangles": 948,
+      "bytes": 223896,
       "passed": true
     },
     {
       "asset": "char_halberdier",
-      "triangles": 1177,
-      "bytes": 256908,
+      "triangles": 1139,
+      "bytes": 254372,
       "passed": true
     },
     {
       "asset": "char_pikewoman",
-      "triangles": 1055,
-      "bytes": 245472,
+      "triangles": 1049,
+      "bytes": 245704,
       "passed": true
     },
     {
       "asset": "char_oathsworn",
-      "triangles": 1287,
-      "bytes": 262352,
+      "triangles": 1207,
+      "bytes": 256612,
       "passed": true
     },
     {
       "asset": "char_warden",
-      "triangles": 1223,
-      "bytes": 256384,
+      "triangles": 1159,
+      "bytes": 252096,
       "passed": true
     },
     {
       "asset": "char_squire",
-      "triangles": 1120,
-      "bytes": 245272,
+      "triangles": 1088,
+      "bytes": 243572,
       "passed": true
     },
     {
       "asset": "char_weaponsmith",
-      "triangles": 1149,
-      "bytes": 243812,
+      "triangles": 1117,
+      "bytes": 241708,
       "passed": true
     },
     {
       "asset": "char_armorer",
-      "triangles": 1093,
-      "bytes": 238288,
+      "triangles": 1029,
+      "bytes": 233988,
       "passed": true
     },
     {
       "asset": "char_toolsmith",
-      "triangles": 1293,
-      "bytes": 259780,
+      "triangles": 1213,
+      "bytes": 254144,
       "passed": true
     },
     {
       "asset": "char_mason",
-      "triangles": 962,
-      "bytes": 225560,
+      "triangles": 930,
+      "bytes": 223604,
       "passed": true
     },
     {
       "asset": "char_apprentice",
-      "triangles": 1005,
-      "bytes": 227152,
+      "triangles": 957,
+      "bytes": 224472,
       "passed": true
     },
     {
       "asset": "char_scholar",
-      "triangles": 1106,
-      "bytes": 234140,
+      "triangles": 1058,
+      "bytes": 232264,
       "passed": true
     },
     {
       "asset": "char_leatherworker",
-      "triangles": 1037,
-      "bytes": 231676,
+      "triangles": 979,
+      "bytes": 228272,
       "passed": true
     },
     {
       "asset": "char_ranger",
-      "triangles": 1250,
-      "bytes": 255344,
+      "triangles": 1170,
+      "bytes": 250008,
       "passed": true
     },
     {
       "asset": "char_longbowman",
-      "triangles": 1288,
-      "bytes": 261124,
+      "triangles": 1208,
+      "bytes": 255656,
       "passed": true
     },
     {
       "asset": "char_scout",
-      "triangles": 1073,
-      "bytes": 237256,
+      "triangles": 1057,
+      "bytes": 236708,
       "passed": true
     },
     {
       "asset": "char_mudlark",
-      "triangles": 1089,
-      "bytes": 236124,
+      "triangles": 1073,
+      "bytes": 236556,
       "passed": true
     },
     {
       "asset": "char_tidecaller",
-      "triangles": 1022,
-      "bytes": 230720,
+      "triangles": 1006,
+      "bytes": 230412,
       "passed": true
     }
   ]

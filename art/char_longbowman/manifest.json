@@ -17,7 +17,7 @@
     1.8783279657363892,
     0.6486930847167969
   ],
-  "triangles": 1288,
+  "triangles": 1208,
   "meshes": 3,
   "materials": 1,
   "images": 1,
@@ -35,6 +35,6 @@
     "death": "Death_A",
     "attack": "Ranged_Bow_Draw"
   },
-  "sha256": "6f21a5485b2424f642218294137de98b79f9b5bbb128acbd9fc56cd8c39b5796",
+  "sha256": "46137cc4155cfd8aba638275b6df160538eea5cfc2dfc913357c1294cdb79e23",
   "verified": true
 }

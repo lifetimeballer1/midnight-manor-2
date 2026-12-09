@@ -7463,7 +7463,7 @@
         1.7288280725479126,
         0.6507835388183594
       ],
-      "triangles": 1045,
+      "triangles": 997,
       "meshes": 3,
       "materials": 1,
       "images": 1,
@@ -7481,7 +7481,7 @@
         "death": "Death_A",
         "gather": "Hammering"
       },
-      "sha256": "e6d49bb40e0d957e123d269efddb66dec861e00454e90bbdea1ac70534e26a26",
+      "sha256": "5fa29f02fdebc96b83a4ea95c64c471391202254f0f6fb99d4adb3eeaf362b4d",
       "verified": true
     },
     {
@@ -7504,7 +7504,7 @@
         1.5429961681365967,
         0.5258941650390625
       ],
-      "triangles": 1167,
+      "triangles": 1119,
       "meshes": 4,
       "materials": 1,
       "images": 1,
@@ -7522,7 +7522,7 @@
         "death": "Death_A",
         "attack": "Melee_1H_Attack_Chop"
       },
-      "sha256": "a9175172e87e417f866db9495bb5cffc88d23f18e4c40aa028232fe167483539",
+      "sha256": "a4fde85220e175c1e5c5e03ffb2eba15f93b5a1321c2730712ed137554495e1d",
       "verified": true
     },
     {
@@ -7544,7 +7544,7 @@
         1.7288280725479126,
         0.6486930847167969
       ],
-      "triangles": 1276,
+      "triangles": 1196,
       "meshes": 3,
       "materials": 1,
       "images": 1,
@@ -7562,7 +7562,7 @@
         "death": "Death_A",
         "attack": "Ranged_Bow_Release"
       },
-      "sha256": "8a711b4e2cf0ac9454123fa6b30be1c9ffd31b635eb75fcf54050c26dbce4848",
+      "sha256": "7a209c7be98b4aa7d753b991dd522d1d39932c55071aa28a2b7c65a5b6140bac",
       "verified": true
     },
     {
@@ -7584,7 +7584,7 @@
         1.826513409614563,
         0.8117828369140625
       ],
-      "triangles": 1005,
+      "triangles": 973,
       "meshes": 3,
       "materials": 1,
       "images": 1,
@@ -7602,7 +7602,7 @@
         "death": "Death_A",
         "gather": "Digging"
       },
-      "sha256": "65fa5616a68f18cba4bc9b1e629f041fed7c73e01c970d1ddc97ac2bbcdd4634",
+      "sha256": "d8a5160e7464a5f54bacb310b8d7bae6233c6987cb6f97feaf362051f2c82614",
       "verified": true
     },
     {
@@ -7624,7 +7624,7 @@
         1.7288280725479126,
         0.593048095703125
       ],
-      "triangles": 967,
+      "triangles": 935,
       "meshes": 3,
       "materials": 1,
       "images": 1,
@@ -7642,7 +7642,7 @@
         "death": "Death_A",
         "gather": "Chopping"
       },
-      "sha256": "7eed3672f83bd37f55a5cc13b48be142cdfd255bd00334968a202a80dba1d4ef",
+      "sha256": "f69fdfe009ea57d1e34b55bffd035ea2e4cba12384462d557931bc08b3c7d2cc",
       "verified": true
     },
     {
@@ -7664,7 +7664,7 @@
         1.7248719930648804,
         0.6626510620117188
       ],
-      "triangles": 1129,
+      "triangles": 1081,
       "meshes": 3,
       "materials": 2,
       "images": 1,
@@ -7682,7 +7682,7 @@
         "death": "Death_A",
         "gather": "Pickaxing"
       },
-      "sha256": "722e09cc45d1935405aa5a25c62a6127599cf867a5a51a0c551234ca4a00cfe3",
+      "sha256": "d4ececd9d47d3104a0ab832d5bdf075f1c06bc538995c6491976ef4b3a742348",
       "verified": true
     },
     {
@@ -7704,7 +7704,7 @@
         1.7288280725479126,
         0.6290245056152344
       ],
-      "triangles": 1083,
+      "triangles": 1067,
       "meshes": 3,
       "materials": 1,
       "images": 1,
@@ -7722,7 +7722,7 @@
         "death": "Death_A",
         "gather": "Fishing_Reeling"
       },
-      "sha256": "58e91e5530aa163beef2731a6a8dac828057caa5dcea0138003a88213519c820",
+      "sha256": "7ac858d8efe5ee3deefb9664bb9d416c874dc0c2c79e25e8d3d40fd1815bf2c8",
       "verified": true
     },
     {
@@ -7744,7 +7744,7 @@
         1.744652509689331,
         0.7753982543945312
       ],
-      "triangles": 1048,
+      "triangles": 1032,
       "meshes": 3,
       "materials": 1,
       "images": 1,
@@ -7762,7 +7762,7 @@
         "death": "Death_A",
         "gather": "Working_A"
       },
-      "sha256": "397013e1e3080584d5bce0f3a784aa606e7a69a1a50ac7a586e2ae75527d4693",
+      "sha256": "7d743bddec53ce28b4ccad30a3010d3682f385947a40559053d34207ad6a7ef5",
       "verified": true
     },
     {
@@ -7784,7 +7784,7 @@
         1.7248719930648804,
         0.6325874328613281
       ],
-      "triangles": 1339,
+      "triangles": 1323,
       "meshes": 3,
       "materials": 2,
       "images": 1,
@@ -7802,7 +7802,7 @@
         "death": "Death_A",
         "gather": "Fishing_Reeling"
       },
-      "sha256": "cca36486dbc5a3e719c8df618ed929a29b3daf0d10ab43a9f5d6a153c9b628d6",
+      "sha256": "81c7f0e0fd0afb349606b1884b1227353f7977719a8f9173189e7b3eb7ce0b38",
       "verified": true
     },
     {
@@ -7824,7 +7824,7 @@
         1.7248719930648804,
         0.6626510620117188
       ],
-      "triangles": 1129,
+      "triangles": 1081,
       "meshes": 3,
       "materials": 2,
       "images": 1,
@@ -7842,7 +7842,7 @@
         "death": "Death_A",
         "gather": "Pickaxing"
       },
-      "sha256": "92605bb6e59ae334d111b178e929d9b342b0e8029350478c4c9ed473b4100898",
+      "sha256": "cd15cddf393c6448650d9934b75a4f838f6a85e9a3e15762894a1b8bb6bd2f55",
       "verified": true
     },
     {
@@ -7864,7 +7864,7 @@
         1.7248719930648804,
         0.5878829956054688
       ],
-      "triangles": 1157,
+      "triangles": 1125,
       "meshes": 3,
       "materials": 2,
       "images": 1,
@@ -7882,7 +7882,7 @@
         "death": "Death_A",
         "gather": "Working_B"
       },
-      "sha256": "6fa761c2cde7805e15d48e3e4d020f9513c337de1f1c7e64c1f965f1d0eea945",
+      "sha256": "22e8b768d30c173148a0d02b392b6dcbaf994beafb50a659126b8c716a71ad97",
       "verified": true
     },
     {
@@ -7904,7 +7904,7 @@
         1.7300206422805786,
         0.6325874328613281
       ],
-      "triangles": 954,
+      "triangles": 938,
       "meshes": 3,
       "materials": 1,
       "images": 1,
@@ -7922,7 +7922,7 @@
         "death": "Death_A",
         "gather": "Working_A"
       },
-      "sha256": "972764eac5985203ccbf9911817d9dc3f1e5b6815e9e4f2656538c7eaf091f8d",
+      "sha256": "01f9036602c9aa6b1b5e465af1659f1be7421efac93e7ff7a5adfb36053f2526",
       "verified": true
     },
     {
@@ -7944,7 +7944,7 @@
         1.7288280725479126,
         0.593048095703125
       ],
-      "triangles": 965,
+      "triangles": 933,
       "meshes": 3,
       "materials": 1,
       "images": 1,
@@ -7962,7 +7962,7 @@
         "death": "Death_A",
         "gather": "Sawing"
       },
-      "sha256": "6f9d6b3d433c73c8fdcce7422fc4f943d85b43e432b631ac29a7e2aeeeda2f64",
+      "sha256": "b9fc78164edd7f6065688dfc4dc3cc576bd26f104c5acfebd492e7b474723dda",
       "verified": true
     },
     {
@@ -7984,7 +7984,7 @@
         1.7288280725479126,
         0.593048095703125
       ],
-      "triangles": 1005,
+      "triangles": 957,
       "meshes": 3,
       "materials": 1,
       "images": 1,
@@ -8002,7 +8002,7 @@
         "death": "Death_A",
         "gather": "Chopping"
       },
-      "sha256": "7253ba6262722f47de215f784e31cc4e8f7c18150317cb03e802f5c924721a8f",
+      "sha256": "8ad20f4c73d567e1e0717d53ab5b996351d5005de9e69ff24b9f069097dda14e",
       "verified": true
     },
     {
@@ -8024,7 +8024,7 @@
         1.8038359880447388,
         0.9422264099121094
       ],
-      "triangles": 1067,
+      "triangles": 1051,
       "meshes": 3,
       "materials": 1,
       "images": 1,
@@ -8042,7 +8042,7 @@
         "death": "Death_A",
         "gather": "Use_Item"
       },
-      "sha256": "d8c2a312c1354471cead13b5907a412fd92be7a7e7d75e86e44794b7ffbd9045",
+      "sha256": "5d200fd8a31c40de77990efc53d465343271e6be2ec0ac23a2e52b5a3adcd8a0",
       "verified": true
     },
     {
@@ -8064,7 +8064,7 @@
         1.7300206422805786,
         0.6325874328613281
       ],
-      "triangles": 956,
+      "triangles": 940,
       "meshes": 3,
       "materials": 1,
       "images": 1,
@@ -8082,7 +8082,7 @@
         "death": "Death_A",
         "gather": "Chopping"
       },
-      "sha256": "b4b2bbc6d8d4955c69c7c496a9757c0e590487d595945f9f732bec67d9795b7f",
+      "sha256": "8be95b70d262f9f5bebedf49fe5bee0ae692de7d6bb1dad3c51a4a3c7a1cd944",
       "verified": true
     },
     {
@@ -8104,7 +8104,7 @@
         1.4825477600097656,
         0.6693153381347656
       ],
-      "triangles": 1094,
+      "triangles": 1062,
       "meshes": 3,
       "materials": 1,
       "images": 1,
@@ -8122,7 +8122,7 @@
         "death": "Death_A",
         "gather": "Use_Item"
       },
-      "sha256": "64f10dcb3d15fbced4f018037df079df8ade0afe54bd6f1fb56efd764d15d6b9",
+      "sha256": "86df7e6baf1fc6170ed776aa34fee48bca65b06e44a552aada0e57400abbd79a",
       "verified": true
     },
     {
@@ -8144,7 +8144,7 @@
         1.4825477600097656,
         0.6499176025390625
       ],
-      "triangles": 1050,
+      "triangles": 1018,
       "meshes": 3,
       "materials": 1,
       "images": 1,
@@ -8162,7 +8162,7 @@
         "death": "Death_A",
         "gather": "Use_Item"
       },
-      "sha256": "207a44ede665f5c100ebfa8e548f4f61bf34d46f7a9ca5f71999886703476783",
+      "sha256": "c2024685f2a103ee02d4ac218d2706db1260feb854935f990765584112cae11c",
       "verified": true
     },
     {
@@ -8184,7 +8184,7 @@
         1.7288280725479126,
         0.6507835388183594
       ],
-      "triangles": 1023,
+      "triangles": 975,
       "meshes": 3,
       "materials": 1,
       "images": 1,
@@ -8202,7 +8202,7 @@
         "death": "Death_A",
         "gather": "Sawing"
       },
-      "sha256": "3f54fafb1a6a16d5892656ac56fe3da164486ac47782c915ab872f50f6e7e0ce",
+      "sha256": "fe0773f87916f2063092487e58f7281c600366dfa87d6e4e5fb35e10d688a17d",
       "verified": true
     },
     {
@@ -8224,7 +8224,7 @@
         1.7300206422805786,
         0.6108283996582031
       ],
-      "triangles": 964,
+      "triangles": 948,
       "meshes": 3,
       "materials": 1,
       "images": 1,
@@ -8242,7 +8242,7 @@
         "death": "Death_A",
         "gather": "Chopping"
       },
-      "sha256": "b79c016540324e0fde1df76b9b8331c991fe7331aba04b7b138432790b76b91a",
+      "sha256": "014bc5949714c6e2b2fc24b99c96cc49639df34378b6463e7aac2bd06f774762",
       "verified": true
     },
     {
@@ -8264,7 +8264,7 @@
         1.6633214950561523,
         0.5464210510253906
       ],
-      "triangles": 1177,
+      "triangles": 1139,
       "meshes": 3,
       "materials": 1,
       "images": 1,
@@ -8282,7 +8282,7 @@
         "death": "Death_A",
         "attack": "Melee_2H_Attack_Chop"
       },
-      "sha256": "2ea41567562b9a5cf52f853c2ae955b28bf8a274a2d168d1d47fdff336a50cda",
+      "sha256": "b9e63256c0cd84df2f8a2d99f0b987b4d85fa65bb7ab4c4a3eceafdffb38aa7f",
       "verified": true
     },
     {
@@ -8304,7 +8304,7 @@
         1.5429961681365967,
         0.5258941650390625
       ],
-      "triangles": 1055,
+      "triangles": 1049,
       "meshes": 3,
       "materials": 1,
       "images": 1,
@@ -8322,7 +8322,7 @@
         "death": "Death_A",
         "attack": "Melee_2H_Attack_Chop"
       },
-      "sha256": "f6a3f50d8ef9477a25d83e91e92ef1e6cfb0bf596d4947c932bf02391b6da592",
+      "sha256": "eb6707513274aa08aaa44af0ca21277ca137106435371819a0b580e1e79880aa",
       "verified": true
     },
     {
@@ -8345,7 +8345,7 @@
         1.6633214950561523,
         0.5464210510253906
       ],
-      "triangles": 1287,
+      "triangles": 1207,
       "meshes": 4,
       "materials": 1,
       "images": 1,
@@ -8363,7 +8363,7 @@
         "death": "Death_A",
         "attack": "Melee_1H_Attack_Chop"
       },
-      "sha256": "6867d0b718ba6dbf8d1c20039ef45a48e0ea8dff86fe6952618f67ea1fb0dd03",
+      "sha256": "5014ee6cbc856bcffaca05eb5c83bbf88fe9f74ad47a6edfc226a3bde657811c",
       "verified": true
     },
     {
@@ -8386,7 +8386,7 @@
         1.6633214950561523,
         0.5258941650390625
       ],
-      "triangles": 1223,
+      "triangles": 1159,
       "meshes": 4,
       "materials": 1,
       "images": 1,
@@ -8404,7 +8404,7 @@
         "death": "Death_A",
         "attack": "Melee_1H_Attack_Chop"
       },
-      "sha256": "851277c26c0ef3f0fbfd0e530326df2c1896444ac134944f816c1f2eba03c1b8",
+      "sha256": "01fe4888568d25810a2e62ef199b80fe85acdef50dd2c703622ee90df867d614",
       "verified": true
     },
     {
@@ -8426,7 +8426,7 @@
         1.7248719930648804,
         0.5878829956054688
       ],
-      "triangles": 1120,
+      "triangles": 1088,
       "meshes": 3,
       "materials": 1,
       "images": 1,
@@ -8444,7 +8444,7 @@
         "death": "Death_A",
         "attack": "Melee_1H_Attack_Chop"
       },
-      "sha256": "56795692b1358cd9f99061c0364d1fce49d3b29ed3e9771b5b9b82825ce0c54d",
+      "sha256": "a5b830232cf6f462e03fae30c309a27072519f1b64c1a7c876742aab92cfc3f7",
       "verified": true
     },
     {
@@ -8466,7 +8466,7 @@
         1.6365172863006592,
         0.5577659606933594
       ],
-      "triangles": 1149,
+      "triangles": 1117,
       "meshes": 3,
       "materials": 2,
       "images": 1,
@@ -8484,7 +8484,7 @@
         "death": "Death_A",
         "gather": "Hammering"
       },
-      "sha256": "a3cb6c5b07b0e104540292d1cb2fa89d80555d77d7d0f19f9ab34c46df380ddc",
+      "sha256": "241d2ae31170b3f30e9040e350453893b0881327c70e27f74e28b12fa5360195",
       "verified": true
     },
     {
@@ -8506,7 +8506,7 @@
         1.7248719930648804,
         0.5878829956054688
       ],
-      "triangles": 1093,
+      "triangles": 1029,
       "meshes": 3,
       "materials": 1,
       "images": 1,
@@ -8524,7 +8524,7 @@
         "death": "Death_A",
         "gather": "Hammering"
       },
-      "sha256": "eb6e40a22db321ac82eb7be342299f8c14c4215d05e6b4317f9d9cdfb6f2652d",
+      "sha256": "ffecf61d833e919684a8c4b3dc6e6bceb4d4c9deeecabca14fb79df83077ff1f",
       "verified": true
     },
     {
@@ -8546,7 +8546,7 @@
         1.7248719930648804,
         0.6325874328613281
       ],
-      "triangles": 1293,
+      "triangles": 1213,
       "meshes": 3,
       "materials": 2,
       "images": 1,
@@ -8564,7 +8564,7 @@
         "death": "Death_A",
         "gather": "Working_B"
       },
-      "sha256": "315904f08acd7ba99dd1b8aa3c0dbaa773acdb416ae9599c2e1055cc6bfdade4",
+      "sha256": "f677c8dac6804e4282f336f6df9732a30406da8df6b46354e8ad3bfa3dcd3cbd",
       "verified": true
     },
     {
@@ -8586,7 +8586,7 @@
         1.7288280725479126,
         0.593048095703125
       ],
-      "triangles": 962,
+      "triangles": 930,
       "meshes": 3,
       "materials": 1,
       "images": 1,
@@ -8604,7 +8604,7 @@
         "death": "Death_A",
         "gather": "Hammering"
       },
-      "sha256": "d0b488e7401e1e59e92513e1f798ad5ef6a0b2d54aad49b4883528dbf78dcc08",
+      "sha256": "629cf972ab9a8fe35e112db15963d4daec128c551e2d6f5e40712aa57ceb8142",
       "verified": true
     },
     {
@@ -8625,7 +8625,7 @@
         1.7288280725479126,
         0.6507835388183594
       ],
-      "triangles": 1005,
+      "triangles": 957,
       "meshes": 2,
       "materials": 1,
       "images": 1,
@@ -8643,7 +8643,7 @@
         "death": "Death_A",
         "gather": "Working_A"
       },
-      "sha256": "cf1f8fdc77ccd40c8684c9053b059de3305cda227a72167bae135ad53daeb453",
+      "sha256": "d9599a0aaa772f33c68ad7327c8eea8a989f531d1c1ef426593a524e1fcbfe2f",
       "verified": true
     },
     {
@@ -8665,7 +8665,7 @@
         1.4825477600097656,
         0.59173583984375
       ],
-      "triangles": 1106,
+      "triangles": 1058,
       "meshes": 3,
       "materials": 1,
       "images": 1,
@@ -8683,7 +8683,7 @@
         "death": "Death_A",
         "gather": "Use_Item"
       },
-      "sha256": "93540eb578ec20cd46ef0fd077c7f961960c38ac578ab56429cb2a272edaa5f7",
+      "sha256": "6ac7250222637ef501470e6dabcaad13fa4a012cf53ffe70e1c80c9bea98b28e",
       "verified": true
     },
     {
@@ -8705,7 +8705,7 @@
         1.7288280725479126,
         0.6507835388183594
       ],
-      "triangles": 1037,
+      "triangles": 979,
       "meshes": 3,
       "materials": 1,
       "images": 1,
@@ -8723,7 +8723,7 @@
         "death": "Death_A",
         "gather": "Working_A"
       },
-      "sha256": "c5faa039138cae03fd2746e8c09b5479ee4efc5df496767950774cda0d5ac9bd",
+      "sha256": "07a3121b14d37b7cadd30d84a12d43d18e0a3dbb03392dbb9524b1104db18d35",
       "verified": true
     },
     {
@@ -8745,7 +8745,7 @@
         1.7300206422805786,
         0.6304969787597656
       ],
-      "triangles": 1250,
+      "triangles": 1170,
       "meshes": 3,
       "materials": 1,
       "images": 1,
@@ -8763,7 +8763,7 @@
         "death": "Death_A",
         "attack": "Ranged_Bow_Draw"
       },
-      "sha256": "901b7ca7fd1c94793c2e5513d5ebdcf85440942d8dcf990cca4d24138d664037",
+      "sha256": "3c7c977a3e9ac391469eda1833094f4f3856cd69c275b6b91d9712ab9272ed39",
       "verified": true
     },
     {
@@ -8785,7 +8785,7 @@
         1.8783279657363892,
         0.6486930847167969
       ],
-      "triangles": 1288,
+      "triangles": 1208,
       "meshes": 3,
       "materials": 1,
       "images": 1,
@@ -8803,7 +8803,7 @@
         "death": "Death_A",
         "attack": "Ranged_Bow_Draw"
       },
-      "sha256": "6f21a5485b2424f642218294137de98b79f9b5bbb128acbd9fc56cd8c39b5796",
+      "sha256": "46137cc4155cfd8aba638275b6df160538eea5cfc2dfc913357c1294cdb79e23",
       "verified": true
     },
     {
@@ -8825,7 +8825,7 @@
         1.8783279657363892,
         0.6290245056152344
       ],
-      "triangles": 1073,
+      "triangles": 1057,
       "meshes": 3,
       "materials": 1,
       "images": 1,
@@ -8843,7 +8843,7 @@
         "death": "Death_A",
         "gather": "Use_Item"
       },
-      "sha256": "b59dd5cf2f732fc0ffd7e3271db5d6eb1ffd2bdf0bb2c294d8cecc19b7c0e7e0",
+      "sha256": "fe903114cb22bad6c85715ba3afc7b70f5b6385e0ce0db6f21952e01d6410528",
       "verified": true
     },
     {
@@ -8865,7 +8865,7 @@
         1.7300206422805786,
         0.6325874328613281
       ],
-      "triangles": 1089,
+      "triangles": 1073,
       "meshes": 3,
       "materials": 1,
       "images": 1,
@@ -8883,7 +8883,7 @@
         "death": "Death_A",
         "gather": "Working_A"
       },
-      "sha256": "6a392af50e1707d2472d159c9239b2283ef7eedd411b5b147add4fccad800eab",
+      "sha256": "bf77e700ac676b30cd2af629b881fb07be5de2633e624ff870d8eecdc5298072",
       "verified": true
     },
     {
@@ -8905,7 +8905,7 @@
         1.7300206422805786,
         0.5910453796386719
       ],
-      "triangles": 1022,
+      "triangles": 1006,
       "meshes": 3,
       "materials": 1,
       "images": 1,
@@ -8923,7 +8923,7 @@
         "death": "Death_A",
         "gather": "Use_Item"
       },
-      "sha256": "40badd53fbf501e342cb92c0668790abcfd20d6020437ba56941380faadf1431",
+      "sha256": "fa74f38c1945985ee1dbe3a0030988ebaee37e21c948d0209e2af9b8477cb81e",
       "verified": true
     }
   ]

@@ -17,7 +17,7 @@
     1.8038359880447388,
     0.9422264099121094
   ],
-  "triangles": 1067,
+  "triangles": 1051,
   "meshes": 3,
   "materials": 1,
   "images": 1,
@@ -35,6 +35,6 @@
     "death": "Death_A",
     "gather": "Use_Item"
   },
-  "sha256": "d8c2a312c1354471cead13b5907a412fd92be7a7e7d75e86e44794b7ffbd9045",
+  "sha256": "5d200fd8a31c40de77990efc53d465343271e6be2ec0ac23a2e52b5a3adcd8a0",
   "verified": true
 }
