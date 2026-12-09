@@ -704,9 +704,81 @@ func _realm_build_tree_meshes() -> void:
 	spire.radial_segments = 7
 	spire.rings = 5
 	_realm_tree_part(poplar, spire, Transform3D(Basis(), Vector3(0, 2.0, 0)), Color.WHITE, 0.7, 3.3)
-	_realm_tree_meshes = [pine.commit(), round.commit(), reeds.commit(), rock.commit(), bush.commit(), poplar.commit()]
+	# Blender-made species (realm_art/nature) replace the broadleaf and poplar
+	# shapes at the same indices, so tree kinds, positions and counts are
+	# unchanged; only the mesh drawn for them differs.
+	var round_mesh: Mesh = round.commit()
+	var poplar_mesh: Mesh = poplar.commit()
+	var oak: Mesh = _realm_nature_mesh("gothic_oak.glb", 2.6, round_mesh)
+	var cypress: Mesh = _realm_nature_mesh("dark_cypress.glb", 3.2, poplar_mesh)
+	_realm_tree_meshes = [pine.commit(), oak, reeds.commit(), rock.commit(), bush.commit(), cypress]
 	_realm_tree_material = ShaderMaterial.new()
 	_realm_tree_material.shader = preload("res://shaders/realm_trees.gdshader")
+
+
+# A Blender-made nature model as one flat-shaded, vertex-coloured mesh, scaled to a
+# target height so it fits the realm tree envelope. Materials become vertex colours
+# because the realm tree shader reads COLOR. Falls back to the procedural mesh when
+# the asset is absent or empty (headless runs without the art still work).
+func _realm_nature_mesh(file: String, target_height: float, fallback: Mesh) -> Mesh:
+	var path: String = "res://realm_art/nature/" + file
+	if not ResourceLoader.exists(path):
+		return fallback
+	var packed: PackedScene = load(path)
+	if packed == null:
+		return fallback
+	var scene: Node = packed.instantiate()
+	var parts: Array = []
+	_nature_parts(scene, Transform3D(), parts)
+	if parts.is_empty():
+		scene.free()
+		return fallback
+	var bounds := AABB()
+	var first := true
+	for entry: Array in parts:
+		var box: AABB = (entry[1] as Transform3D) * (entry[0] as MeshInstance3D).get_aabb()
+		bounds = box if first else bounds.merge(box)
+		first = false
+	var fit := Transform3D(Basis.from_scale(Vector3.ONE * (target_height / maxf(bounds.size.y, 0.001))),
+		Vector3(0.0, -bounds.position.y * (target_height / maxf(bounds.size.y, 0.001)), 0.0))
+	var tool := SurfaceTool.new()
+	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for entry: Array in parts:
+		var part: MeshInstance3D = entry[0]
+		var xform: Transform3D = fit * (entry[1] as Transform3D)
+		var mesh: Mesh = part.mesh
+		for surface in mesh.get_surface_count():
+			var material: Material = part.get_active_material(surface)
+			var tint: Color = Color.WHITE
+			if material is BaseMaterial3D:
+				tint = (material as BaseMaterial3D).albedo_color
+			var arrays: Array = mesh.surface_get_arrays(surface)
+			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+			var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+			for corner in indices.size():
+				var index: int = indices[corner]
+				var at: Vector3 = xform * points[index]
+				var facet: int = corner / 3
+				var vary: float = 0.94 + 0.12 * fposmod(sin(float(facet) * 12.9898 + at.y * 4.1) * 43758.5453, 1.0)
+				var shade: float = lerpf(0.7, 1.0, smoothstep(0.0, target_height, at.y)) * vary
+				tool.set_color(Color(minf(tint.r * shade, 1.0), minf(tint.g * shade, 1.0), minf(tint.b * shade, 1.0)))
+				tool.set_normal((xform.basis * normals[index]).normalized())
+				tool.add_vertex(at)
+	scene.free()
+	var made: ArrayMesh = tool.commit()
+	return made if made != null and made.get_surface_count() > 0 else fallback
+
+
+# Every MeshInstance3D under a scene with its transform relative to that scene.
+func _nature_parts(node: Node, xform: Transform3D, out: Array) -> void:
+	if node is MeshInstance3D and (node as MeshInstance3D).mesh != null:
+		out.append([node, xform])
+	for child: Node in node.get_children():
+		var child_xform: Transform3D = xform
+		if child is Node3D:
+			child_xform = xform * (child as Node3D).transform
+		_nature_parts(child, child_xform, out)
 
 
 # Adds one primitive to a tree mesh: colour shaded from 60% at height low to full at height high,
