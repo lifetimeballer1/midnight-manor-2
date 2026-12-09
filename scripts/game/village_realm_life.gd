@@ -47,6 +47,49 @@ func _ready() -> void:
 	if realm == null:
 		return
 	_realm_sync_outposts()
+	# Vassal defenders are temporary: a save made mid-raid must not leave
+	# them in the village for ever.
+	_dismiss_vassal_defenders()
+
+
+# Sworn neighbours answer the horn: they lend fighters while the manor is
+# under threat and take them home afterwards.
+var _vassal_defenders: Array[int] = []
+var _raid_was_active: bool = false
+
+
+func _vassal_defence_tick() -> void:
+	var active: bool = sim.raid_active or sim.raid_warning
+	if active and not _raid_was_active:
+		_call_vassal_defenders()
+	elif not active and _raid_was_active:
+		_dismiss_vassal_defenders()
+	_raid_was_active = active
+
+
+func _call_vassal_defenders() -> void:
+	_vassal_defenders.clear()
+	for site: Dictionary in realm.settlements:
+		if not bool(site["vassal"]):
+			continue
+		for guard in 2:
+			sim._add_unit("warrior")
+			var unit: Dictionary = sim.units.back()
+			unit["vassal_of"] = str(site["id"])
+			_vassal_defenders.append(int(unit["id"]))
+	if not _vassal_defenders.is_empty():
+		sim.notice = "Your sworn neighbours send %d defenders." % _vassal_defenders.size()
+
+
+func _dismiss_vassal_defenders() -> void:
+	var leaving: Dictionary = {}
+	for id: int in _vassal_defenders:
+		leaving[id] = true
+	_vassal_defenders.clear()
+	for index in range(sim.units.size() - 1, -1, -1):
+		var unit: Dictionary = sim.units[index]
+		if leaving.has(int(unit["id"])) or unit.has("vassal_of"):
+			sim.units.remove_at(index)
 
 
 func _process(delta: float) -> void:
@@ -57,6 +100,7 @@ func _process(delta: float) -> void:
 		_realm_event(event)
 	_vale_check()
 	_realm_sync_outposts()
+	_vassal_defence_tick()
 	var moving: float = delta if started and not sim.paused else 0.0
 	_realm_move_travellers(moving)
 	_realm_move_warband(moving)
@@ -71,7 +115,7 @@ func _realm_event(event: Dictionary) -> void:
 		"attitude":
 			sim.notice = "%s is now %s." % [name, event["attitude"]]
 		"trader":
-			_realm_send_traveller(site, "char_haggler", _realm_trader_arrives.bind(name))
+			_realm_send_traveller(site, "char_haggler", _realm_trader_arrives.bind(name, str(site["id"])))
 		"scout":
 			_realm_send_traveller(site, "char_scout", func() -> void: sim.notice = "A scout from %s is watching the manor's border." % name)
 		"outpost_lost":
@@ -90,6 +134,26 @@ func _realm_event(event: Dictionary) -> void:
 			sim.notice = "%s swears to the manor. Its land is yours, and every workplace yields %d%% more." % [name, int(Sim.VALE_BONUS * 100.0)]
 		"raid_lost":
 			sim.notice = "The warband was beaten back at %s." % name
+		"trade":
+			# The realm already moved its stock; apply the manor's side once.
+			var spent: Array[String] = []
+			for resource: String in event.get("cost", {}):
+				var paid: int = int(event["cost"][resource])
+				sim._spend({resource: float(paid)})
+				spent.append("-%d %s" % [paid, resource.capitalize()])
+			var earned: Array[String] = []
+			for resource: String in event.get("loot", {}):
+				var banked: int = sim._bank(resource, float(event["loot"][resource]))
+				if banked > 0:
+					earned.append("+%d %s" % [banked, resource.capitalize()])
+			sim.notice = "Caravan from %s: %s %s." % [name, " ".join(PackedStringArray(spent)), " ".join(PackedStringArray(earned))]
+		"tithe":
+			var gained: Array[String] = []
+			for resource: String in event.get("loot", {}):
+				var banked: int = sim._bank(resource, float(event["loot"][resource]))
+				if banked > 0:
+					gained.append("+%d %s" % [banked, resource.capitalize()])
+			sim.notice = "%s pays its tithe: %s." % [name, " ".join(PackedStringArray(gained))]
 		"catch":
 			var food: int = sim._bank("food", float(event["loot"]["food"]))
 			if food > 0:
@@ -97,7 +161,13 @@ func _realm_event(event: Dictionary) -> void:
 	_realm_refresh_card()
 
 
-func _realm_trader_arrives(name: String) -> void:
+func _realm_trader_arrives(name: String, id: String) -> void:
+	# A standing order settles first; the realm moves the goods and the
+	# "trade" event below applies the manor's side once.
+	var offer: Dictionary = realm.trade_offer(id)
+	if not offer.is_empty() and sim._affordable(offer["cost"]):
+		realm.execute_trade(id)
+		return
 	var gained: Array[String] = []
 	for resource: String in RealmMap.TRADER_GIFT:
 		var banked: int = sim._bank(resource, float(RealmMap.TRADER_GIFT[resource]))
@@ -343,6 +413,32 @@ func _realm_site_card() -> void:
 	if mood == "sworn":
 		ui.body("Sworn to the manor. Its land is yours, and it keeps growing under your banner.", side_content, 12)
 		return
+	# Trade: friendly neighbours run caravans; the manor sets what the next one carries.
+	ui.heading("TRADE", side_content)
+	var trade_why: String = realm.trade_reason(str(site["id"]))
+	var order: Dictionary = site["order"]
+	for ware: Dictionary in realm.trade_wares(str(site["id"])):
+		var resource: String = str(ware["resource"])
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 4)
+		side_content.add_child(row)
+		var text := Label.new()
+		text.text = "%s · %d kept" % [resource.capitalize(), int(ware["stock"])]
+		text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		text.add_theme_font_size_override("font_size", 13)
+		row.add_child(text)
+		var sell: Button = ui.command_button("Sell %.1f" % float(ware["sell"]), _realm_trade_order.bind(str(site["id"]), "sell", resource), row, 40.0)
+		sell.disabled = not trade_why.is_empty()
+		sell.tooltip_text = "The next caravan buys up to %d for gold." % RealmMap.TRADE_CAPACITY
+		var buy: Button = ui.command_button("Buy %.1f" % float(ware["buy"]), _realm_trade_order.bind(str(site["id"]), "buy", resource), row, 40.0)
+		buy.disabled = not trade_why.is_empty()
+		buy.tooltip_text = "The next caravan sells up to %d for gold." % RealmMap.TRADE_CAPACITY
+	if str(order.get("mode", "")).is_empty():
+		ui.body(trade_why if not trade_why.is_empty() else "No standing order: the next caravan carries nothing.", side_content, 12)
+	else:
+		ui.body("Next caravan: %s %d %s · traded %d of %d today." % [str(order["mode"]).capitalize(), int(order["qty"]), str(order["resource"]).capitalize(), int(float(site["traded"])), int(RealmMap.TRADE_DAILY_CAP)], side_content, 12)
+		var clear: Button = ui.command_button("Clear Order", _realm_trade_clear.bind(str(site["id"])), side_content, 40.0)
+		clear.tooltip_text = "The caravan carries nothing until a new order is set."
 	var hint: Dictionary = {
 		"friendly": "Friendly. Their traders bring Gold to the manor's edge.",
 		"wary": "Wary. Pressing borders will sour them; gifts will warm them.",
@@ -411,6 +507,18 @@ func _realm_fish_card() -> void:
 	button.disabled = not reason.is_empty()
 	button.tooltip_text = reason
 	ui.body(reason if not reason.is_empty() else "Outposts: %d of %d" % [realm.outposts.size(), RealmMap.OUTPOST_MAX], side_content, 12)
+
+
+func _realm_trade_order(id: String, mode: String, resource: String) -> void:
+	if realm.set_trade_order(id, mode, resource, RealmMap.TRADE_CAPACITY):
+		sim.notice = "Standing order set: %s %s on the next caravan." % [mode, resource]
+	_realm_refresh_card()
+	_refresh_hud()
+
+
+func _realm_trade_clear(id: String) -> void:
+	realm.clear_trade_order(id)
+	_realm_refresh_card()
 
 
 func _realm_gift(id: String) -> void:

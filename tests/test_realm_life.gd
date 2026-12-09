@@ -181,6 +181,22 @@ func _scene_checks() -> void:
 	game._enter_village()
 	game.set_process(false)
 	check(game.has_method("realm_tap"), "the realm life layer is in the scene")
+	# A sworn neighbour lends two defenders while the horn sounds, and takes
+	# them home afterwards; a mid-raid save cannot leak them.
+	game.realm.settlements[1]["vassal"] = true
+	var before: int = game.sim.units.size()
+	game.sim.raid_warning = true
+	game._vassal_defence_tick()
+	check(game.sim.units.size() == before + 2, "a sworn neighbour sends two defenders")
+	check(game.sim.units.back().has("vassal_of"), "lent defenders are tagged")
+	game.sim.raid_warning = false
+	game._vassal_defence_tick()
+	check(game.sim.units.size() == before, "lent defenders go home when the horn stops")
+	game.sim._add_unit("warrior")
+	game.sim.units.back()["vassal_of"] = "briar"
+	game._dismiss_vassal_defenders()
+	check(game.sim.units.size() == before, "stray vassal defenders are cleared on load")
+	game.realm.settlements[1]["vassal"] = false
 
 	# A tap on a settlement opens its card; raid needs fighters and supplies.
 	var site: Dictionary = game.realm.settlements[0]
