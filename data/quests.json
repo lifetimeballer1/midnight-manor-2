@@ -1195,6 +1195,54 @@
     "log": "The Market Row opens with scales on the corner and a Haggler who knows every price in the county."
   },
   {
+    "id": "long-table",
+    "name": "The Long Table",
+    "act": 5,
+    "giver": "Issa the chart-keeper",
+    "text": "Five chairs, one table. Raise a Market so a friendly neighbour's caravan has somewhere to unload.",
+    "objectives": [
+      {
+        "id": "one-market",
+        "kind": "build",
+        "text": "Market standing: 1",
+        "type": "market",
+        "count": 1
+      }
+    ],
+    "xp": 150,
+    "insight": 10,
+    "reputation": 1,
+    "rewards": {
+      "gold": 120
+    },
+    "unlocks": [],
+    "flavor": "Issa unrolled the chart across three chairs and let the fourth hold the salt."
+  },
+  {
+    "id": "salt-and-terms",
+    "name": "Salt and Terms",
+    "act": 5,
+    "giver": "Rue",
+    "text": "Their goodwill has a price and the price has small print. Deliver the gold and read the terms twice.",
+    "objectives": [
+      {
+        "id": "terms-gold",
+        "kind": "deliver_resources",
+        "text": "Gold delivered: 200",
+        "resource": "gold",
+        "amount": 200
+      }
+    ],
+    "xp": 150,
+    "insight": 10,
+    "reputation": 1,
+    "rewards": {
+      "food": 150
+    },
+    "unlocks": [],
+    "flavor": "Rue reads contracts the way other people read weather: quickly, and with one eye on the door."
+  },
+  {
     "id": "west-of-the-chalk",
     "name": "West of the Chalk",
     "act": 6,
@@ -1452,6 +1500,30 @@
     "log": "Three new stools filled, three primers opened. Tam chalked the roll himself: the school is a school now."
   },
   {
+    "id": "horn-in-answer",
+    "name": "Horn in Answer",
+    "act": 7,
+    "giver": "Old Bell",
+    "text": "A hostile neighbour never knocks twice. Break their raid and leave your gate standing.",
+    "objectives": [
+      {
+        "id": "answer-raid",
+        "kind": "survive_raid",
+        "text": "Survive the raid: 1",
+        "count": 1
+      }
+    ],
+    "xp": 220,
+    "insight": 15,
+    "reputation": 2,
+    "rewards": {
+      "gold": 200,
+      "wood": 150
+    },
+    "unlocks": [],
+    "flavor": "Old Bell rang once for the warning and twice for the answer."
+  },
+  {
     "id": "the-bell-remembers",
     "name": "The Bell Remembers",
     "act": 8,
@@ -1581,6 +1653,29 @@
         }
       }
     ]
+  },
+  {
+    "id": "weighted-oath",
+    "name": "The Weighted Oath",
+    "act": 8,
+    "giver": "Pale Envoy",
+    "text": "A vassal kneels with both knees or not at all. Take one oath and let their banner keep its colour.",
+    "objectives": [
+      {
+        "id": "one-oath",
+        "kind": "vassals",
+        "text": "Sworn neighbours: 1",
+        "count": 1
+      }
+    ],
+    "xp": 260,
+    "insight": 20,
+    "reputation": 3,
+    "rewards": {
+      "gold": 300
+    },
+    "unlocks": [],
+    "flavor": "The Pale Envoy weighed the oath on a scale older than the manor and found it even."
   },
   {
     "id": "envoys-gift",

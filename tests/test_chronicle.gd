@@ -177,6 +177,17 @@ func test_acts_and_missions() -> void:
 	check(sim.chronicle.act == 2, "campaign advances when Act I completes")
 	check(sim.chronicle.act_name(2).begins_with("II"), "act naming is stable")
 	check("new-blood" in sim.completed_quests, "Act II missions complete once the act opens")
+	# Realm expansion: a sworn neighbour counts for the vassal objective.
+	var oath: Dictionary = {"kind": "vassals", "count": 1}
+	check(sim._objective_value(oath) == 0.0, "no sworn neighbours before the Realm is won")
+	sim.vale_sworn = 1
+	check(sim._objective_value(oath) == 1.0, "a sworn neighbour counts for the vassal objective")
+	sim.vale_sworn = 0
+	# The four Realm beats are authored in their acts.
+	var beats: Array[String] = ["long-table", "salt-and-terms", "horn-in-answer", "weighted-oath"]
+	for beat: String in beats:
+		var quest: Dictionary = sim.quest_by_id(beat)
+		check(not quest.is_empty() and not quest["objectives"].is_empty(), "realm beat %s is authored" % beat)
 
 
 func test_mission_introduces_before_completion() -> void:

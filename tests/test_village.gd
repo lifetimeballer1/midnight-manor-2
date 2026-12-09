@@ -160,7 +160,7 @@ func _run() -> void:
 	check(restored.load_game(path), "disk save reload succeeds")
 	check(not sim.save_game("user://missing-parent-for-test/village.json") and "failed" in sim.notice.to_lower(), "save failures are visible")
 	DirAccess.remove_absolute(path)
-	check(sim.quests.size() == 44, "every authored mission is loaded across all ten acts")
+	check(sim.quests.size() == 48, "every authored mission is loaded across all ten acts")
 	sim = Sim.new()
 	sim.start_raid()
 	var started_at: int = Time.get_ticks_msec()

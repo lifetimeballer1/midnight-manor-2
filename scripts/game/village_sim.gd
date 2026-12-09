@@ -2891,6 +2891,8 @@ func _objective_total(objective: Dictionary) -> float:
 			return float(gates)
 		"defend_for_time": return float(raid_stats["seconds_held"])
 		"complete_expedition": return float(int(raid_stats["expeditions"]))
+		# Sworn neighbours in the Realm (vale_sworn is kept by the realm layer).
+		"vassals": return float(vale_sworn)
 		"secure_region", "scout_region":
 			var region_id: String = str(objective.get("region", ""))
 			var wanted: int = 2 if str(objective["kind"]) == "scout_region" else 3
