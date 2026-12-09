@@ -111,6 +111,23 @@ Engine caveat: Godot 4.7.2 Compatibility, single-threaded web. Verify any visual
 technique (shader route lines, MultiMesh per-instance colour, glow, AA) in
 `docs/engine-reference/godot/VERSION.md` before promising it.
 
+## Progress log
+
+- **Trade model (in realm_map.gd):** per-settlement stockpiles, stock-driven prices,
+  relation-narrowed spreads, standing buy/sell orders, daily caps, restock, vassal tithes.
+  Realm save **VERSION 3** loads v1/v2 with defaults. Suites: test_realm 83.
+- **Elevation-band hill colouring** in `ground_color()` (hollows / mid slopes / crests).
+- **Seamless village-realm apron** (`village_realm.gd`): fills the old void band and
+  rebuilds when a reach is claimed. test_realm_terrain 157, test_realm_life 57,
+  test_expansion 84, test_reach_ground 19.
+- **Blender nature set:** `realm_art/nature/gothic_oak.glb` (164 tris), `dark_cypress.glb`
+  (92), `dead_tree.glb` (100); oak and cypress wired into the tree scatter by merging
+  surfaces into one vertex-coloured mesh (same shape indices, no test-visible change).
+- Captures: `docs/previews/map-update-realm-day.png`, `docs/previews/map-update-edge-night.png`.
+
+Still open: trade panel UI, vassal defenders in raids, storyline beats, settlement
+silhouettes, horizon haze, river-bank treatment, dead-tree species slot.
+
 ## Decisions (user, 2026-12-09)
 
 - Trade: **full caravan economy, phased** (panel + caravan first, routes/caps second).
