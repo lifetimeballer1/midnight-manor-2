@@ -711,7 +711,8 @@ func _realm_build_tree_meshes() -> void:
 	var poplar_mesh: Mesh = poplar.commit()
 	var oak: Mesh = _realm_nature_mesh("gothic_oak.glb", 2.6, round_mesh)
 	var cypress: Mesh = _realm_nature_mesh("dark_cypress.glb", 3.2, poplar_mesh)
-	_realm_tree_meshes = [pine.commit(), oak, reeds.commit(), rock.commit(), bush.commit(), cypress]
+	var dead: Mesh = _realm_nature_mesh("dead_tree.glb", 2.9, poplar_mesh)
+	_realm_tree_meshes = [pine.commit(), oak, reeds.commit(), rock.commit(), bush.commit(), cypress, dead]
 	_realm_tree_material = ShaderMaterial.new()
 	_realm_tree_material.shader = preload("res://shaders/realm_trees.gdshader")
 
@@ -860,6 +861,8 @@ func _realm_build_chunk(chunk: Vector2i) -> Array:
 				tone = Color("5d6b2c").lerp(tone, 0.45)
 			elif shape == 5:
 				tone = Color("c9a02a").lerp(tone, 0.35)
+			elif shape == 6:
+				tone = Color("6e695c").lerp(Color("57524a"), float(int(tree["tone"]) % 3) * 0.4)
 			multimesh.set_instance_color(index, tone.darkened(0.12))
 		var node := MultiMeshInstance3D.new()
 		node.multimesh = multimesh

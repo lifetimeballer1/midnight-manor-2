@@ -134,7 +134,7 @@ func _beyond_checks() -> void:
 		for cx in realm.chunk_count():
 			for tree: Dictionary in realm.trees_in_chunk(Vector2i(cx, cz)):
 				kinds[int(tree["kind"])] = true
-	check(kinds.size() == 6, "pines, broadleaf, reeds, boulders, bushes and poplars all grow (%s)" % str(kinds.keys()))
+	check(kinds.size() == 7 and kinds.has(6), "pines, broadleaf, reeds, boulders, bushes, poplars and dead trees all grow (%s)" % str(kinds.keys()))
 
 
 func _fishing_checks() -> void:

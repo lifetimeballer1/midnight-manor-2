@@ -1087,7 +1087,7 @@ func chunk_centre(chunk: Vector2i) -> Vector2:
 
 
 # Deterministic trees for one chunk: [{pos: Vector3, scale, turn, round: bool, kind, tone: int}].
-# kind: 0 pine, 1 round tree, 2 reeds at the water's edge, 3 boulder, 4 meadow bush, 5 poplar.
+# kind: 0 pine, 1 round tree, 2 reeds at the water's edge, 3 boulder, 4 meadow bush, 5 poplar, 6 dead tree.
 # density < 1 thins them for phones. Trees never land on water, near settlements or over the
 # outskirts box that already has its own hand-placed trees.
 func trees_in_chunk(chunk: Vector2i, density: float = 1.0) -> Array[Dictionary]:
@@ -1126,8 +1126,10 @@ func trees_in_chunk(chunk: Vector2i, density: float = 1.0) -> Array[Dictionary]:
 				elif biome in ["meadow", "wheat"] and roll < chance + 0.03 * density:
 					result.append({"pos": Vector3(x, y, z), "scale": size * 0.85, "turn": turn, "round": false, "kind": 4, "tone": tone})
 				continue
-			# Kinds: 0 pine, 1 round broadleaf, 5 slim poplar (2 reeds, 3 boulder, 4 bush above).
+			# Kinds: 0 pine, 1 round broadleaf, 5 slim poplar, 6 dead tree on stony ground (2 reeds, 3 boulder, 4 bush above).
 			var kind: int = 1 if shape < 0.45 else (5 if shape < 0.55 else 0)
+			if biome == "rocky" and shape < 0.2:
+				kind = 6
 			result.append({"pos": Vector3(x, y, z), "scale": size, "turn": turn, "round": kind == 1, "kind": kind, "tone": tone})
 	return result
 
