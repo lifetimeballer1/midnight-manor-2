@@ -24,13 +24,13 @@
         1.9849998950958252,
         2.3499999046325684
       ],
-      "triangles": 2590,
+      "triangles": 2094,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "5eb11cd3bb6c69f3cd707cc58e4b40fa69e8e11737f183cf80f52c343e6c6567",
+      "sha256": "332262b7ab15411934176c747604ff7297b4b623b2f616e6587ece489e706c57",
       "verified": true
     },
     {
@@ -51,13 +51,13 @@
         2.0399999618530273,
         2.3499999046325684
       ],
-      "triangles": 3050,
+      "triangles": 2554,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "77de9a68d58a6de55bee3897fc457319c9329c0a72834b5855593ba05463e8d5",
+      "sha256": "a0d2ed50fd1691c07c081cab04437adcce6581aec8a70e97af76dc1244f9afc4",
       "verified": true
     },
     {
@@ -78,13 +78,13 @@
         2.2049999237060547,
         2.3499999046325684
       ],
-      "triangles": 4022,
+      "triangles": 3350,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "3250840078804f2c3ffe10b2718d3a1984f8d66bbb05fb88d77cd88dc90a90e2",
+      "sha256": "5769822792fefe21b22a077721804f4bee50da199a9953a758f6845f566ab432",
       "verified": true
     },
     {
@@ -106,13 +106,13 @@
         2.565000057220459,
         2.3499999046325684
       ],
-      "triangles": 4973,
+      "triangles": 4077,
       "meshes": 4,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "2d085e6959a3a0e302c1b30e300ba51558012ea2ff78ca0c9b869787bc21f6e9",
+      "sha256": "1591e4e492eed668e403a137bddd97e72f71d8d453f0153e5a1a6582aecb4c3b",
       "verified": true
     },
     {
@@ -134,13 +134,13 @@
         2.9649999141693115,
         2.3499999046325684
       ],
-      "triangles": 6055,
+      "triangles": 4871,
       "meshes": 4,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "1127bf284e3ccdb9d899ce39ab001cc105da2bb587f2f331829916fa08a99e36",
+      "sha256": "ad5c24d73478afb49ec571a4051f1c1d922242f8ea71b9c2cf8e2dc994769d60",
       "verified": true
     },
     {
@@ -163,13 +163,13 @@
         3.140000104904175,
         2.3499999046325684
       ],
-      "triangles": 6195,
+      "triangles": 4953,
       "meshes": 5,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "d815bcf201ebbe100b0b331ab9a56302f993eee9be14a2fee7b80edfd03da036",
+      "sha256": "2aa91652ee3459d265d2c83d5111641c0c01cc05009667b3d5e92264bd4762a2",
       "verified": true
     },
     {
@@ -190,13 +190,13 @@
         1.7149999141693115,
         2.3499999046325684
       ],
-      "triangles": 2126,
+      "triangles": 1790,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "003dd766c1180d7157373b7ffbaa72e63192f87df9745a14e526ea91f24b176e",
+      "sha256": "3a3da6b04d3f797ea2677b72ae74b61069e2ccb6fb455761eb259fd1db712010",
       "verified": true
     },
     {
@@ -217,13 +217,13 @@
         1.8700000047683716,
         2.3499999046325684
       ],
-      "triangles": 2711,
+      "triangles": 2359,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "17441f4ad3c18265dc34dc49231841a347074144d22d86d96549bedaebee08ba",
+      "sha256": "94b89f7550a7fbcc0e159d1686667fede0d44b7f5779309abccb1eaba14094dc",
       "verified": true
     },
     {
@@ -244,13 +244,13 @@
         1.9149999618530273,
         2.3499999046325684
       ],
-      "triangles": 2958,
+      "triangles": 2542,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "6b1c3bd75e6c3b46eeeecca7543ee918aa0f83966ea2a1a6e09b3caf6212cd53",
+      "sha256": "b872e88e4fedb61a00df61198712e36d7d48b90eedf877c2a3f2760c682fd278",
       "verified": true
     },
     {
@@ -271,13 +271,13 @@
         1.959999918937683,
         2.3499999046325684
       ],
-      "triangles": 3695,
+      "triangles": 3167,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "dda7ec307247079596f194da4f8485a39d11fbd3d40df12efa9a506439780080",
+      "sha256": "cc701b976ee26fb8c8eb37160665dbdc04fdb0e7c1f5a7fef9f4d4a687154939",
       "verified": true
     },
     {
@@ -298,13 +298,13 @@
         2.2749998569488525,
         2.3499999046325684
       ],
-      "triangles": 4766,
+      "triangles": 3982,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "20f33e797dcb363837877a4b1516ee3aa98faf5a907baa60b91dd1f633fd79af",
+      "sha256": "c3127671c9f2700649cac967ae6d977f40cb5bfabb42ef5402af3512d22909d5",
       "verified": true
     },
     {
@@ -325,13 +325,13 @@
         2.2749998569488525,
         2.3499999046325684
       ],
-      "triangles": 5041,
+      "triangles": 4209,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "784c59a45a4a5373259888aa3484e3672891b21a39e2db3c8c8a841761b25328",
+      "sha256": "73ecc9d54d3285b170cfc52a196f5cd62f1eb7ad3b04e6cb52d954f76304ec87",
       "verified": true
     },
     {
@@ -379,13 +379,13 @@
         0.7639999985694885,
         2.3499999046325684
       ],
-      "triangles": 1703,
+      "triangles": 1639,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "fd3abf6f92c3d715509f6ba4977c2980fdd0eafc1568263fd77e8156b0657ed3",
+      "sha256": "c6a6a58200f38d4ba43bd96fbaca5d0265882dc4a4839c8685c64de98b0db190",
       "verified": true
     },
     {
@@ -407,13 +407,13 @@
         1.34499990940094,
         2.3499999046325684
       ],
-      "triangles": 2093,
+      "triangles": 1933,
       "meshes": 4,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "0460a3a566387f520ffbc6444d61d272bda68602d3af49d5d66304139d9890b4",
+      "sha256": "126a0ac61e229140c6bace48b434bddb41f59a2996e577b6eee496a1e0b90517",
       "verified": true
     },
     {
@@ -435,13 +435,13 @@
         1.34499990940094,
         2.3499999046325684
       ],
-      "triangles": 2070,
+      "triangles": 1910,
       "meshes": 4,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "f1738f73d2909e18aa63e65b0ea3b41ee0268e8a46bde3e5cd06bb08d16bd8df",
+      "sha256": "31e5b9c81d7b5530a6a9a191e25486cceb59cd7c7a1bdcb6191b149188bafccd",
       "verified": true
     },
     {
@@ -463,13 +463,13 @@
         1.649999976158142,
         2.3499999046325684
       ],
-      "triangles": 2160,
+      "triangles": 1982,
       "meshes": 4,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "e4e6a5b54c76fc427f489a45f8762426da8693627a673b65cae42867cd57b57a",
+      "sha256": "c86c028e0ae0c9fb7aa8c22e435b089bbefbf10e286113ff836d24dbdc85b634",
       "verified": true
     },
     {
@@ -491,13 +491,13 @@
         1.649999976158142,
         2.3499999046325684
       ],
-      "triangles": 2147,
+      "triangles": 1969,
       "meshes": 4,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "3beda476671e13bb420a3cdbf8eb6b78201e5c04f3c281581d2bf6451b5053b8",
+      "sha256": "8b85e3e77cb9158e57f7f7e3cd63e1dcefa8be659dc983a9b392860d34347bcb",
       "verified": true
     },
     {
@@ -518,13 +518,13 @@
         1.2237499952316284,
         1.2999999523162842
       ],
-      "triangles": 1627,
+      "triangles": 1435,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "c9535c255ca9eedab1973ba1a0daf774ea86eb9f2fde8a899a221686db2cb712",
+      "sha256": "6b2b20288810113f2649df0df7c5f2eb0ca02f28ec338896886905e94f1a16e4",
       "verified": true
     },
     {
@@ -545,13 +545,13 @@
         1.2462499141693115,
         1.2999999523162842
       ],
-      "triangles": 1769,
+      "triangles": 1577,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "36f3ae6edbb8c781ec500b7c7edca72d8bb9b3d442e58b08cd67bd6f39f17a77",
+      "sha256": "899f332e946f8f6fa5c3c2cca1278b30c827f44d49adb3c13913e8eddd129a07",
       "verified": true
     },
     {
@@ -572,13 +572,13 @@
         1.2687499523162842,
         1.2999999523162842
       ],
-      "triangles": 1891,
+      "triangles": 1699,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "17653e7b4108c8794b045f4fe29b0f92dfb84150758e5008e5353a6d686cf8c5",
+      "sha256": "6d9b4208ca257816412d269e137d4225ad54affbe8179ffbcc3dae39b0287f1c",
       "verified": true
     },
     {
@@ -599,13 +599,13 @@
         1.2912499904632568,
         1.2999999523162842
       ],
-      "triangles": 2214,
+      "triangles": 1990,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "9f5db5854c17b6ef315b9afbd86eb48e277cc9095292e88ca6b6be8d9992f8cc",
+      "sha256": "aa27cef291c9c0b25e369bf47ab051a66f96a901cc8521c803dd827a07d5cd34",
       "verified": true
     },
     {
@@ -626,13 +626,13 @@
         1.31374990940094,
         1.2999999523162842
       ],
-      "triangles": 2338,
+      "triangles": 2114,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "cf46c28fb27291fe4e13b545fa057289e665be8ad24ec754464e472a70b85197",
+      "sha256": "464bc7f5257fad342ed4056085e133dc1817f70523dd8643e634fa23c35dd7f1",
       "verified": true
     },
     {
@@ -653,13 +653,13 @@
         1.3362499475479126,
         1.2999999523162842
       ],
-      "triangles": 2462,
+      "triangles": 2238,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "08641865300f14d602c56ecdefa5ab15fe4feb0ad5738ae8a0622f17c70e8585",
+      "sha256": "84cb47d24a95bf42357b6e27b785c6203c3dc13d8f767e3130f045ecc0b2982a",
       "verified": true
     },
     {
@@ -680,13 +680,13 @@
         1.2237499952316284,
         1.2999999523162842
       ],
-      "triangles": 1500,
+      "triangles": 1372,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "bd9a0a7e85919a9ecd71fb56bd053cf114578c6ebb28bd84599378fe35257b06",
+      "sha256": "884fa23745ea74bdea4afbc6cac7499580f6e3c414ba0055bd7c07f3ee495f61",
       "verified": true
     },
     {
@@ -707,13 +707,13 @@
         1.2462499141693115,
         1.2999999523162842
       ],
-      "triangles": 1596,
+      "triangles": 1468,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "4e4308ea3965d9cca99e92fd235357df65fb8cbfe19ea4bc02cdcdcc507d1c58",
+      "sha256": "4294ead9f383178150f6fc888247a9f5d810c40b8c5c81309e16dc2242b522c8",
       "verified": true
     },
     {
@@ -734,13 +734,13 @@
         1.2687499523162842,
         1.2999999523162842
       ],
-      "triangles": 1695,
+      "triangles": 1567,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "d3b6496ac081c706f51f000d8a49bbbd97eff8c89e7b9a542bc556c87322c4d5",
+      "sha256": "be49a7ef23712b9d4e621ade766a02036591fa57170ea21097c0b7421bf1f3be",
       "verified": true
     },
     {
@@ -761,13 +761,13 @@
         1.2912499904632568,
         1.2999999523162842
       ],
-      "triangles": 2008,
+      "triangles": 1848,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "19d4cd75f62374c5825d1f5c90befecdeb8bc871e8604cae6afa09604f5b8fb7",
+      "sha256": "e517d5419398f976e2c285807eaff90e43f9a98bda3708492cd2886b31a90f65",
       "verified": true
     },
     {
@@ -788,13 +788,13 @@
         1.31374990940094,
         1.2999999523162842
       ],
-      "triangles": 2104,
+      "triangles": 1944,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "bc09850fcbe802727a29f566ca18f17d8938c3092bb423ef2ee8abe805abac8d",
+      "sha256": "22bbf0f67897b71b1845394f6ce42ea67371b38e88977e84ea705b2fc81bbb8a",
       "verified": true
     },
     {
@@ -815,13 +815,13 @@
         1.3362499475479126,
         1.2999999523162842
       ],
-      "triangles": 2200,
+      "triangles": 2040,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "1178d2e105534dc81ab7d99612a18220434a4dddf3f0d40601410d70cf34abf2",
+      "sha256": "5e5f69ed89ee7b487271f97a1c69d95f9dd1d0ddee13ef13e341bdfc79850bd8",
       "verified": true
     },
     {
@@ -842,13 +842,13 @@
         1.1074999570846558,
         1.2999999523162842
       ],
-      "triangles": 1409,
+      "triangles": 1225,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "2b81218b8071c9adb10d75dcdd586bbfb139a1b4742dcc60c06a628450073639",
+      "sha256": "b96346cf42aae2e7907e325d3d6d62914c987f21644598ce4bdf28b7e15d765b",
       "verified": true
     },
     {
@@ -869,13 +869,13 @@
         1.1375000476837158,
         1.2999999523162842
       ],
-      "triangles": 1425,
+      "triangles": 1233,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "92af82571a21c48973631181cc1ef36e06aaa2ba296eed870cdc4ce7dcbabe06",
+      "sha256": "e16768c2cfcba9240dbc43d751ad8c7ad542cb01274f4925800b9175b6479c95",
       "verified": true
     },
     {
@@ -895,13 +895,13 @@
         1.1675000190734863,
         1.2999999523162842
       ],
-      "triangles": 1436,
+      "triangles": 1236,
       "meshes": 2,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "f9d338d97801e112cd07a5e9004b9d400e3ee6d8ea684c6d888305e9fe124b0b",
+      "sha256": "a8018669cc79059167ac6160017d4d7bbb620df236e72539c92c2072bee21653",
       "verified": true
     },
     {
@@ -922,13 +922,13 @@
         1.1974999904632568,
         1.2999999523162842
       ],
-      "triangles": 1565,
+      "triangles": 1357,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "c415ba126630ff98cf54232a6b8eb507212ea55b2dd4f45b7fbcf612e3306b7b",
+      "sha256": "48db15e337736812a0dc692ee1be8e1cc2b343c79d99c3ebfca439060b6f39a9",
       "verified": true
     },
     {
@@ -949,13 +949,13 @@
         1.2274999618530273,
         1.2999999523162842
       ],
-      "triangles": 1581,
+      "triangles": 1365,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "cc8bcf58a604d2c93eb4c601f141dd189f1c76b1f707f0cc2f4b4e911ecde241",
+      "sha256": "1c67eb7a00cc58f4e040c7a8070ea3b004f82a3afb7117a5457bec69c4fc2161",
       "verified": true
     },
     {
@@ -976,13 +976,13 @@
         1.2574999332427979,
         1.2999999523162842
       ],
-      "triangles": 1597,
+      "triangles": 1373,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "f023e50de5784c81cfda86c9727000fb7ecaac1b6f8f2af63b8c69530b05325f",
+      "sha256": "bd2cc18fb297e8b296e07abbf1626e0e82d93a234fe80b44f3c745d3746ed2b0",
       "verified": true
     },
     {
@@ -1004,13 +1004,13 @@
         2.424999952316284,
         1.2999999523162842
       ],
-      "triangles": 1364,
+      "triangles": 1092,
       "meshes": 4,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "4fd83ad64335e45bcea9b93f18f2c1be49a66962a75d00f4197c292b158132b9",
+      "sha256": "21d73324d103adeb64f41228061e83d27a17527aef87f0f6461e8fe14e535561",
       "verified": true
     },
     {
@@ -1032,13 +1032,13 @@
         2.625,
         1.2999999523162842
       ],
-      "triangles": 1364,
+      "triangles": 1092,
       "meshes": 4,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "c4fcfcc2773f85b8bfba2d1d8b324cc88109504af9629ebebe8e1d43576c8855",
+      "sha256": "874f772d008de03116f756b8e9cdd64b39fa446ceee1ec1514426357188bcfde",
       "verified": true
     },
     {
@@ -1060,13 +1060,13 @@
         2.825000047683716,
         1.2999999523162842
       ],
-      "triangles": 1375,
+      "triangles": 1103,
       "meshes": 4,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "a071306f58f635e6fe0fa8c20aa8f12c2b2413c2113eaa9e79eafe504501ae9c",
+      "sha256": "73707e2c8eddef3a323df3a33bf4d4dc99e681c199a13ca45e717ddf66ac870f",
       "verified": true
     },
     {
@@ -1088,13 +1088,13 @@
         3.0249998569488525,
         1.2999999523162842
       ],
-      "triangles": 1375,
+      "triangles": 1103,
       "meshes": 4,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "b94453d690e9557f68fc8358568682cba212cebd7e80034f4083e1971f37730e",
+      "sha256": "d96c41d14c7e4f89bb2dc11198e7337e6daa8e3b8ae320a94d47cbec811401b6",
       "verified": true
     },
     {
@@ -1116,13 +1116,13 @@
         3.2249999046325684,
         1.2999999523162842
       ],
-      "triangles": 1380,
+      "triangles": 1108,
       "meshes": 4,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "e62cba4b1851006e130494df0d0a5344df88e3ce4abaa1a7e7139c018527ec4d",
+      "sha256": "4b2e3f6dbef963a1e4cbcc39db63cc715b0e6b7802acb7844ff28d86a18f1bc0",
       "verified": true
     },
     {
@@ -1144,13 +1144,13 @@
         3.424999952316284,
         1.2999999523162842
       ],
-      "triangles": 1375,
+      "triangles": 1103,
       "meshes": 4,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "04ee88335b38f887f73ee85c792a3133f380d4be33ac65773c358cf4486ecacb",
+      "sha256": "0524a3e76ee1fb7e621e2cd7e1fa96d2617fa188f9af733725adc78db9005ed1",
       "verified": true
     },
     {
@@ -1172,13 +1172,13 @@
         2.5850000381469727,
         1.2999999523162842
       ],
-      "triangles": 1923,
+      "triangles": 1537,
       "meshes": 4,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "40813dd8568b4d637e0aa383b2bd052a946015200d415750324ce0c6d2b92af9",
+      "sha256": "884628455b2f8ed96883217ed228e06f8549af762446e0634bb8e490da57b7fe",
       "verified": true
     },
     {
@@ -1200,13 +1200,13 @@
         2.7849998474121094,
         1.2999999523162842
       ],
-      "triangles": 1923,
+      "triangles": 1537,
       "meshes": 4,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "1654fae10410ab6041dc2851596e2e55475c83b17ed476b442017eb35de4de15",
+      "sha256": "83b216f39a49e32a9c05c06d273d8afb098e0fe39afbc97fa833dbfd3c69be9b",
       "verified": true
     },
     {
@@ -1229,13 +1229,13 @@
         2.984999895095825,
         1.2999999523162842
       ],
-      "triangles": 2007,
+      "triangles": 1589,
       "meshes": 5,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "bfe3f216615b9022b24849a84f1bf8d5d9aec58fd6a217bfd284793236c683f9",
+      "sha256": "95b1bcc2d8a933c8e6acd2af305678a3d65c94a43dee79b15fd7d9ef49a7e962",
       "verified": true
     },
     {
@@ -1258,13 +1258,13 @@
         3.184999942779541,
         1.2999999523162842
       ],
-      "triangles": 2012,
+      "triangles": 1594,
       "meshes": 5,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "45dacaaa09ee4c5120dda9dde2094909ce16438740f9ac1a965fb4341120597e",
+      "sha256": "e59b486a25eb76d72fd990100aa05afbf471e8dbf6a4b3302f81313150af6db8",
       "verified": true
     },
     {
@@ -1287,13 +1287,13 @@
         3.384999990463257,
         1.2999999523162842
       ],
-      "triangles": 2063,
+      "triangles": 1645,
       "meshes": 5,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "4c2c5ce3b858a35fe65a9e45750d69c0347fcc37350bfc7cf70699b3cac2a381",
+      "sha256": "7128b96218328514f5fc67afd019551820013e79c2f4e4990c52600a8f57559f",
       "verified": true
     },
     {
@@ -1316,13 +1316,13 @@
         3.5850000381469727,
         1.2999999523162842
       ],
-      "triangles": 2063,
+      "triangles": 1645,
       "meshes": 5,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "10d8c29070a8989a3de84423207a1fe38245042d45e970c06daa6fe53ce3d178",
+      "sha256": "9472489442ed86e5de977980ac45ae68fe9622f644e902eb033e73c9944cf27c",
       "verified": true
     },
     {
@@ -1342,13 +1342,13 @@
         0.9100000262260437,
         1.2999999523162842
       ],
-      "triangles": 856,
+      "triangles": 824,
       "meshes": 2,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "61f4dd31cf9ec3246e698cda32c602f8c30c91881aef785aef18911b7a4a45ca",
+      "sha256": "b116236a813c959ad339799d6fe898278e33ff1f09a9f83832f3eb2efd133439",
       "verified": true
     },
     {
@@ -1368,13 +1368,13 @@
         1.0499999523162842,
         1.2999999523162842
       ],
-      "triangles": 856,
+      "triangles": 824,
       "meshes": 2,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "e675f8a0bc24643fa887b2ce797dc941a1e33a8985c3a7fa66d817fa4d4c09e2",
+      "sha256": "807bdb6711ab69aa964b71be1a7315dd6e3d8c5092890cd8fea29b499a84a43e",
       "verified": true
     },
     {
@@ -1394,13 +1394,13 @@
         1.1899999380111694,
         1.2999999523162842
       ],
-      "triangles": 868,
+      "triangles": 836,
       "meshes": 2,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "9d15683a4cd8e43f3d6d7d7fa4e677867de62a74fe60db052cad7d5b1df52c3b",
+      "sha256": "76a518d9b2c5a4d1c6340fda4835faa02e9905dfe7ad6fa099c0f544643c510a",
       "verified": true
     },
     {
@@ -1420,13 +1420,13 @@
         1.3299999237060547,
         1.2999999523162842
       ],
-      "triangles": 868,
+      "triangles": 836,
       "meshes": 2,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "33dec280b91ba21936ce118f95a572bb70bc9296d33c6a918b727447fc8f798e",
+      "sha256": "9f5209eb803d4971ab823f8ebdb125b6b9498c39c9bf44164da6b7d37ac70b8e",
       "verified": true
     },
     {
@@ -1446,13 +1446,13 @@
         1.6699999570846558,
         1.2999999523162842
       ],
-      "triangles": 1008,
+      "triangles": 896,
       "meshes": 2,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "21434368cbaa05ae0881f87547b3070d84c2394ac730561d6c877e2f70f763cb",
+      "sha256": "fa6d69cc0681c5a3858a17e6f83541acc0e616952a7f46e0f19ff0fef39d0b22",
       "verified": true
     },
     {
@@ -1472,13 +1472,13 @@
         1.809999942779541,
         1.2999999523162842
       ],
-      "triangles": 1008,
+      "triangles": 896,
       "meshes": 2,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "103fae53d3e2c590279758351803aa44e2f825cf2326fcbfc0dc1f109c0dd1a9",
+      "sha256": "602b0a6abde8d43a8d5df78885918d6dda27dd5d2408a3efc62acd8aa65f80d7",
       "verified": true
     },
     {
@@ -1655,13 +1655,13 @@
         1.7889999151229858,
         1.2999999523162842
       ],
-      "triangles": 1272,
+      "triangles": 1112,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "d3570dd8ed3f2d266fd6a0e2a80abdc53cd00a8b0497ee37469f2a544d325765",
+      "sha256": "a40f98546bc0a486d6b0fbaffc297fa2fa88ac8fce17f54dd1863e0f12756d6c",
       "verified": true
     },
     {
@@ -1682,13 +1682,13 @@
         2.0829999446868896,
         1.2999999523162842
       ],
-      "triangles": 1272,
+      "triangles": 1112,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "83dd8a4e83f3476b625fe21c4a697c15e06df56dd127832f98547df12d33f770",
+      "sha256": "8cc609c14e5b330ecbdfd6576ad502d46d4f315da17511ecd956b572e349c58e",
       "verified": true
     },
     {
@@ -1711,13 +1711,13 @@
         2.5230000019073486,
         1.2999999523162842
       ],
-      "triangles": 1656,
+      "triangles": 1432,
       "meshes": 5,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "cda1f6a19631a963c7d8ebf8ef7f495e1ae89399c8c1c70a1ba973d2058943be",
+      "sha256": "c1195a02600c5ed1fdbc8360f6818bc527329ac862eb175d9ec3ee88c94fe541",
       "verified": true
     },
     {
@@ -1740,13 +1740,13 @@
         2.7890000343322754,
         1.2999999523162842
       ],
-      "triangles": 1656,
+      "triangles": 1432,
       "meshes": 5,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "6339a7d0d045ce22dc0d09c39c5cc86d84e3b2482fd147783f0d8be2ba3fbf0f",
+      "sha256": "1eefb009a9d8d3c555f44e0b2dd95393c5af8ba4045c4c208461b5ba2c8dd49c",
       "verified": true
     },
     {
@@ -1769,13 +1769,13 @@
         3.055000066757202,
         1.2999999523162842
       ],
-      "triangles": 1656,
+      "triangles": 1432,
       "meshes": 5,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "450e8bada67e64f350889b46811fc6eb4604c31638f0a16e95845ef17b935145",
+      "sha256": "48767e7fd9dc5c2a2ebb770c430d317e1b3ca494390915a226737c50292fdde0",
       "verified": true
     },
     {
@@ -1798,13 +1798,13 @@
         3.321000099182129,
         1.2999999523162842
       ],
-      "triangles": 1656,
+      "triangles": 1432,
       "meshes": 5,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "93c751e2f69d9fdc835d6fa8a1d6a00ff4f6be3f7e013587de53e536dbb455cc",
+      "sha256": "d42dc675e0e4157ebcfc04246338653bcc55ffc836fe7d2277e95642243a780a",
       "verified": true
     },
     {
@@ -1824,13 +1824,13 @@
         0.6349999904632568,
         1.2999999523162842
       ],
-      "triangles": 780,
+      "triangles": 668,
       "meshes": 2,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "3f584431564aa4d956f1bad484864e6858a90b345c049e332ce6e4d7d7b8a2e7",
+      "sha256": "4192293091cb747c94966421d8df773a3d3e318660867b84bfa93b098cce993d",
       "verified": true
     },
     {
@@ -1850,13 +1850,13 @@
         0.6650000214576721,
         1.2999999523162842
       ],
-      "triangles": 780,
+      "triangles": 668,
       "meshes": 2,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "d7311d4fbbe33a66dc42bf29402cb76239b75eec32b8705fa193134bde479b13",
+      "sha256": "98c8269796c3af2603c9e7288e98f17dfa2ff1b5ee1a7018822c672a2055768c",
       "verified": true
     },
     {
@@ -1876,13 +1876,13 @@
         0.6949999928474426,
         1.2999999523162842
       ],
-      "triangles": 780,
+      "triangles": 668,
       "meshes": 2,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "1a539e5b4136f35361b2400e5cee07974a7cc2c8ebf3fa3c06b7af7970ed0b88",
+      "sha256": "8aa522117b436d0ff5942c31193e14752eedd8ab46b8528722fc1c9c22561765",
       "verified": true
     },
     {
@@ -1903,13 +1903,13 @@
         0.6349999904632568,
         1.2999999523162842
       ],
-      "triangles": 820,
+      "triangles": 688,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "4e6247cdc40013b71dd8441ea11df42d090b14f0cc1351a3ca112b6752fa4ef8",
+      "sha256": "2eef081fd7203348ba0575e5e58821c1b5ca17b49c08f79e8607bac066d5c008",
       "verified": true
     },
     {
@@ -1930,13 +1930,13 @@
         1.9399999380111694,
         2.3499999046325684
       ],
-      "triangles": 1903,
+      "triangles": 1663,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "15b187c127b2b3263b98703fcecbad0b4e72d02672d2ea1a9582a05de9d5948d",
+      "sha256": "69775b942c7138917dea135f63609743a5755dbacdbfab17bb528ce34a9b38be",
       "verified": true
     },
     {
@@ -1957,13 +1957,13 @@
         2.015000104904175,
         2.3499999046325684
       ],
-      "triangles": 2016,
+      "triangles": 1776,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "400d4ed600503366a996dac452fa36b3f1b07834b12d2934791289d8d7791531",
+      "sha256": "4d9cbdb14678303a567ec9dd5f17c4b732301953cb7b468a126d817481e67af8",
       "verified": true
     },
     {
@@ -1984,13 +1984,13 @@
         2.0899999141693115,
         2.3499999046325684
       ],
-      "triangles": 2123,
+      "triangles": 1851,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "884d65b290203dd779079ea8e68132c255446eae6c87c8dd955431a447bed804",
+      "sha256": "bbee4e0b679c4479b9e0049b9d759e73ad990b46c8911fdbee9e199d9e285ecf",
       "verified": true
     },
     {
@@ -2011,13 +2011,13 @@
         2.1649999618530273,
         2.3499999046325684
       ],
-      "triangles": 2435,
+      "triangles": 2131,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "d46bd2ea17e9027d626cf97d49eaa52151b41d06f64e610c0346ec0e58426061",
+      "sha256": "64ee5509f5bc9957de2f35834ae8078eba99587964e956621d59037b26c827ae",
       "verified": true
     },
     {
@@ -2038,13 +2038,13 @@
         2.240000009536743,
         2.3499999046325684
       ],
-      "triangles": 3139,
+      "triangles": 2739,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "5067eca2c5a0f078ca11c2b16b1432802c36ac9afb5426d9a41148e9ca39f3b9",
+      "sha256": "c4b30cb4876d09c0d28e0f443364fc3a463e9846e6703bd66e4f4ea0ceb4c7e9",
       "verified": true
     },
     {
@@ -2066,13 +2066,13 @@
         2.315000057220459,
         2.3499999046325684
       ],
-      "triangles": 3207,
+      "triangles": 2775,
       "meshes": 4,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "acb27a5a67f60fb3a4b91f0060c3ddb0df1b47ecd06a5c54d5152d70758e5f96",
+      "sha256": "188e3f26fdb03c2f0dfbe5c9ba149c7f4db3b9f1a5bc04269e51470ae8c1c589",
       "verified": true
     },
     {
@@ -2095,13 +2095,13 @@
         1.909999966621399,
         2.3499999046325684
       ],
-      "triangles": 2215,
+      "triangles": 1877,
       "meshes": 5,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "e65086ffc7f3c3d8a9833d2ce0ce40a11468d30d5ff7002a230ce114352c5fb0",
+      "sha256": "d5667938799a0f1a867d4eb3be936b3b14b69ff739b7fbdf7ee1c0ef9551b31a",
       "verified": true
     },
     {
@@ -2124,13 +2124,13 @@
         1.9749999046325684,
         2.3499999046325684
       ],
-      "triangles": 2273,
+      "triangles": 1935,
       "meshes": 5,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "2fbe4665441402744bbb57d98efd93fad0eb8cc9bbd23f2440cec8f3e90325f5",
+      "sha256": "378dbc9bddd9183b3e825c393c220feeca7ff4b6a6d22991340e3e0f6b4d463e",
       "verified": true
     },
     {
@@ -2153,13 +2153,13 @@
         2.0399999618530273,
         2.3499999046325684
       ],
-      "triangles": 2662,
+      "triangles": 2164,
       "meshes": 5,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "b34795156ae6fbd53c184ed658ce4477e091d7523f2dbd69a5ac28f0b36cf744",
+      "sha256": "cd14cbc0b49755553327a50afacdbb65532da98db748017e478d5d921dac0e3f",
       "verified": true
     },
     {
@@ -2182,13 +2182,13 @@
         2.1050000190734863,
         2.3499999046325684
       ],
-      "triangles": 2927,
+      "triangles": 2397,
       "meshes": 5,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "330615a688f03db329ac76b470fbf8befcf84d978095f00bb0b5722906a4c43a",
+      "sha256": "b79701d9be9064063b2eeceda06ebdfa78124bebe222a0fb91e750b26e7f737e",
       "verified": true
     },
     {
@@ -2211,13 +2211,13 @@
         2.8450000286102295,
         2.3499999046325684
       ],
-      "triangles": 3205,
+      "triangles": 2675,
       "meshes": 5,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "ea2e4a8eaf9b0156fc730ad69046824549197512159950f0497f12d9573b4644",
+      "sha256": "b6064cdf0567971fa35ecc0b7d6e93630ff765042afe8cb1e8d4ded4900d6e6d",
       "verified": true
     },
     {
@@ -2242,13 +2242,13 @@
         2.8450000286102295,
         2.3499999046325684
       ],
-      "triangles": 3332,
+      "triangles": 2738,
       "meshes": 7,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "d70996c22f1754946368efac8582a1a01a79ab5d088ab5ade6a0a5cc4f2b6819",
+      "sha256": "44803bbb820dc3ad8d131bcc7c9f144d65ffd66d4fe7888d24a5539058ef04cb",
       "verified": true
     },
     {
@@ -2270,13 +2270,13 @@
         2.065000057220459,
         2.3499999046325684
       ],
-      "triangles": 2325,
+      "triangles": 2069,
       "meshes": 4,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "8dbd76c7a377ca139aad13ab0209a47ca477603bc1e2648dc93bd56bd336210f",
+      "sha256": "85391cb2173372c1a73f26a56e8d4d9ca8c662c4709ea09d5f769472944347ca",
       "verified": true
     },
     {
@@ -2298,13 +2298,13 @@
         2.119999885559082,
         2.3499999046325684
       ],
-      "triangles": 2557,
+      "triangles": 2189,
       "meshes": 4,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "8a0529d063a08179a1c624e721741250ff01becdcf35f3c19fa3c3498b1c912f",
+      "sha256": "22c7ef1e9e8bf6c39bde1c4eac6d53d95f0ffc4b6fd36046455e38ef5adfc3f6",
       "verified": true
     },
     {
@@ -2326,13 +2326,13 @@
         2.2849998474121094,
         2.3499999046325684
       ],
-      "triangles": 3005,
+      "triangles": 2525,
       "meshes": 4,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "69a2ae413b56287c30d957e734ad2d6b8827b148b806097ad992a222b5976af7",
+      "sha256": "8f240f1310fd8ddfa044a31b3f6c8aa421e4b2f9b67a8e09ec51603fc8b1c97d",
       "verified": true
     },
     {
@@ -2354,13 +2354,13 @@
         2.450000047683716,
         2.3499999046325684
       ],
-      "triangles": 3407,
+      "triangles": 2863,
       "meshes": 4,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "d58176bd243cdf1d60f4caabc323e8a5624802d684419f762db2f24fe2456b53",
+      "sha256": "c7a4383d7771b629cebb8ea5ebb2edcd7b3f065ebb7ffb20bbe3fa971b413f43",
       "verified": true
     },
     {
@@ -2382,13 +2382,13 @@
         2.615000009536743,
         2.3499999046325684
       ],
-      "triangles": 3764,
+      "triangles": 3156,
       "meshes": 4,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "89f34309c8e1c4243993061510fcc80b4c2d752d5a08191dc5ceba24eb5b9468",
+      "sha256": "d81e3ff4e30d16fe2830e371252233e066ee7483ecff6c61e639d54bbb94919b",
       "verified": true
     },
     {
@@ -2411,13 +2411,13 @@
         2.7799999713897705,
         2.3499999046325684
       ],
-      "triangles": 3876,
+      "triangles": 3220,
       "meshes": 5,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "a4751a4cb323a4cef02c90cee76c717ad3a7da0a43dd2af1813fac853b948c10",
+      "sha256": "7b7e67c52e4c4a2be7334600887bebc0f3fd77df256424d06b8ddcfd052051a3",
       "verified": true
     },
     {
@@ -2438,13 +2438,13 @@
         1.3650000095367432,
         3.299999952316284
       ],
-      "triangles": 1704,
+      "triangles": 1544,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "ebf573756ac58ab287b73950e23931bf84c087c4a99be2a2915f24c0e7c94255",
+      "sha256": "63d42d2edd404d06dd4ac02b2064584e9b3d507397e7cfdb478ef861cedeb086",
       "verified": true
     },
     {
@@ -2465,13 +2465,13 @@
         1.3849999904632568,
         3.299999952316284
       ],
-      "triangles": 1709,
+      "triangles": 1549,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "85edba104f3fb057325414a963dc49d7fabd7463480737be960048f16ba919ec",
+      "sha256": "4d0a0cb46596a037e172a4895cc86a0ddf24f53281337326c510a11860f2b949",
       "verified": true
     },
     {
@@ -2492,13 +2492,13 @@
         1.4049999713897705,
         3.299999952316284
       ],
-      "triangles": 1945,
+      "triangles": 1753,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "26b09a9a4ee8883b56a0f854fa4a3b3517a1d5d85e68a7b8e85a17258b097a9e",
+      "sha256": "a96af7570563b9c9f952c32ab25c9c82ba03786d28891192fbf8dc4e5177a220",
       "verified": true
     },
     {
@@ -2519,13 +2519,13 @@
         1.4249999523162842,
         3.299999952316284
       ],
-      "triangles": 1940,
+      "triangles": 1748,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "e8c432ce87dcf8f8eae446437c2e45ec9429a877fde35c1f8bec2cfb0ab32e76",
+      "sha256": "a17646b065a254b6d78b5c8ec425a429739ecead85dce06ce8fbf8e69f3be3b6",
       "verified": true
     },
     {
@@ -2547,13 +2547,13 @@
         1.5749999284744263,
         3.299999952316284
       ],
-      "triangles": 1995,
+      "triangles": 1771,
       "meshes": 4,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "47d79e5c5f89ff9d56aa90d944fd30d8c0672a001e9f271d1a45c855563f87a4",
+      "sha256": "743497f52d1dbc8bc2d4feab54954d6bb91b934c0174917175c2f1f7c5bd15fc",
       "verified": true
     },
     {
@@ -2575,13 +2575,13 @@
         1.5749999284744263,
         3.299999952316284
       ],
-      "triangles": 1995,
+      "triangles": 1771,
       "meshes": 4,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "96bc2a933128ecaceb5124dae62f3e91751fecdba6bfd00b8ae405b34e7a22af",
+      "sha256": "5a60e9d5125053fa494eeed214eab5f803cfb4e442ee5b727c9b776df36d07cb",
       "verified": true
     },
     {
@@ -2602,13 +2602,13 @@
         0.7549999952316284,
         2.3499999046325684
       ],
-      "triangles": 1406,
+      "triangles": 1054,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "5a04309cf87be5e4ba9a746eae73ef2d2b37a137fde71517d38f10981c15143e",
+      "sha256": "ec67ab72273646cbd5ad25b8aac9258b847d89f71f1a9eadde5ffc9134bd2141",
       "verified": true
     },
     {
@@ -2629,13 +2629,13 @@
         0.7549999952316284,
         2.3499999046325684
       ],
-      "triangles": 1632,
+      "triangles": 1216,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "9cb60b51692047bb12f4f466cb37c9bbd4e6f70fe3d970b58b36118ce213e6e9",
+      "sha256": "473cc6cdca177844b8f598fd2bafe6e73c8091e901f09190f674c1108ece2152",
       "verified": true
     },
     {
@@ -2656,13 +2656,13 @@
         1.59499990940094,
         2.3499999046325684
       ],
-      "triangles": 2289,
+      "triangles": 1713,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "0f64b85a5f0f768a807f25b2d568fa0f4c0038c839a29d3d0df2a797067a402a",
+      "sha256": "a49d028188dba2ea8a107561d1f59cbe425d8ebaf5e5ecc78219d324801db7c4",
       "verified": true
     },
     {
@@ -2683,13 +2683,13 @@
         1.59499990940094,
         2.3499999046325684
       ],
-      "triangles": 2271,
+      "triangles": 1695,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "9d5cabfbc920ab4b85c8f0217548646a98754745bd8fb4c063feca95fbe2bdf8",
+      "sha256": "5a6f5d2d2124fc94c6dfa86fa37c19ae63b1d9208fda11a1e8ed23c625d41106",
       "verified": true
     },
     {
@@ -2710,13 +2710,13 @@
         1.59499990940094,
         2.3499999046325684
       ],
-      "triangles": 2289,
+      "triangles": 1713,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "5bc557d4938f4857f4e21493e30dcf1658a822944b038834a2673158431ab77b",
+      "sha256": "528a47cc749a01c7a617083deeaf563451fd0605acfb66b0930f1183d7ff42ea",
       "verified": true
     },
     {
@@ -2737,13 +2737,13 @@
         1.59499990940094,
         2.3499999046325684
       ],
-      "triangles": 2266,
+      "triangles": 1690,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "5b79c88cff8322c1693030a31d67137d9d8af1d887ae48469207d24a75be3010",
+      "sha256": "674343cf56a81e9c43cd48847a47dc5187e34376524e8dbc214987ac1c7be331",
       "verified": true
     },
     {
@@ -2789,13 +2789,13 @@
         0.8799999952316284,
         2.3499999046325684
       ],
-      "triangles": 1424,
+      "triangles": 1328,
       "meshes": 2,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "0556a446e784ace90701f3da9db6c17b725d1df8a299888e09bbd6e4a83bc465",
+      "sha256": "670aae3289e1468fc6e04b3430283d96b40eb991e837ef636d84bc061ea03699",
       "verified": true
     },
     {
@@ -2815,13 +2815,13 @@
         0.8799999952316284,
         2.3499999046325684
       ],
-      "triangles": 1424,
+      "triangles": 1328,
       "meshes": 2,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "4672056db8d431da990da07b3f8a45c7dab060ef8dceee0c129de3b36b1407d4",
+      "sha256": "e0649745196f0a48f2bd5d58b1da86c50fe0fab08774e887920b8feed9acdf68",
       "verified": true
     },
     {
@@ -2841,13 +2841,13 @@
         1.4649999141693115,
         2.3499999046325684
       ],
-      "triangles": 1840,
+      "triangles": 1664,
       "meshes": 2,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "6b97d64e04dcf8ef03410f1b3c6c7496c53cb33867b2e879454bf19c4cf692f1",
+      "sha256": "85f7ce7b0f5664c263aa4acdac2f7274e308a6e632c305864d0092bf11421483",
       "verified": true
     },
     {
@@ -2867,13 +2867,13 @@
         1.4649999141693115,
         2.3499999046325684
       ],
-      "triangles": 1840,
+      "triangles": 1664,
       "meshes": 2,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "96f86674d82da54f35a4a8ff9c31093701b27917788cad9597e00588fb4774f3",
+      "sha256": "b3cbaf7925a9d6ba4a9b01a2453f29d1875b439d4a6106aa46787bb470c96404",
       "verified": true
     },
     {
@@ -2893,13 +2893,13 @@
         1.4649999141693115,
         2.3499999046325684
       ],
-      "triangles": 1840,
+      "triangles": 1664,
       "meshes": 2,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "5e4366e313b2219c652e34dd5be8bbac3d464ae76843bd613cfa914a652e855f",
+      "sha256": "3e27f824a77763ca2fc2f2ed83636fbfcdf8b651f50d87330c68439911da924b",
       "verified": true
     },
     {
@@ -2922,13 +2922,13 @@
         2.0318212509155273,
         2.3499999046325684
       ],
-      "triangles": 2029,
+      "triangles": 1997,
       "meshes": 5,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "fd5b20739cfed65c9f84e8ea87808a7056a3c178b56ca24f51ac4158609bd350",
+      "sha256": "3eb2bb2d9c9a55ced3dfe6c4d0aaa967ab2636ccddb03deccaaef11a3960c6a8",
       "verified": true
     },
     {
@@ -2951,13 +2951,13 @@
         2.0888137817382812,
         2.3499999046325684
       ],
-      "triangles": 2260,
+      "triangles": 2164,
       "meshes": 5,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "c006c5ffe8425c2ac884bda48951093dbbff71877ba2ec6574dfacad5ff48e7f",
+      "sha256": "cc25f6522c4c91218c27dee80b6bd218450e1c899845a9e225c0c729c67da267",
       "verified": true
     },
     {
@@ -2980,13 +2980,13 @@
         2.1458065509796143,
         2.3499999046325684
       ],
-      "triangles": 2501,
+      "triangles": 2373,
       "meshes": 5,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "b89268b52add5319fa8fb723322b20b3af9ce382eb825d520c1c832e2207a7d4",
+      "sha256": "480dec5848af05812845c61bff1c08967f791672bf0585df18f7dbc2d97550cc",
       "verified": true
     },
     {
@@ -3010,13 +3010,13 @@
         2.2049999237060547,
         2.3499999046325684
       ],
-      "triangles": 2872,
+      "triangles": 2744,
       "meshes": 6,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "48680549be5b4f063bc3c969e5c39c594d85d0d1798af90c0b60b3b75f829b70",
+      "sha256": "a3f22de36195f86a4587069ec7b662538e227728430b0efa2998c0e4c6ec77c9",
       "verified": true
     },
     {
@@ -3040,13 +3040,13 @@
         2.259791851043701,
         2.3499999046325684
       ],
-      "triangles": 3256,
+      "triangles": 3000,
       "meshes": 6,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "a78a683f736cb2699bfd63a858b31691f503df7433f904899a31284ca12aba35",
+      "sha256": "f518a56ddf0c7cc18e622238240dd40a15e4918a7e2af4f1508066116f54d18f",
       "verified": true
     },
     {
@@ -3070,13 +3070,13 @@
         2.436784505844116,
         2.3499999046325684
       ],
-      "triangles": 3520,
+      "triangles": 3264,
       "meshes": 6,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "563302915a7608b6f70a0d43917f88b84bbc1a556abd07b40a711870ea249f92",
+      "sha256": "fdea4570e13ff3f9c43a91c2ad186c5060862ca6945e164cc2e6f594a8a83cf3",
       "verified": true
     },
     {
@@ -3098,13 +3098,13 @@
         3.0703485012054443,
         2.3499999046325684
       ],
-      "triangles": 1768,
+      "triangles": 1592,
       "meshes": 4,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "2446a8088593c9d76aa84852c56aa2289905b9ab9206202dbb264fa8cfc34cc3",
+      "sha256": "29dbe8019e9c530fc68216978a8f72ba5f57e1db99b46d5645fe31f1aa8fb0ac",
       "verified": true
     },
     {
@@ -3126,13 +3126,13 @@
         3.1903486251831055,
         2.3499999046325684
       ],
-      "triangles": 1881,
+      "triangles": 1705,
       "meshes": 4,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "c3ec9c5853fb11b630c0d16aaedee23aec65add2a1aebe32447d7e95518d2234",
+      "sha256": "7f265c070ca9814370e35d1d1535e67762257ed2c903bfd47e589af2ef0053c5",
       "verified": true
     },
     {
@@ -3154,13 +3154,13 @@
         3.3103485107421875,
         2.3499999046325684
       ],
-      "triangles": 1970,
+      "triangles": 1762,
       "meshes": 4,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "229ad3c1fca1182ece63c2427df4b2869b4e59e4c37203e692688f65af7e7f62",
+      "sha256": "e47c0221cd46abb9145aa968d766cde3cee767b2100294c400761bab2b60bac7",
       "verified": true
     },
     {
@@ -3183,13 +3183,13 @@
         3.4303486347198486,
         2.3499999046325684
       ],
-      "triangles": 2527,
+      "triangles": 2287,
       "meshes": 5,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "c84ab6e250988b7e2dfb93909c43d184a500aadf5d9c6517c61d418a95fc6164",
+      "sha256": "8ec7fae0362a3dabd8224cecbd9a1c6a1f6c4ed373b06d0e1d5d2e2a8e5774ed",
       "verified": true
     },
     {
@@ -3212,13 +3212,13 @@
         3.5503485202789307,
         2.3499999046325684
       ],
-      "triangles": 2545,
+      "triangles": 2305,
       "meshes": 5,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "d8770856644c2edd93d9973e909d884c2fecd064d505945669c6a622ef622106",
+      "sha256": "2a6a52cc77393dd683095fa47f5adba7f6c5e0a3ecdfccc3691bb13c8240b5e5",
       "verified": true
     },
     {
@@ -3241,13 +3241,13 @@
         3.670348644256592,
         2.3499999046325684
       ],
-      "triangles": 2613,
+      "triangles": 2341,
       "meshes": 5,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "c8daf009e4e00e7cbc271144d68368219081d61a94b2938b36e108e553e3e9de",
+      "sha256": "0310eb996356764b2080893cb217abe4393b0f1efec780102d22ac58e6e5f62d",
       "verified": true
     },
     {
@@ -3268,13 +3268,13 @@
         1.4019999504089355,
         1.2999999523162842
       ],
-      "triangles": 2100,
+      "triangles": 1652,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "70507ffb282d0964cf98d0a6d3e733c467c6d9e93748f9e4516cbd8614553e63",
+      "sha256": "c880c7985054282417dcba173afac34795fc8eb4cf0102a988f7f1231a0c53ab",
       "verified": true
     },
     {
@@ -3295,13 +3295,13 @@
         1.4539999961853027,
         1.2999999523162842
       ],
-      "triangles": 2100,
+      "triangles": 1652,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "c39d0281afd54e98d49ef9c1e8e1c7003f3fadc44f25a14bb325aeb114c90ca1",
+      "sha256": "d73f84791e1b88aca1af807024b2536db2f2856451f6adcb03da69837af61249",
       "verified": true
     },
     {
@@ -3322,13 +3322,13 @@
         1.5059999227523804,
         1.2999999523162842
       ],
-      "triangles": 2116,
+      "triangles": 1668,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "52724171ce2b0999b8e9008fb6da9302c56ab5c73b7d596cac3c2e400bd430a3",
+      "sha256": "2559dcf411dfc83767a8a183738abf4ea539377d874aabc3075904e31b49c5fa",
       "verified": true
     },
     {
@@ -3349,13 +3349,13 @@
         1.5579999685287476,
         1.2999999523162842
       ],
-      "triangles": 2820,
+      "triangles": 2276,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "1cbe1eccb988af6a4e9247157c222100239277ea38c24e5f424c4b372922564a",
+      "sha256": "edfcd4cc5d060dd27b38a9579d3240339677b220a8b5470ccb4264532ad69513",
       "verified": true
     },
     {
@@ -3376,13 +3376,13 @@
         1.6099998950958252,
         1.2999999523162842
       ],
-      "triangles": 2820,
+      "triangles": 2276,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "1e339073a45f3e26160b89483b17dfb153696c6d3a80b7932a3a5cc1d3bbe7ef",
+      "sha256": "6a9e57655be127e0e837384ea2b89770baf6994c1f19ca4deeec7cfbb4b6775b",
       "verified": true
     },
     {
@@ -3403,13 +3403,13 @@
         1.6619999408721924,
         1.2999999523162842
       ],
-      "triangles": 3072,
+      "triangles": 2464,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "c0d48fe535ca6a89048d7dd504f9aca888e69fb80f2ea7da084e7a3efd5106eb",
+      "sha256": "18b44f9f4ae16e0bed387c8697c7994157577f5a87fe7a19b6ad62df0fa277a3",
       "verified": true
     },
     {
@@ -3429,13 +3429,13 @@
         1.6099998950958252,
         1.2999999523162842
       ],
-      "triangles": 760,
+      "triangles": 704,
       "meshes": 2,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "3aed8bd2d2f865ca1687d561bd685dfcebf92eeeedb6bfbe1b2d688c97077194",
+      "sha256": "25f1ef18333ec222670d30b552d68193ceb4f56607a89e2d865506957d7bcd68",
       "verified": true
     },
     {
@@ -3483,13 +3483,13 @@
         1.63729989528656,
         2.3499999046325684
       ],
-      "triangles": 2105,
+      "triangles": 1977,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "3f543ce9c4f2da23ce645a75b56bc7a1cb2cbfa19bd25cade2bb9631ca88a1e4",
+      "sha256": "e4639bc96b9cdd3d7a22ec651bcd0b3db61f62b01a2fbee6170c3036cf90d0a1",
       "verified": true
     },
     {
@@ -3510,13 +3510,13 @@
         1.7389999628067017,
         2.3499999046325684
       ],
-      "triangles": 2105,
+      "triangles": 1977,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "7272759dca802c97f26e0aacf8c7416ca3868cb34716290bd9d16417f286df9b",
+      "sha256": "c0cf90ddf2e88fdc6c7b2a08f2b7053181e9777b7798c4a95caaaa40cdb876c6",
       "verified": true
     },
     {
@@ -3537,13 +3537,13 @@
         1.8406999111175537,
         2.3499999046325684
       ],
-      "triangles": 2201,
+      "triangles": 2041,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "1842e031b09ee179c2796e3586058df7745290a522519a02350e7e6ee31aba92",
+      "sha256": "7f782d47f3f4ad8b0b59120678592695187ebfdbb798a7f26c85f1210dffe2e6",
       "verified": true
     },
     {
@@ -3564,13 +3564,13 @@
         1.9423999786376953,
         2.3499999046325684
       ],
-      "triangles": 2196,
+      "triangles": 2036,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "db589a41a2822a67e337b60cc38c0ff24ed4f90c83a302ca6a6645868031818c",
+      "sha256": "b69508b26744059c08f082b79b743009c555ba1d03c010ad1f234adba7e1328e",
       "verified": true
     },
     {
@@ -3591,13 +3591,13 @@
         2.044100046157837,
         2.3499999046325684
       ],
-      "triangles": 2201,
+      "triangles": 2041,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "c7b7308686e668926db2af0b7c3ba0ac842ce41af754f960245aa738bcd4a9b5",
+      "sha256": "eaa9a2d57857a47e52d14f24425ba96ef62025db2403072ec78d02f723be9f85",
       "verified": true
     },
     {
@@ -3645,13 +3645,13 @@
         1.63729989528656,
         2.3499999046325684
       ],
-      "triangles": 1529,
+      "triangles": 1401,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "69c823bfc7b78fccd9fb758bfa79888eadaa19f168986b4ab8d025ba560fc04a",
+      "sha256": "b87dc45053a7c94666b1fdc54eace9e600d998c866f66edfc1a370fdb7c02e74",
       "verified": true
     },
     {
@@ -3672,13 +3672,13 @@
         1.7389999628067017,
         2.3499999046325684
       ],
-      "triangles": 1529,
+      "triangles": 1401,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "6cbf479db5f8e907a4357df479d7f5109b930847c7f102a48189b999c57b1a8d",
+      "sha256": "93891e7b221ae6804aad22e87d9490feaf77802ce3911c438006ac4b67c6421b",
       "verified": true
     },
     {
@@ -3699,13 +3699,13 @@
         1.8406999111175537,
         2.3499999046325684
       ],
-      "triangles": 1620,
+      "triangles": 1460,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "eda5d22da1402dd7db4bace3f3732135ab384da077a44205a7ce42a5c61eb9d0",
+      "sha256": "09e6139f907274cda1501cff8de1b7f68827695ca8330aa8ff2526c2f53722fe",
       "verified": true
     },
     {
@@ -3726,13 +3726,13 @@
         1.9423999786376953,
         2.3499999046325684
       ],
-      "triangles": 1625,
+      "triangles": 1465,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "1ae8ae090eaf06d4618e34df3cb894dfb2516bc8b64d9e6df7282006d47afa10",
+      "sha256": "a673eaa69c470fa5ede463a7eae5b36fb236473f2351518fbe5d607df8febc60",
       "verified": true
     },
     {
@@ -3753,13 +3753,13 @@
         2.044100046157837,
         2.3499999046325684
       ],
-      "triangles": 1620,
+      "triangles": 1460,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "17f021eac6686c152eb8e4c921a576e3ccc0ab57d17b1937467bb13c6c10d80b",
+      "sha256": "d62bf667d9cf8d1b3d912345e37fef59a93fa347145717f7723822303ce02f78",
       "verified": true
     },
     {
@@ -3780,13 +3780,13 @@
         1.5468000173568726,
         2.3499999046325684
       ],
-      "triangles": 1096,
+      "triangles": 922,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "b790f2c20bc976f2b3accfe9d50cd2f244bbddcbd8161066c8d6da66f5291a8f",
+      "sha256": "9130fc234986c2adbf8ba5a54d22190c388321dc0286203e34a57e5d2bbe1288",
       "verified": true
     },
     {
@@ -3807,13 +3807,13 @@
         1.649399995803833,
         2.3499999046325684
       ],
-      "triangles": 1320,
+      "triangles": 1018,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "b8cb55ee0a7395f65c93d2399b5c7db7381bc3da35eec8180b7a8ad1ee116843",
+      "sha256": "38d4d1bba956861dff98a6bd080602367fb40f35dbb263998c9e640f2a33659e",
       "verified": true
     },
     {
@@ -3834,13 +3834,13 @@
         1.751999855041504,
         2.3499999046325684
       ],
-      "triangles": 1320,
+      "triangles": 1018,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "408734b9879ea7c7de9c4bd659e56e8c0feb908f8bbcb5ffc292d7ce483f515f",
+      "sha256": "d9fc2753f8f268606bfc1329cf212718d22ef3eb4039c6b8fa66e2082b53b9d2",
       "verified": true
     },
     {
@@ -3861,13 +3861,13 @@
         1.854599952697754,
         2.3499999046325684
       ],
-      "triangles": 1416,
+      "triangles": 1082,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "7194606734078e086535e4a4cf02bdf446d3c991b0b52ce95bce8345ff38542b",
+      "sha256": "c3e6edd6c0fc635810cbdb91e314d5867e7d6b6d724d44f44f159a3639367b49",
       "verified": true
     },
     {
@@ -3888,13 +3888,13 @@
         1.9571999311447144,
         2.3499999046325684
       ],
-      "triangles": 1421,
+      "triangles": 1087,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "807a40e9a94e492f8439a46eb2c8344e90e7bd9906e2c9d94fd487fae1e9d40a",
+      "sha256": "7988be2bd9c7b16b7bc22684de8154321ec194f35550f2ada7a7c69b1849f6f9",
       "verified": true
     },
     {
@@ -3915,13 +3915,13 @@
         2.059799909591675,
         2.3499999046325684
       ],
-      "triangles": 1416,
+      "triangles": 1082,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "2649491d83de9d48806de254fe30363019de5d386e139fc51515d3ee1968914d",
+      "sha256": "d5a24a788a698ce602c9f61d68174e465fa330b726c94d108ef9c0c0712a0f00",
       "verified": true
     },
     {
@@ -3942,13 +3942,13 @@
         2.325000047683716,
         2.3499999046325684
       ],
-      "triangles": 2298,
+      "triangles": 1994,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "198a21200bc96f7d2b5cbe03000f8075428e37e0ce4dd8228d27bf8ff0cd14d0",
+      "sha256": "b459a6dfdad6505e591ba09ac3eaf2b3056dde2a01eb1e5faaf19f05a79c00f5",
       "verified": true
     },
     {
@@ -3969,13 +3969,13 @@
         2.4149999618530273,
         2.3499999046325684
       ],
-      "triangles": 2285,
+      "triangles": 1981,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "ca02ffbde8fcd101bc95b8e0398cf05b4861250f23bf0cdf0cbb3ea3b2715fd0",
+      "sha256": "721e14dafd20fac210e6dc3e818c0eab088dd7e9776ac4b365afee20339cc7f1",
       "verified": true
     },
     {
@@ -3996,13 +3996,13 @@
         2.504999876022339,
         2.3499999046325684
       ],
-      "triangles": 2438,
+      "triangles": 2134,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "1c7bce33b651e663843ea20599da1bc517e95d542aea133f195dc53134d057f5",
+      "sha256": "f3738c3a4796e6875a05d9d4fc9eae072db05d29832a02505d876b37fefa1b92",
       "verified": true
     },
     {
@@ -4023,13 +4023,13 @@
         2.5950000286102295,
         2.3499999046325684
       ],
-      "triangles": 2461,
+      "triangles": 2157,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "b8c2f9c2176f66f95a509def10a72f7391ce0631afb99ea3de2931773562ee98",
+      "sha256": "181ce3e91fd964674415cc4ddddd1868d6a7e9e9c1af2e43853fe2a29edf9f30",
       "verified": true
     },
     {
@@ -4050,13 +4050,13 @@
         2.684999942779541,
         2.3499999046325684
       ],
-      "triangles": 2494,
+      "triangles": 2190,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "523d0b577b7b90e5166690796d0b03344852088493753673f4d2f5dbd2c99479",
+      "sha256": "ca8608a4aeeb9adbfe54a88bc6721fccfe0ffd896f630391506715923b52d1cd",
       "verified": true
     },
     {
@@ -4077,13 +4077,13 @@
         2.7749998569488525,
         2.3499999046325684
       ],
-      "triangles": 2499,
+      "triangles": 2195,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "74fbfb740550354e44540913da0df633e50fabbf18d601d60b85ac4e38860df5",
+      "sha256": "5e5869315131543cf9347fb73034b4df5b5c98bf207f9c9815475d7987db2362",
       "verified": true
     },
     {
@@ -4158,13 +4158,13 @@
         1.59499990940094,
         2.3499999046325684
       ],
-      "triangles": 1465,
+      "triangles": 1401,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "378d50f00c0a1b595b55e2d7065415d412d88f62d9ab26ab1c3567fb7c431a9f",
+      "sha256": "4696a903d5723a08ca8844267c43e5f6f6a4117669791713b51161454f2930de",
       "verified": true
     },
     {
@@ -4185,13 +4185,13 @@
         1.59499990940094,
         2.3499999046325684
       ],
-      "triangles": 1460,
+      "triangles": 1396,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "309422c482e5f15402a99e4407f8aee74595bbcb62a53de8eba7468a66bb41ac",
+      "sha256": "cb1a97605af4656e4853fb7ba632275c042507779d5703290a311938676b25c3",
       "verified": true
     },
     {
@@ -4213,13 +4213,13 @@
         1.59499990940094,
         2.3499999046325684
       ],
-      "triangles": 1528,
+      "triangles": 1432,
       "meshes": 4,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "4fe347b16d116a381675462963922f14082d7f8b7aa4475cee423c84d5b0a6d2",
+      "sha256": "52a74094921a948692017b19fb91c73306bca194d2ab9970c0a83b33f10331ae",
       "verified": true
     },
     {
@@ -4241,13 +4241,13 @@
         1.59499990940094,
         2.3499999046325684
       ],
-      "triangles": 1533,
+      "triangles": 1437,
       "meshes": 4,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "767e65681e682a16d23ed11a4f0c6e812e1419eed4cad1113ae7b28816a9fcbe",
+      "sha256": "82683e4ae665c0cb9aa41a9b8147acf63b1d43e9c7f9864aea983337532ca7cc",
       "verified": true
     },
     {
@@ -4268,13 +4268,13 @@
         1.7400000095367432,
         2.3499999046325684
       ],
-      "triangles": 2172,
+      "triangles": 1756,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "9347dbd161daff0109e265de3f5d4b1185dc7e4719797b0c88595636f73e2b4d",
+      "sha256": "f0db53623ca6f440d445f56662e246b7b86550b7e95d152f2ee746637bb9d794",
       "verified": true
     },
     {
@@ -4295,13 +4295,13 @@
         1.8049999475479126,
         2.3499999046325684
       ],
-      "triangles": 2154,
+      "triangles": 1738,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "fe10cacfe8f95bac37d638cca59ebd9a8dace36de9cd968e7084bf1519ca67be",
+      "sha256": "1ea2fc0b7c4bd3e31c08ea932e16832c7ba70abce5a29445ec983ce43d8a6248",
       "verified": true
     },
     {
@@ -4322,13 +4322,13 @@
         1.8700000047683716,
         2.3499999046325684
       ],
-      "triangles": 2170,
+      "triangles": 1754,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "c8e18172f832de973b395ac8e40944f1be9a7e731324f41e6a5a9464d272a6bd",
+      "sha256": "69d9aed197f322bdfb7b18d03e6dd602ace983568dd07413180cad3b344edff0",
       "verified": true
     },
     {
@@ -4349,13 +4349,13 @@
         1.934999942779541,
         2.3499999046325684
       ],
-      "triangles": 2897,
+      "triangles": 2385,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "c74dd15de7bc4fdc6aea44a4a15df5fb9dceec169bb7e2f43df9dcd74c19d3aa",
+      "sha256": "61d35a6d721df580191022d7d977e4f64f9ad20f113eaf9cb9eca52aebb092e7",
       "verified": true
     },
     {
@@ -4376,13 +4376,13 @@
         2.0,
         2.3499999046325684
       ],
-      "triangles": 2879,
+      "triangles": 2367,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "9850420cfe0522f6d3841e683727c7e8a07274f6903e9c591b30a2111b09e448",
+      "sha256": "eb55ee58f39b7633f14e7a0331fb29aa92fa291220188f747e46d8c0e31156d6",
       "verified": true
     },
     {
@@ -4403,13 +4403,13 @@
         2.065000057220459,
         2.3499999046325684
       ],
-      "triangles": 3149,
+      "triangles": 2573,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "644771d50cd9c86b34da6d9f78bb9614ea673e36c61fb532cbcf655581fc02f7",
+      "sha256": "704fbcd3665dd002cae8c0dfa4194ade16a83ed0030579104553e270c6a0c3b5",
       "verified": true
     },
     {
@@ -4430,13 +4430,13 @@
         1.2874999046325684,
         1.2999999523162842
       ],
-      "triangles": 2029,
+      "triangles": 1723,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "98c55c455178d914fc55fd1604e922e34df6b98fb0a3a0cef83e47b09158e354",
+      "sha256": "1be67eb3e753f1f8d1cd1b01ed4fa30ae571c7697d1f3c834aa62c1d7554e496",
       "verified": true
     },
     {
@@ -4457,13 +4457,13 @@
         1.34375,
         1.2999999523162842
       ],
-      "triangles": 2029,
+      "triangles": 1723,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "64730faf8977612c4a3348c512c84bab8aa504bf4b432a3b0144d9ff31913157",
+      "sha256": "291b141a76f57ea806c873756765da2967267824b0d1ab14583a74a9d4da3b4d",
       "verified": true
     },
     {
@@ -4484,13 +4484,13 @@
         1.3999998569488525,
         1.2999999523162842
       ],
-      "triangles": 2433,
+      "triangles": 2063,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "985330e52297b80d28ff2f7fd0830b8e96bd75c5b64b382bba0b67297e17b11b",
+      "sha256": "7821a886220487967a8ad8973c6ff47c34327da5237858b31bb7209dda1f7d27",
       "verified": true
     },
     {
@@ -4511,13 +4511,13 @@
         1.4562499523162842,
         1.2999999523162842
       ],
-      "triangles": 2637,
+      "triangles": 2235,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "c9a01fb84d423a5c662e5bdf5107231e9ba938d11cd5965dcd968494e1974449",
+      "sha256": "60a7a9a113555973b004c2c98ae941c6c5b115be18818074c63113928b606a0f",
       "verified": true
     },
     {
@@ -4538,13 +4538,13 @@
         1.5125000476837158,
         1.2999999523162842
       ],
-      "triangles": 3341,
+      "triangles": 2843,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "4e3c14fe3e47c4e165b91653e2bf6286077d7a41e71fbddac2dbb028bcaf1f0f",
+      "sha256": "54d15ad2af5e7fbc0806b1eb08ce93abd83493241997a835caa76d1db42fee5a",
       "verified": true
     },
     {
@@ -4566,13 +4566,13 @@
         1.568750023841858,
         1.2999999523162842
       ],
-      "triangles": 3409,
+      "triangles": 2879,
       "meshes": 4,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "138f479c4bf7cc7cd689a955de26040fc65cf45f7bdbd66ad5f73f73648b4502",
+      "sha256": "7f90f64e5ef21bd352dcb709511fb82bbe594afdd974c39fb4096a1b6f779dc6",
       "verified": true
     },
     {
@@ -4592,13 +4592,13 @@
         1.2874999046325684,
         1.2999999523162842
       ],
-      "triangles": 2252,
+      "triangles": 1884,
       "meshes": 2,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "7a5bc787baa6573f5589f19f659284a04463b1b90c57cec620cf77dc66145fec",
+      "sha256": "18550829f4e0b4b673e8b87b7f51691e2cc0e07130a343f504b0fbf31d47b5b2",
       "verified": true
     },
     {
@@ -4618,13 +4618,13 @@
         1.34375,
         1.2999999523162842
       ],
-      "triangles": 2252,
+      "triangles": 1884,
       "meshes": 2,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "d5f436adc3c267781c6d17fc8afbc649f571cebb32d34df11715c1266fcd1488",
+      "sha256": "3ff1ee926f5b0cd7606c62467b871c84aa05b85bf26fa30581301b71767d6e04",
       "verified": true
     },
     {
@@ -4644,13 +4644,13 @@
         1.3999998569488525,
         1.2999999523162842
       ],
-      "triangles": 2268,
+      "triangles": 1900,
       "meshes": 2,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "4788a0b6bf7493a3e20eababdb897ed6b8805d20d8a786508ad093a6717bb11a",
+      "sha256": "4da4d614fdc7846318018ac9b0c818e63f72624213018e7f5d04c99c8ef69005",
       "verified": true
     },
     {
@@ -4670,13 +4670,13 @@
         1.4562499523162842,
         1.2999999523162842
       ],
-      "triangles": 2472,
+      "triangles": 2072,
       "meshes": 2,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "69d07ead23429eeeda0ccbf57c8a397841558a9e7a8116c25d1a2a5e3e086d4b",
+      "sha256": "e95c49770032cad67b3943eeaf58aca0e0425d317ae61862061b36ba3adc0fdc",
       "verified": true
     },
     {
@@ -4696,13 +4696,13 @@
         1.5125000476837158,
         1.2999999523162842
       ],
-      "triangles": 3176,
+      "triangles": 2680,
       "meshes": 2,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "6b50013bbe81934216a2feec1f88faec081a7d06771113126509e1f24ca0cc45",
+      "sha256": "022bf9dd78ca3d196b4e142fa67b2bee2a579cdeca67f51b01c4989717ce2b9c",
       "verified": true
     },
     {
@@ -4723,13 +4723,13 @@
         1.568750023841858,
         1.2999999523162842
       ],
-      "triangles": 3244,
+      "triangles": 2716,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "22f9c1d4e8ebe653647dd726fd1e7ad14cfd36522ffd079f8c46772a551fc1c5",
+      "sha256": "ae1f90f8929172a7a065525f41f419bfec7ba88a332f4d072d2f739642097645",
       "verified": true
     },
     {
@@ -4751,13 +4751,13 @@
         2.169999837875366,
         2.3499999046325684
       ],
-      "triangles": 1829,
+      "triangles": 1621,
       "meshes": 4,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "6efc7336c9a32befb4688ac29db618981611ce2554a8d29822034bd954109427",
+      "sha256": "38d18fabb0808905e3ea8ee2b20268abb84d313244e129f8f003039b82dbd28f",
       "verified": true
     },
     {
@@ -4779,13 +4779,13 @@
         2.2799999713897705,
         2.3499999046325684
       ],
-      "triangles": 1913,
+      "triangles": 1673,
       "meshes": 4,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "9b64e9a024df56a887f204653c9172842672e23e6dc5c46d399664b77db7cd3c",
+      "sha256": "06c7790b8b7bc0cc63b066086d3a6ff0fe8c513dffb0fabfa841821295b43600",
       "verified": true
     },
     {
@@ -4807,13 +4807,13 @@
         2.3899998664855957,
         2.3499999046325684
       ],
-      "triangles": 2013,
+      "triangles": 1741,
       "meshes": 4,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "6e8e39225c0bfa91f2520dc95579be09f70cbe029e15579695287c58b432791f",
+      "sha256": "f6fcd2e5cccb960dc2ca994db7cb941daec9b0b9b3acdd5ed19aa89f9d4721e0",
       "verified": true
     },
     {
@@ -4835,13 +4835,13 @@
         2.5,
         2.3499999046325684
       ],
-      "triangles": 2097,
+      "triangles": 1793,
       "meshes": 4,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "0aafeb983e471739999b84c205124e41b806cb2303e1749ae2e3d7d37b7bcae1",
+      "sha256": "b70802a87e1dabbf546be27de9db06e3312a9eb4c2e864e7bdf77b568cfbe8de",
       "verified": true
     },
     {
@@ -4863,13 +4863,13 @@
         2.609999895095825,
         2.3499999046325684
       ],
-      "triangles": 2181,
+      "triangles": 1845,
       "meshes": 4,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "b82c3e7a5ee0c37e4484852fd69eb90b269660916da042a7ae698d23f201e273",
+      "sha256": "56f5bc65b1974a7e96fb9ca74b4a3b9f35132d093305e56d7448bc72b99cee0b",
       "verified": true
     },
     {
@@ -4891,13 +4891,13 @@
         2.8299999237060547,
         2.3499999046325684
       ],
-      "triangles": 2321,
+      "triangles": 1937,
       "meshes": 4,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "2a26e57f6fccc51bce9627e384bdd135379658bd811477bdfd7a4ad572abd9f3",
+      "sha256": "297785489c016ff334b45c6928f1f01d5d7eec1192a97f964a71a31e7ecdd1ca",
       "verified": true
     },
     {
@@ -4918,13 +4918,13 @@
         1.2874999046325684,
         1.2999999523162842
       ],
-      "triangles": 1812,
+      "triangles": 1588,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "8d9f5a9c24ce4a051eaaaeae523a1957671259be7dfbc935e51ee48e5cf1d68b",
+      "sha256": "c6462b5aa5f95f9f09f7241c6406fba66f9942f4ffa94f4386d7ec6698cd9d4b",
       "verified": true
     },
     {
@@ -4945,13 +4945,13 @@
         1.34375,
         1.2999999523162842
       ],
-      "triangles": 1799,
+      "triangles": 1575,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "3510ab5ef0201abab9849ab1d2a6a2e0c9df82f17826a17c9d9361920a2b5952",
+      "sha256": "a04b60b7ff74069d0d32fee80ac342cb1c951ea5bcc6307f71d9635be9f8ec2b",
       "verified": true
     },
     {
@@ -4972,13 +4972,13 @@
         1.3999998569488525,
         1.2999999523162842
       ],
-      "triangles": 1815,
+      "triangles": 1591,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "e60fac0efa376319acbdda4e4ad5f28edc914fa6d7d53c1fcc6fb1792ecfdaa0",
+      "sha256": "d555b1bd8061aaaea9e9149e69827324b3468fb201efbc4c5765c877153d3b75",
       "verified": true
     },
     {
@@ -4999,13 +4999,13 @@
         1.4562499523162842,
         1.2999999523162842
       ],
-      "triangles": 2019,
+      "triangles": 1763,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "77edb0ec74dddeac6c031e3d54731a8bb5f1b8150d7da2ffb3cae5f74f84810b",
+      "sha256": "200df2922fe61ad8e76117ab8d64555bce33c3ddeb3b57c8cdcf7f953bc47ecd",
       "verified": true
     },
     {
@@ -5026,13 +5026,13 @@
         1.5125000476837158,
         1.2999999523162842
       ],
-      "triangles": 2723,
+      "triangles": 2371,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "bf93144856919b0105b804b596477ad7265e0dfc60ff0f90fa65ce3071ad6fbe",
+      "sha256": "6fe3fce6ef7a3ddab20600c1fc9bdc888e4c5e2a671ba728930e90eafcaafb7a",
       "verified": true
     },
     {
@@ -5053,13 +5053,13 @@
         1.568750023841858,
         1.2999999523162842
       ],
-      "triangles": 2799,
+      "triangles": 2415,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "1f8db31871c61458ac584f1730d9afc559f34c86750103793635d5e740b31580",
+      "sha256": "4e7d5275ed193035011dbaecdabf517999d04938ba33a79584088611947d5eb3",
       "verified": true
     },
     {
@@ -5079,13 +5079,13 @@
         1.2874999046325684,
         1.2999999523162842
       ],
-      "triangles": 1808,
+      "triangles": 1568,
       "meshes": 2,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "ed94c54213c081fa073994434f3fdb4c6920620b428d8a99ae4fb58f85a2098f",
+      "sha256": "70ae16604279f187d56732b9a860b4b40f7c48299d5a675675ab390bf7e73db4",
       "verified": true
     },
     {
@@ -5106,13 +5106,13 @@
         1.34375,
         1.2999999523162842
       ],
-      "triangles": 1826,
+      "triangles": 1586,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "ba093d945a8f9f818ff8c85138eec79d1eadc6a69657d45845765cfc571bfa97",
+      "sha256": "4860397c4ed9319a60547f7b6de95949d156044c30ef56159c829ed0e82b65ef",
       "verified": true
     },
     {
@@ -5132,13 +5132,13 @@
         1.4824999570846558,
         1.2999999523162842
       ],
-      "triangles": 2188,
+      "triangles": 1852,
       "meshes": 2,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "ae651b1819a11808f37e238611c7a45373c89cd00598e4fd5849e5f6307539a9",
+      "sha256": "c9f9e4670e4326f12118ef66dcbc97c8e4fcff3b5783a0a5b9193b618cc009e1",
       "verified": true
     },
     {
@@ -5159,13 +5159,13 @@
         1.5649999380111694,
         1.2999999523162842
       ],
-      "triangles": 2453,
+      "triangles": 2069,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "2074e1f94e282b392e7a8e391d3da08d0651958f3d929e8dc0915743caf2d9a3",
+      "sha256": "6002ffa76f2266ba663db823dd84a698d33b0a295eed473ca3c35bc70aa3fbe6",
       "verified": true
     },
     {
@@ -5186,13 +5186,13 @@
         1.5649999380111694,
         1.2999999523162842
       ],
-      "triangles": 3157,
+      "triangles": 2677,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "08849db99a39f0271a6779eae00c8e3134c6891a1c2a5531d8c23e17924a5818",
+      "sha256": "6b0dbb86054328a76646e34b49ff5df85b4c4d305cb52d496252eede9dbb03ab",
       "verified": true
     },
     {
@@ -5214,13 +5214,13 @@
         1.6475000381469727,
         1.2999999523162842
       ],
-      "triangles": 3281,
+      "triangles": 2753,
       "meshes": 4,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "8d0b7c7573b5a22bfc92cc11f51e12495d15d017092f12b805c76c26fe3d7454",
+      "sha256": "a1f9ab12701e0fceb5aa0548c25994fa6c57de3479e97091230205a337da7abe",
       "verified": true
     },
     {
@@ -5241,13 +5241,13 @@
         1.8399999141693115,
         2.3499999046325684
       ],
-      "triangles": 2177,
+      "triangles": 1889,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "d3ccff142018b41b8e9b7fdcb01e8003ea707d222d23775494e96858a2bfb62c",
+      "sha256": "44f4cb240a67100cc4ea01e42c8e4ebec165959c99a09e77eaabbcc8d95b941b",
       "verified": true
     },
     {
@@ -5268,13 +5268,13 @@
         1.9499999284744263,
         2.3499999046325684
       ],
-      "triangles": 2215,
+      "triangles": 1911,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "d0a84794385aed121eca71836417add4832a9d5fe86be3cae2dd42d93cb0b1c2",
+      "sha256": "9f8bdd33c516476fd125c0cfbca7fbe646b5ecc07a2f6b7bf8e21d6e86250021",
       "verified": true
     },
     {
@@ -5295,13 +5295,13 @@
         1.9499999284744263,
         2.3499999046325684
       ],
-      "triangles": 2249,
+      "triangles": 1945,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "37927653d2c797b82ed767324537d4945b34a6a03bc820e98c08c87663659dab",
+      "sha256": "095ce5e4470303207988e1ce5ed054e523241cffe261414bd691ebd11593bf7c",
       "verified": true
     },
     {
@@ -5322,13 +5322,13 @@
         1.9499999284744263,
         2.3499999046325684
       ],
-      "triangles": 2448,
+      "triangles": 2112,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "ba73a5f5a02506d3d04cbb8f9305fc997b744f52ef608a46a7fa183cf5be4c5a",
+      "sha256": "a4fb8b78f4f42b35fe0066d449833a66b41aa7b748418b62e11c95b74650aade",
       "verified": true
     },
     {
@@ -5349,13 +5349,13 @@
         2.0,
         2.3499999046325684
       ],
-      "triangles": 3157,
+      "triangles": 2725,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "40bad730e01a38fe85ac8004a46e93333914d9a2482d38b0fc04caccd04dc626",
+      "sha256": "f27c4a64577ae9251e53b5b3a2aec6b8b30644e2aa088c59850311091a66a18f",
       "verified": true
     },
     {
@@ -5377,13 +5377,13 @@
         2.075000047683716,
         2.3499999046325684
       ],
-      "triangles": 3258,
+      "triangles": 2778,
       "meshes": 4,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "964ea03f015f5211880042ab55e54e391f5e279e893b89b12aba936588378a5f",
+      "sha256": "f90ac3909a2cbc09620daa7a50d802a6ace7497b45955358063839a5b740dfdb",
       "verified": true
     },
     {
@@ -5404,13 +5404,13 @@
         1.6449999809265137,
         2.3499999046325684
       ],
-      "triangles": 1469,
+      "triangles": 1245,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "f2d274b3dbbd57d1e85d4313a8a7c8387215eac70363c901219d8ad8eb240d15",
+      "sha256": "9eb0dab276525d19687c79f8dd95eeb68082c0290086ffe6a8bfe7b3f95ce2a5",
       "verified": true
     },
     {
@@ -5431,13 +5431,13 @@
         1.6449999809265137,
         2.3499999046325684
       ],
-      "triangles": 1464,
+      "triangles": 1240,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "addb0ce36a46342fa3f89e6697b52ada472c92334133442aadf0f15c46f176ff",
+      "sha256": "213424761114fa6537b038e4a363dca048225ab87f0e3563779f5acdfb5e2557",
       "verified": true
     },
     {
@@ -5458,13 +5458,13 @@
         1.6449999809265137,
         2.35618257522583
       ],
-      "triangles": 1797,
+      "triangles": 1541,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "5bde4ce4d24ce74631a36ae0f30c999b149228a6c8e107ad1847727dfac97150",
+      "sha256": "981301f7cd488460d34b55cf7e70ebe38ad7dc0bd82b7119153da6383da1d9ff",
       "verified": true
     },
     {
@@ -5485,13 +5485,13 @@
         1.6449999809265137,
         2.35618257522583
       ],
-      "triangles": 1792,
+      "triangles": 1536,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "c712b00f9d79eced15dc9d1e793187da7d159c4dc450885f176831848484c4bd",
+      "sha256": "e2892c97c6fdc6316de85562c3443536a44f45ccdfb2ddc213b51bfd997d427c",
       "verified": true
     },
     {
@@ -5512,13 +5512,13 @@
         1.6449999809265137,
         2.35618257522583
       ],
-      "triangles": 1797,
+      "triangles": 1541,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "39322883c4a82bfef1c6574d8d001b41047f6445d8ef65b63e2d31823646d5e9",
+      "sha256": "962af0c70ee966d570cdabcfdc1a89d3ab298d42c9d864162e2cd7d08d773b16",
       "verified": true
     },
     {
@@ -5539,13 +5539,13 @@
         1.6449999809265137,
         2.35618257522583
       ],
-      "triangles": 1797,
+      "triangles": 1541,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "52d2830c777dd0781e8fa684f783026b9ee09cc6d3176b4cd6973e38854f0223",
+      "sha256": "d734dd3b7402684f86142001667fd77e5cf1137dbca27ffcac3182287949fa25",
       "verified": true
     },
     {
@@ -5566,13 +5566,13 @@
         1.1074999570846558,
         1.2999999523162842
       ],
-      "triangles": 1409,
+      "triangles": 1225,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "091fa42d9f082c10073891676c8a9e5fa0f7aebb94a9279c86fcd3bfcf663cbf",
+      "sha256": "2274c14da7c392e42dd88165e181907b44057d8f857c4ad04824730e226842b7",
       "verified": true
     },
     {
@@ -5593,13 +5593,13 @@
         1.1375000476837158,
         1.2999999523162842
       ],
-      "triangles": 1430,
+      "triangles": 1238,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "8bedc13921c33cbde68d04fc00a3b5e4af219f99a22eacf6237ac5153ed92261",
+      "sha256": "39ce8d0d03e34d3b86a65c39ba1494a8490e41ee51e9f5a382fd4978596d42ac",
       "verified": true
     },
     {
@@ -5620,13 +5620,13 @@
         1.1675000190734863,
         1.2999999523162842
       ],
-      "triangles": 1441,
+      "triangles": 1241,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "cf7a06860a28a996f038877b793580bc80494afddb174c466bb4e6c1d63ac848",
+      "sha256": "61d4b77bd03914482ba4f3585d8539d143901c464a260a31053983eb1a8976ab",
       "verified": true
     },
     {
@@ -5648,13 +5648,13 @@
         1.1974999904632568,
         1.2999999523162842
       ],
-      "triangles": 1565,
+      "triangles": 1357,
       "meshes": 4,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "11da8ab609d28bed3a057c21a5b8c8eef6810a4cc775f045d647ce9f10728d36",
+      "sha256": "534bdda40fb0abf5f570cfb887e5aee6cc07f4394a7d8f304a9192ff904ccc88",
       "verified": true
     },
     {
@@ -5675,13 +5675,13 @@
         1.2274999618530273,
         1.2999999523162842
       ],
-      "triangles": 1576,
+      "triangles": 1360,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "1cda37844f276bc10ff3167fdac0debcd6321ef6fe3e72bf92f0bcde2457f588",
+      "sha256": "9db6b7ccd96c7ad17d06abfc884a4f626fea2ff9020023ecd2816f909295ad30",
       "verified": true
     },
     {
@@ -5702,13 +5702,13 @@
         1.2574999332427979,
         1.2999999523162842
       ],
-      "triangles": 1592,
+      "triangles": 1368,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "d1b9124a68203d95e5bc4d86f40b95cbfd2dddaef67cbac198100996416a67ce",
+      "sha256": "7863554eb29af12a402e0860d0c12576069d4b9cbdf4420b7ad2ee4bbb99af2c",
       "verified": true
     },
     {
@@ -5728,13 +5728,13 @@
         1.2874999046325684,
         1.2999999523162842
       ],
-      "triangles": 1988,
+      "triangles": 1676,
       "meshes": 2,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "060dee828d5dd3c7c4ffd9231198a973902295840214795d5983789718c12015",
+      "sha256": "fc6d8a3f62dd7e47eee411dfb7aba2524e9a233b3fdebb78501d0c36cb11b87a",
       "verified": true
     },
     {
@@ -5755,13 +5755,13 @@
         1.34375,
         1.2999999523162842
       ],
-      "triangles": 1993,
+      "triangles": 1681,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "1d2536ed58e45818c9f0f0e76aee7d99ad56b358b8f1909ea7384716f36e8f3b",
+      "sha256": "1502a37ef3e68de33b960894099c9f3c571bb6f6ec2c2f2fac1151b0ad947196",
       "verified": true
     },
     {
@@ -5782,13 +5782,13 @@
         1.3999998569488525,
         1.2999999523162842
       ],
-      "triangles": 2009,
+      "triangles": 1697,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "5f137614bbdbf1e27496bd508fd94d9de2d64b3d0d44ce770dcf8e9c66a563a3",
+      "sha256": "78e5d589f2c2c5040b83bdad4e21eee9e84c863ac4d07b1f5c0460ab013ada9b",
       "verified": true
     },
     {
@@ -5808,13 +5808,13 @@
         1.4562499523162842,
         1.2999999523162842
       ],
-      "triangles": 2208,
+      "triangles": 1864,
       "meshes": 2,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "ef2d1ad1224a69a970f99e9363e7917244f84d1f21401c9e2e0527a310d1d79d",
+      "sha256": "dbe59539b7bd0e88a16dabef30c709fce11af2e9675809c0df256cb1acd7562e",
       "verified": true
     },
     {
@@ -5835,13 +5835,13 @@
         1.5125000476837158,
         1.2999999523162842
       ],
-      "triangles": 2917,
+      "triangles": 2477,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "d3b452454e9622419cffa43368a82cf99e6e5edcb3cb0d8f48e085385140703f",
+      "sha256": "e301e965bea77b3fd49ab1cd9266869b7db1df316331737f772f5f7759643ffa",
       "verified": true
     },
     {
@@ -5862,13 +5862,13 @@
         1.568750023841858,
         1.2999999523162842
       ],
-      "triangles": 2980,
+      "triangles": 2508,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "04fe3c9089fbe4bd96946d7df0b7a5dd4554f0cbdba1529912e99190a2a0aa3a",
+      "sha256": "7ca7914d68ecf760e5fab076e7d0b60368cd02f6c074c1cae402b00f060452bf",
       "verified": true
     },
     {
@@ -5888,13 +5888,13 @@
         1.5099999904632568,
         1.2999999523162842
       ],
-      "triangles": 1384,
+      "triangles": 1112,
       "meshes": 2,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "0c375495485253766f855c89b2539b7de475a52f21d57a9a08708af052b4c4e1",
+      "sha256": "b037515d5ca7cef4c1ace8b598b1ef4a66b22a9a3139fc1085d9923a5b402b9b",
       "verified": true
     },
     {
@@ -5914,13 +5914,13 @@
         1.5099999904632568,
         1.2999999523162842
       ],
-      "triangles": 1384,
+      "triangles": 1112,
       "meshes": 2,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "f44d2ef238db83f6c372704efe240264ebba879ad69ca6467bcf56f1db881b8a",
+      "sha256": "2a758b9f4f8b6a7cc3a8408c94e6df18803aea507f566e485bf62a8f9aa4fec4",
       "verified": true
     },
     {
@@ -5940,13 +5940,13 @@
         1.5099999904632568,
         1.2999999523162842
       ],
-      "triangles": 1400,
+      "triangles": 1128,
       "meshes": 2,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "d88e560bcdf132b37f1173481976381f748ed2bb898413e19df567e88a0b6396",
+      "sha256": "bbe6d32508b6c48ab8a0736a23c9a1e71272ffc79bf0de639511bd2c0bfe643e",
       "verified": true
     },
     {
@@ -5966,13 +5966,13 @@
         1.5419999361038208,
         1.2999999523162842
       ],
-      "triangles": 1496,
+      "triangles": 1192,
       "meshes": 2,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "3964b3a6b4768621c04f4010370abc32dd0775592a4f42ca17d8b8964590f0b2",
+      "sha256": "0e3148568ee54324ab13bdac7f820d3de0e48978a287c8721d75f408352125da",
       "verified": true
     },
     {
@@ -5992,13 +5992,13 @@
         1.5740000009536743,
         1.2999999523162842
       ],
-      "triangles": 1496,
+      "triangles": 1192,
       "meshes": 2,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "9b5d388bc4ab19c34fdc752d0abf554c196064da6d6503477e3aa072934aa990",
+      "sha256": "069b5cd36f83c246b1484d88b4048a6d18028675d88b7767d49f2a65abd3592e",
       "verified": true
     },
     {
@@ -6018,13 +6018,13 @@
         1.6059999465942383,
         1.2999999523162842
       ],
-      "triangles": 1496,
+      "triangles": 1192,
       "meshes": 2,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "e8159c026ade6823b7f6f4c25a508c1d0ed8be9350161084924a80f44158be82",
+      "sha256": "befb018fd944a2de86d6f5acc78836a551043ccb80981900f1fefa8360a9fb6a",
       "verified": true
     },
     {
@@ -6102,13 +6102,13 @@
         1.4375,
         1.2999999523162842
       ],
-      "triangles": 1235,
+      "triangles": 1187,
       "meshes": 4,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "f132434af1724df9b8c27f703e72bb1880c821ea21e9b5f089ae0dcaac94a836",
+      "sha256": "c240eb90a8eec8c99bc9f65c432bd6fc1e540e482562d5bf113174546126cd1c",
       "verified": true
     },
     {
@@ -6130,13 +6130,13 @@
         1.4375,
         1.2999999523162842
       ],
-      "triangles": 1235,
+      "triangles": 1187,
       "meshes": 4,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "45fb2ee4417704af66a2d36f7af2c3e5925f6a04c001837ee3a54b170d855dea",
+      "sha256": "31634c0b51ab2f14c36933d5fd1e8ce2d0cb31f6613a7e722c9cd6f6b3debe08",
       "verified": true
     },
     {
@@ -6159,13 +6159,13 @@
         1.9749999046325684,
         1.2999999523162842
       ],
-      "triangles": 1298,
+      "triangles": 1218,
       "meshes": 5,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "10ce9a3e5c9ad2639644b9c751a356306d334183439ac347866ad2ded7ecef20",
+      "sha256": "e2c07607831efee691bbd12fd9dcbf43cf2e67a7965657d10f2f4189d1b88f56",
       "verified": true
     },
     {
@@ -6188,13 +6188,13 @@
         1.9749999046325684,
         1.2999999523162842
       ],
-      "triangles": 1293,
+      "triangles": 1213,
       "meshes": 5,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "18311f004c99cb7b2cd72b984700616076f093126bbdec1a063834a982a1724a",
+      "sha256": "66a033fc01fb5a51bf42da2bec707d6c1fc07208f3c1bbc2c8b9c74cb67b8350",
       "verified": true
     },
     {
@@ -6215,13 +6215,13 @@
         1.997499942779541,
         1.2999999523162842
       ],
-      "triangles": 1364,
+      "triangles": 1268,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "343af7d30371285e196840acbd28ce54f60028b75458169222f2a8ecc6d9678a",
+      "sha256": "b5c5532c6aa22570e32c129c01fed7f4ede23f71b8b7a9c2d747b3ae0cd1e2bc",
       "verified": true
     },
     {
@@ -6242,13 +6242,13 @@
         2.197499990463257,
         1.2999999523162842
       ],
-      "triangles": 1359,
+      "triangles": 1263,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "6b574cc0029bc40adc2762fa9950cb129fe1f7ac8bd1f598847e5011cbad6442",
+      "sha256": "16bcca1b021e4173c8ddd6106e5b93bb707d5a91a220db93eb800015dfea82f4",
       "verified": true
     },
     {
@@ -6269,13 +6269,13 @@
         2.3974997997283936,
         1.2999999523162842
       ],
-      "triangles": 1359,
+      "triangles": 1263,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "309a7421c05e2622aab5eee6ba1e30debc9286e1c35764759b456b0fcc9fc80f",
+      "sha256": "9164c5c6044b0978ccc9ad0c4068ff201f1a632f7a3f57118dae4c14f459d9d6",
       "verified": true
     },
     {
@@ -6297,13 +6297,13 @@
         2.5974998474121094,
         1.2999999523162842
       ],
-      "triangles": 1488,
+      "triangles": 1360,
       "meshes": 4,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "60bb79fac7fcddbd38150a706f8da461cd9b18a186a183379bcbe0bde4ced901",
+      "sha256": "c46de26f99a84863fb29490c1b9d40462e44c5ae0f7d61e43080829d1c8f112a",
       "verified": true
     },
     {
@@ -6325,13 +6325,13 @@
         2.797499895095825,
         1.2999999523162842
       ],
-      "triangles": 1483,
+      "triangles": 1355,
       "meshes": 4,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "8d3851e7dff3fb3ee35657fa7be717921fa68468531fe1c6ff07ab31bb5719ec",
+      "sha256": "84d5f02fd1ef5f72da90095c26fa60487dca24068e44633ec34cce914feaa766",
       "verified": true
     },
     {
@@ -6353,13 +6353,13 @@
         2.997499942779541,
         1.2999999523162842
       ],
-      "triangles": 1483,
+      "triangles": 1355,
       "meshes": 4,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "40a74b155e5a9f57a495e53c206254d05ccc00d2428fb79ae6f8546866cc5482",
+      "sha256": "3ca1381d28726b670851ea09b1f79cc5ce34f569978cd02b4d76a41026e24673",
       "verified": true
     },
     {
@@ -6381,13 +6381,13 @@
         1.997499942779541,
         1.2999999523162842
       ],
-      "triangles": 1499,
+      "triangles": 1403,
       "meshes": 4,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "44fe60c7c4b96424f758ecd06e38d9cb56089d010467f200a1b00aff20e8f3de",
+      "sha256": "b74f94364ac5d9bd2040c4df0dd04802bdcc0a900df6d73885e4519ec77d6063",
       "verified": true
     },
     {
@@ -6409,13 +6409,13 @@
         2.197499990463257,
         1.2999999523162842
       ],
-      "triangles": 1499,
+      "triangles": 1403,
       "meshes": 4,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "0ae35a309b4f069bd52ca67cef04f28e0bd6dd473604d13f35e6f4da1f4da8f2",
+      "sha256": "2773516c7d8789cd528c0a0aaf697bc47642aeae922d81e64b3a044ec9fc24b6",
       "verified": true
     },
     {
@@ -6437,13 +6437,13 @@
         2.3974997997283936,
         1.2999999523162842
       ],
-      "triangles": 1499,
+      "triangles": 1403,
       "meshes": 4,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "97fbdf6e3f8807e620de994b0b68e1cf709773b549ad1c541af0fba03d0eac0a",
+      "sha256": "55777da09084b4728be27fd7728aa0f652ec774c7fbfb8a7119956800d6b499c",
       "verified": true
     },
     {
@@ -6466,13 +6466,13 @@
         2.5974998474121094,
         1.2999999523162842
       ],
-      "triangles": 1623,
+      "triangles": 1495,
       "meshes": 5,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "98c9bc5b8dbe80d354733c2904bac86095b20495b92b6fb2f7438581f1289099",
+      "sha256": "c89abbc46cf2536359c2122d9c010a2a36875646e24ac4c57f972531c5935d1d",
       "verified": true
     },
     {
@@ -6495,13 +6495,13 @@
         2.797499895095825,
         1.2999999523162842
       ],
-      "triangles": 1628,
+      "triangles": 1500,
       "meshes": 5,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "9531ae8b03e285161ad5696d1419dc76da5f796090d8a49d0e68b21bffa1fac0",
+      "sha256": "22bb3625c414a54e870f1838b79940fff24f3f13e815616a5ddbe6e4e471b0e9",
       "verified": true
     },
     {
@@ -6524,13 +6524,13 @@
         2.997499942779541,
         1.2999999523162842
       ],
-      "triangles": 1628,
+      "triangles": 1500,
       "meshes": 5,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "659b011fa0ea641fbddb6ecf1afdd7ef179d8304fd4f9fc4d448eedae7e329ad",
+      "sha256": "f89fcae6b05c908747a273baf97394f72f7d741b5d119f214dd0befe0cd693b9",
       "verified": true
     },
     {
@@ -6550,13 +6550,13 @@
         1.1749999523162842,
         1.2999999523162842
       ],
-      "triangles": 824,
+      "triangles": 734,
       "meshes": 2,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "7529a315592dc887a42621be554e54163b0e50dfeda27e737a7fb7379795271a",
+      "sha256": "eedd244c5c263d43a3392c212445c393a26d30be12116e3433b694e4a9098b37",
       "verified": true
     },
     {
@@ -6576,13 +6576,13 @@
         1.284999966621399,
         1.2999999523162842
       ],
-      "triangles": 824,
+      "triangles": 734,
       "meshes": 2,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "4f4bc1bf83fc8fb22a1ea0f4916297552514f60779da5abf03b81331c4ffb687",
+      "sha256": "1b288fe64bdf09d76138cf5151d02d5cf7ff9751f353cf6681a8961f37678a8f",
       "verified": true
     },
     {
@@ -6602,13 +6602,13 @@
         1.529999852180481,
         1.2999999523162842
       ],
-      "triangles": 1036,
+      "triangles": 848,
       "meshes": 2,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "422a28f477deed5aaeb2af65e63fbbe94cd5489f182c7a816d8d3cd16a83c6b4",
+      "sha256": "f7559e593329dd41e08484cf6a31b52d79c065874d2be6c0e0479acfde3562a7",
       "verified": true
     },
     {
@@ -6628,13 +6628,13 @@
         1.529999852180481,
         1.2999999523162842
       ],
-      "triangles": 1036,
+      "triangles": 848,
       "meshes": 2,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "c97a7b13dc318558ed7e18a8b4b4f5a83974b310c40f04b56fd69568af01186e",
+      "sha256": "700674e5aa99cdd2ee6ed7af442f7eb970e80dcdddcb3b4ffe87ea73077f93b9",
       "verified": true
     },
     {
@@ -6654,13 +6654,13 @@
         1.6149998903274536,
         1.2999999523162842
       ],
-      "triangles": 1036,
+      "triangles": 848,
       "meshes": 2,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "7ceb722b0f2dd1219e3eee9de7c2be560702c77b4a5e22723f64dde6146e15a8",
+      "sha256": "87991650923b02cc56b21762650fd23bc194398a241b3953fbbef8cf263cf2ec",
       "verified": true
     },
     {
@@ -6680,13 +6680,13 @@
         1.725000023841858,
         1.2999999523162842
       ],
-      "triangles": 1036,
+      "triangles": 848,
       "meshes": 2,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "3b4a310b574fa4468d88f3df267069faf1d3c50b286385be3c170b2920769e1e",
+      "sha256": "1174b63d263d795438d1deb875791db015870ee742771e65541351fd0dd32e8d",
       "verified": true
     },
     {
@@ -6707,13 +6707,13 @@
         1.7649999856948853,
         3.299999952316284
       ],
-      "triangles": 1706,
+      "triangles": 1498,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "9d22ae6bcfc88cb1747ea79e964cab24574d1c5d25e10a817f274b4c5dcc97a5",
+      "sha256": "ca0fffa3714faeaf4c3793a7e1234461f9bcdb2faa077dc975a2623f5ada2fbb",
       "verified": true
     },
     {
@@ -6734,13 +6734,13 @@
         1.8799999952316284,
         3.299999952316284
       ],
-      "triangles": 1958,
+      "triangles": 1686,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "49f8c4dee42eee8da2514cbb4b693cb669d997dcc56f769a6dedc9e3dd6af7f5",
+      "sha256": "bc4b2ab6d80f87a55f916668fd3789adaaf0954824578be7005c7260d5dce098",
       "verified": true
     },
     {
@@ -6761,13 +6761,13 @@
         1.8849999904632568,
         3.299999952316284
       ],
-      "triangles": 1992,
+      "triangles": 1720,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "91fc15f24d601029a386d6b4c38b0aee2cbd45d953091fb8eb8b0411c3b6666c",
+      "sha256": "776a8523cdb6cf5bc66a51cce736e6495488a6bea83b000188a95b791f16957c",
       "verified": true
     },
     {
@@ -6788,13 +6788,13 @@
         1.9449999332427979,
         3.299999952316284
       ],
-      "triangles": 2198,
+      "triangles": 1926,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "adee32764a41b0b63e06440848e266cc244c893b13b5fc02bfe58d3456f07639",
+      "sha256": "8afe0d461125555ae24c6de82df03ce23980922cf9b9fbbd60eed0248a590a09",
       "verified": true
     },
     {
@@ -6815,13 +6815,13 @@
         2.005000114440918,
         3.299999952316284
       ],
-      "triangles": 2642,
+      "triangles": 2290,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "4447d9376fd3415d50075062a191dae00e4d99fd18c0b32e107e242f33ac99a7",
+      "sha256": "36834edcb63da297b0faa18e85a94fa4ba0facc751052c0a4bdb4b3cf8fd1964",
       "verified": true
     },
     {
@@ -6842,13 +6842,13 @@
         2.065000057220459,
         3.299999952316284
       ],
-      "triangles": 2634,
+      "triangles": 2282,
       "meshes": 3,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "b5f7e65e759ae74a425bdd9124140b9dc36f163b3c931a7206a4434bd5f2bd90",
+      "sha256": "2ad81155ac60bdef0b4fb5a72a364f33bcb1bf219da8fc60297f4da251204b80",
       "verified": true
     },
     {
@@ -6869,13 +6869,13 @@
         1.7149999141693115,
         1.2999999523162842
       ],
-      "triangles": 1171,
+      "triangles": 1091,
       "meshes": 3,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "e532611d6a315d5037d8472664fb0ea23e9b2819303a226d8de584abb8439ed1",
+      "sha256": "0ea39e82b02a708eaa93f8dcccef8640f78916e9b26420ac7f84bb8944bfead6",
       "verified": true
     },
     {
@@ -6897,13 +6897,13 @@
         2.254999876022339,
         2.3499999046325684
       ],
-      "triangles": 1520,
+      "triangles": 1392,
       "meshes": 4,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "24d7645848758d10815daf9e0b7f9194b25850b36bc5541947c27a0db2b9be34",
+      "sha256": "8dbf6511d1fbfc5fc456ec7c1c3fc7676f788b056264b3b864718a1bea456995",
       "verified": true
     },
     {
@@ -6925,13 +6925,13 @@
         2.4149999618530273,
         2.3499999046325684
       ],
-      "triangles": 1525,
+      "triangles": 1397,
       "meshes": 4,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "6d19c37a04b35eaebc7b8b5c5afad9aa023e0d44209e670adbad49d3a39b3b14",
+      "sha256": "383f0386f18f06025894c0971ce30f4a2cc98c09efd128084b67f6277ee41694",
       "verified": true
     },
     {
@@ -6954,13 +6954,13 @@
         2.575000047683716,
         2.3499999046325684
       ],
-      "triangles": 1609,
+      "triangles": 1449,
       "meshes": 5,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "6f00e46c7a08adeb2f3a44bfbb384d8654ec805aa81f76eb406040d3f3ad2a71",
+      "sha256": "c15ce13df9a031b6451e7feec6e063b95280aadee598a205765f1e8ebca6573c",
       "verified": true
     },
     {
@@ -6983,13 +6983,13 @@
         2.734999895095825,
         2.3499999046325684
       ],
-      "triangles": 1609,
+      "triangles": 1449,
       "meshes": 5,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "f33e89da5f9aeeaf212c8346d916b545c02c349fc99bf0bd7c0d2b4c21ceb342",
+      "sha256": "a39d413df3be6f828f663cc791535b725047cedf3f1e09c5663454e5a92ee9de",
       "verified": true
     },
     {
@@ -7012,13 +7012,13 @@
         2.8949999809265137,
         2.3499999046325684
       ],
-      "triangles": 1609,
+      "triangles": 1449,
       "meshes": 5,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "5a4a1336a4af4441b55ed7074a438f63363a80ad1b885b59ee0197bb682fd8f7",
+      "sha256": "6bd4c8a8d7b0eddc007004264fa5e433413f8f3225a6c3fceae8bf263b3f87a7",
       "verified": true
     },
     {
@@ -7041,13 +7041,13 @@
         3.055000066757202,
         2.3499999046325684
       ],
-      "triangles": 1604,
+      "triangles": 1444,
       "meshes": 5,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "16db8a466374e1337e1feb62e59111251bba8031d5130af9c8c557da8dd03548",
+      "sha256": "94ad8608a5405dd7361182e876f2aaf376775e2c977d789893175a22f5f624b2",
       "verified": true
     },
     {
@@ -7067,13 +7067,13 @@
         0.8799999952316284,
         1.2999999523162842
       ],
-      "triangles": 1672,
+      "triangles": 1576,
       "meshes": 2,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "14efeb951b67d74d47920fc81298b31f6dac8a3c3db4937bbd9b783ef6b35d5b",
+      "sha256": "aa595d5186ed5d9a53c9faa104a57cf282f38d5792b108c8ef3fbdec9a9c07fd",
       "verified": true
     },
     {
@@ -7093,13 +7093,13 @@
         0.8799999952316284,
         1.2999999523162842
       ],
-      "triangles": 1672,
+      "triangles": 1576,
       "meshes": 2,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "233e59623d3e14dc557c25ab150bbb7e683d22ff4a70eaec421887772164f3f4",
+      "sha256": "986b4a1eec56c7694424e2d49da46ea52daaca9a9f625e3d55ec7b65b8aa5e31",
       "verified": true
     },
     {
@@ -7119,13 +7119,13 @@
         0.8799999952316284,
         1.2999999523162842
       ],
-      "triangles": 1672,
+      "triangles": 1576,
       "meshes": 2,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "fcf607f3b98b2e8d399ce9a6eff0f6a70097f4f362eb7f15d146080d98f39750",
+      "sha256": "3c6f3757f6a8922df4e136f963366c258e62d609bc37dc3b79d9a8b9d6ad4127",
       "verified": true
     },
     {
@@ -7145,13 +7145,13 @@
         1.4649999141693115,
         1.2999999523162842
       ],
-      "triangles": 2088,
+      "triangles": 1912,
       "meshes": 2,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "eb8b3c2a53359729c186bb958440fe24b63abd83e29e3ba6c66a28edf99c040a",
+      "sha256": "ccf880db49cd0b1825bb46911032a7da15bf473adf5f36da042b49d707597810",
       "verified": true
     },
     {
@@ -7171,13 +7171,13 @@
         1.4649999141693115,
         1.2999999523162842
       ],
-      "triangles": 2088,
+      "triangles": 1912,
       "meshes": 2,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "0cb9849eb79f0d0349f4e82042f80bc78bcfc1e51892fa10ab499055fc299b92",
+      "sha256": "2103c9217a94d28929c36b362fc95df929db5b22d756a51007aefbe8be30053a",
       "verified": true
     },
     {
@@ -7197,13 +7197,13 @@
         1.4649999141693115,
         1.2999999523162842
       ],
-      "triangles": 2088,
+      "triangles": 1912,
       "meshes": 2,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "aa74390eab4eac6fced1b3c099538d3577864060f1deec5b88371f5aba920f04",
+      "sha256": "b17403496846f33096989ddb5fe45a260a7c032f33462b75ac0bf9f57fc7cc1d",
       "verified": true
     },
     {
@@ -7223,13 +7223,13 @@
         1.1862499713897705,
         1.2999999523162842
       ],
-      "triangles": 1844,
+      "triangles": 1596,
       "meshes": 2,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "492703f76169bc0068f01b7da27623a43f45f03d8196cf1942623b6494236b9d",
+      "sha256": "e03acbe92c32f00143f3da1f8a826d246e040bdc416fda02e375c0a5e9cd371b",
       "verified": true
     },
     {
@@ -7249,13 +7249,13 @@
         1.1862499713897705,
         1.2999999523162842
       ],
-      "triangles": 1860,
+      "triangles": 1604,
       "meshes": 2,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "45a484452478395398c74771dfd7147dbcaa1c53ea69df71f77e9fb16231fe81",
+      "sha256": "1b6186332c4caff1a2a05e202c4d5731569e31d24da6cd2ea1297e4599975d3c",
       "verified": true
     },
     {
@@ -7275,13 +7275,13 @@
         1.1862499713897705,
         1.2999999523162842
       ],
-      "triangles": 1892,
+      "triangles": 1628,
       "meshes": 2,
       "materials": 1,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "4e7c1a5975c33087673eda5c4fedb7950edb31ba8772bf18c0df96f1048cba3d",
+      "sha256": "3a42862e89fe26667bc57d7c810538d286ad1c6ef14369ea3b9852df7ce009de",
       "verified": true
     },
     {
@@ -7301,13 +7301,13 @@
         1.1974999904632568,
         1.2999999523162842
       ],
-      "triangles": 2016,
+      "triangles": 1744,
       "meshes": 2,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "42fae38af91f11b9b76d5cbba9736821cea83fdcce9bb1829a87fe214eab61aa",
+      "sha256": "8624542bc45ff3fdfc8a7222b8db97e1c3b1c39b729004be21f4465969751cbf",
       "verified": true
     },
     {
@@ -7327,13 +7327,13 @@
         1.2274999618530273,
         1.2999999523162842
       ],
-      "triangles": 2032,
+      "triangles": 1752,
       "meshes": 2,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "0f2966dee485d64a13d386228c8351541fa9684da488e1f063d93c7bb89221ab",
+      "sha256": "44efa9b5a83013d9cc7bfde147b410821778130bf36b2f1003fbf86b1c887ce8",
       "verified": true
     },
     {
@@ -7353,13 +7353,13 @@
         1.2574999332427979,
         1.2999999523162842
       ],
-      "triangles": 2048,
+      "triangles": 1760,
       "meshes": 2,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "ae080679ad01f39f5d6458bf490d0df539ba330b30e5c670e4bf01ab26942c45",
+      "sha256": "684ba8809fbba9cf7f79c1ca99a511f2bdb5080da26d0b60f4f182666211373a",
       "verified": true
     },
     {
@@ -7435,13 +7435,13 @@
         1.9909999370574951,
         3.299999952316284
       ],
-      "triangles": 1624,
+      "triangles": 1400,
       "meshes": 5,
       "materials": 2,
       "images": 1,
       "clips": [],
       "clip_sources": {},
-      "sha256": "e2a534cbd241444c7319e689567b79c28531a14cb66eb596508608d87bb5f28e",
+      "sha256": "6e6d4c21b6e3343bb9188593ac0c79e7e30a21d156ed99550aa410092174a3ee",
       "verified": true
     },
     {

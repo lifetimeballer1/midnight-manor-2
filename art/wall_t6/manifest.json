@@ -15,12 +15,12 @@
     1.809999942779541,
     1.2999999523162842
   ],
-  "triangles": 1008,
+  "triangles": 896,
   "meshes": 2,
   "materials": 1,
   "images": 1,
   "clips": [],
   "clip_sources": {},
-  "sha256": "103fae53d3e2c590279758351803aa44e2f825cf2326fcbfc0dc1f109c0dd1a9",
+  "sha256": "602b0a6abde8d43a8d5df78885918d6dda27dd5d2408a3efc62acd8aa65f80d7",
   "verified": true
 }

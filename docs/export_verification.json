@@ -1,78 +1,78 @@
 {
   "passed": true,
   "assets": 310,
-  "bytes": 45668920,
+  "bytes": 42037720,
   "records": [
     {
       "asset": "manor_hall_t1",
-      "triangles": 2590,
-      "bytes": 165432,
+      "triangles": 2094,
+      "bytes": 139864,
       "passed": true
     },
     {
       "asset": "manor_hall_t2",
-      "triangles": 3050,
-      "bytes": 195072,
+      "triangles": 2554,
+      "bytes": 169504,
       "passed": true
     },
     {
       "asset": "manor_hall_t3",
-      "triangles": 4022,
-      "bytes": 256444,
+      "triangles": 3350,
+      "bytes": 221724,
       "passed": true
     },
     {
       "asset": "manor_hall_t4",
-      "triangles": 4973,
-      "bytes": 317072,
+      "triangles": 4077,
+      "bytes": 271016,
       "passed": true
     },
     {
       "asset": "manor_hall_t5",
-      "triangles": 6055,
-      "bytes": 384288,
+      "triangles": 4871,
+      "bytes": 323196,
       "passed": true
     },
     {
       "asset": "manor_hall_t6",
-      "triangles": 6195,
-      "bytes": 393604,
+      "triangles": 4953,
+      "bytes": 330332,
       "passed": true
     },
     {
       "asset": "cottage_t1",
-      "triangles": 2126,
-      "bytes": 137240,
+      "triangles": 1790,
+      "bytes": 119732,
       "passed": true
     },
     {
       "asset": "cottage_t2",
-      "triangles": 2711,
-      "bytes": 174992,
+      "triangles": 2359,
+      "bytes": 156788,
       "passed": true
     },
     {
       "asset": "cottage_t3",
-      "triangles": 2958,
-      "bytes": 189816,
+      "triangles": 2542,
+      "bytes": 168732,
       "passed": true
     },
     {
       "asset": "cottage_t4",
-      "triangles": 3695,
-      "bytes": 236820,
+      "triangles": 3167,
+      "bytes": 210036,
       "passed": true
     },
     {
       "asset": "cottage_t5",
-      "triangles": 4766,
-      "bytes": 303756,
+      "triangles": 3982,
+      "bytes": 264176,
       "passed": true
     },
     {
       "asset": "cottage_t6",
-      "triangles": 5041,
-      "bytes": 321596,
+      "triangles": 4209,
+      "bytes": 279004,
       "passed": true
     },
     {
@@ -83,248 +83,248 @@
     },
     {
       "asset": "farm_t2",
-      "triangles": 1703,
-      "bytes": 112624,
+      "triangles": 1639,
+      "bytes": 109840,
       "passed": true
     },
     {
       "asset": "farm_t3",
-      "triangles": 2093,
-      "bytes": 138792,
+      "triangles": 1933,
+      "bytes": 131012,
       "passed": true
     },
     {
       "asset": "farm_t4",
-      "triangles": 2070,
-      "bytes": 136828,
+      "triangles": 1910,
+      "bytes": 129048,
       "passed": true
     },
     {
       "asset": "farm_t5",
-      "triangles": 2160,
-      "bytes": 142552,
+      "triangles": 1982,
+      "bytes": 134024,
       "passed": true
     },
     {
       "asset": "farm_t6",
-      "triangles": 2147,
-      "bytes": 141612,
+      "triangles": 1969,
+      "bytes": 133080,
       "passed": true
     },
     {
       "asset": "lumber_t1",
-      "triangles": 1627,
-      "bytes": 104820,
+      "triangles": 1435,
+      "bytes": 95120,
       "passed": true
     },
     {
       "asset": "lumber_t2",
-      "triangles": 1769,
-      "bytes": 113744,
+      "triangles": 1577,
+      "bytes": 103912,
       "passed": true
     },
     {
       "asset": "lumber_t3",
-      "triangles": 1891,
-      "bytes": 120860,
+      "triangles": 1699,
+      "bytes": 110972,
       "passed": true
     },
     {
       "asset": "lumber_t4",
-      "triangles": 2214,
-      "bytes": 141204,
+      "triangles": 1990,
+      "bytes": 130040,
       "passed": true
     },
     {
       "asset": "lumber_t5",
-      "triangles": 2338,
-      "bytes": 148668,
+      "triangles": 2114,
+      "bytes": 137376,
       "passed": true
     },
     {
       "asset": "lumber_t6",
-      "triangles": 2462,
-      "bytes": 156132,
+      "triangles": 2238,
+      "bytes": 144904,
       "passed": true
     },
     {
       "asset": "timber_yard_t1",
-      "triangles": 1500,
-      "bytes": 97400,
+      "triangles": 1372,
+      "bytes": 91028,
       "passed": true
     },
     {
       "asset": "timber_yard_t2",
-      "triangles": 1596,
-      "bytes": 103156,
+      "triangles": 1468,
+      "bytes": 96656,
       "passed": true
     },
     {
       "asset": "timber_yard_t3",
-      "triangles": 1695,
-      "bytes": 109096,
+      "triangles": 1567,
+      "bytes": 102520,
       "passed": true
     },
     {
       "asset": "timber_yard_t4",
-      "triangles": 2008,
-      "bytes": 129188,
+      "triangles": 1848,
+      "bytes": 121348,
       "passed": true
     },
     {
       "asset": "timber_yard_t5",
-      "triangles": 2104,
-      "bytes": 134944,
+      "triangles": 1944,
+      "bytes": 126976,
       "passed": true
     },
     {
       "asset": "timber_yard_t6",
-      "triangles": 2200,
-      "bytes": 140708,
+      "triangles": 2040,
+      "bytes": 132804,
       "passed": true
     },
     {
       "asset": "mine_t1",
-      "triangles": 1409,
-      "bytes": 105688,
+      "triangles": 1225,
+      "bytes": 96256,
       "passed": true
     },
     {
       "asset": "mine_t2",
-      "triangles": 1425,
-      "bytes": 106748,
+      "triangles": 1233,
+      "bytes": 96948,
       "passed": true
     },
     {
       "asset": "mine_t3",
-      "triangles": 1436,
-      "bytes": 106392,
+      "triangles": 1236,
+      "bytes": 96236,
       "passed": true
     },
     {
       "asset": "mine_t4",
-      "triangles": 1565,
-      "bytes": 116348,
+      "triangles": 1357,
+      "bytes": 105820,
       "passed": true
     },
     {
       "asset": "mine_t5",
-      "triangles": 1581,
-      "bytes": 117404,
+      "triangles": 1365,
+      "bytes": 106512,
       "passed": true
     },
     {
       "asset": "mine_t6",
-      "triangles": 1597,
-      "bytes": 118460,
+      "triangles": 1373,
+      "bytes": 107200,
       "passed": true
     },
     {
       "asset": "tower_t1",
-      "triangles": 1364,
-      "bytes": 90424,
+      "triangles": 1092,
+      "bytes": 76500,
       "passed": true
     },
     {
       "asset": "tower_t2",
-      "triangles": 1364,
-      "bytes": 90436,
+      "triangles": 1092,
+      "bytes": 76260,
       "passed": true
     },
     {
       "asset": "tower_t3",
-      "triangles": 1375,
-      "bytes": 91048,
+      "triangles": 1103,
+      "bytes": 77124,
       "passed": true
     },
     {
       "asset": "tower_t4",
-      "triangles": 1375,
-      "bytes": 91048,
+      "triangles": 1103,
+      "bytes": 77128,
       "passed": true
     },
     {
       "asset": "tower_t5",
-      "triangles": 1380,
-      "bytes": 91560,
+      "triangles": 1108,
+      "bytes": 77892,
       "passed": true
     },
     {
       "asset": "tower_t6",
-      "triangles": 1375,
-      "bytes": 91036,
+      "triangles": 1103,
+      "bytes": 77112,
       "passed": true
     },
     {
       "asset": "archer_tower_t1",
-      "triangles": 1923,
-      "bytes": 124300,
+      "triangles": 1537,
+      "bytes": 104232,
       "passed": true
     },
     {
       "asset": "archer_tower_t2",
-      "triangles": 1923,
-      "bytes": 124300,
+      "triangles": 1537,
+      "bytes": 104232,
       "passed": true
     },
     {
       "asset": "archer_tower_t3",
-      "triangles": 2007,
-      "bytes": 130512,
+      "triangles": 1589,
+      "bytes": 109096,
       "passed": true
     },
     {
       "asset": "archer_tower_t4",
-      "triangles": 2012,
-      "bytes": 131020,
+      "triangles": 1594,
+      "bytes": 109540,
       "passed": true
     },
     {
       "asset": "archer_tower_t5",
-      "triangles": 2063,
-      "bytes": 133924,
+      "triangles": 1645,
+      "bytes": 112316,
       "passed": true
     },
     {
       "asset": "archer_tower_t6",
-      "triangles": 2063,
-      "bytes": 133924,
+      "triangles": 1645,
+      "bytes": 112316,
       "passed": true
     },
     {
       "asset": "wall_t1",
-      "triangles": 856,
-      "bytes": 55728,
+      "triangles": 824,
+      "bytes": 54036,
       "passed": true
     },
     {
       "asset": "wall_t2",
-      "triangles": 856,
-      "bytes": 55708,
+      "triangles": 824,
+      "bytes": 54020,
       "passed": true
     },
     {
       "asset": "wall_t3",
-      "triangles": 868,
-      "bytes": 56568,
+      "triangles": 836,
+      "bytes": 54876,
       "passed": true
     },
     {
       "asset": "wall_t4",
-      "triangles": 868,
-      "bytes": 56568,
+      "triangles": 836,
+      "bytes": 54876,
       "passed": true
     },
     {
       "asset": "wall_t5",
-      "triangles": 1008,
-      "bytes": 64928,
+      "triangles": 896,
+      "bytes": 59076,
       "passed": true
     },
     {
       "asset": "wall_t6",
-      "triangles": 1008,
-      "bytes": 64928,
+      "triangles": 896,
+      "bytes": 59076,
       "passed": true
     },
     {
@@ -365,242 +365,242 @@
     },
     {
       "asset": "gate_t1",
-      "triangles": 1272,
-      "bytes": 83440,
+      "triangles": 1112,
+      "bytes": 75092,
       "passed": true
     },
     {
       "asset": "gate_t2",
-      "triangles": 1272,
-      "bytes": 83436,
+      "triangles": 1112,
+      "bytes": 75092,
       "passed": true
     },
     {
       "asset": "gate_t3",
-      "triangles": 1656,
-      "bytes": 110416,
+      "triangles": 1432,
+      "bytes": 98732,
       "passed": true
     },
     {
       "asset": "gate_t4",
-      "triangles": 1656,
-      "bytes": 110412,
+      "triangles": 1432,
+      "bytes": 98728,
       "passed": true
     },
     {
       "asset": "gate_t5",
-      "triangles": 1656,
-      "bytes": 110412,
+      "triangles": 1432,
+      "bytes": 98732,
       "passed": true
     },
     {
       "asset": "gate_t6",
-      "triangles": 1656,
-      "bytes": 110416,
+      "triangles": 1432,
+      "bytes": 98728,
       "passed": true
     },
     {
       "asset": "trap_t1",
-      "triangles": 780,
-      "bytes": 52232,
+      "triangles": 668,
+      "bytes": 46700,
       "passed": true
     },
     {
       "asset": "trap_t2",
-      "triangles": 780,
-      "bytes": 52232,
+      "triangles": 668,
+      "bytes": 46700,
       "passed": true
     },
     {
       "asset": "trap_t3",
-      "triangles": 780,
-      "bytes": 52232,
+      "triangles": 668,
+      "bytes": 46700,
       "passed": true
     },
     {
       "asset": "fire_trap_t1",
-      "triangles": 820,
-      "bytes": 55952,
+      "triangles": 688,
+      "bytes": 49528,
       "passed": true
     },
     {
       "asset": "storehouse_t1",
-      "triangles": 1903,
-      "bytes": 123144,
+      "triangles": 1663,
+      "bytes": 110884,
       "passed": true
     },
     {
       "asset": "storehouse_t2",
-      "triangles": 2016,
-      "bytes": 130060,
+      "triangles": 1776,
+      "bytes": 118120,
       "passed": true
     },
     {
       "asset": "storehouse_t3",
-      "triangles": 2123,
-      "bytes": 136556,
+      "triangles": 1851,
+      "bytes": 122956,
       "passed": true
     },
     {
       "asset": "storehouse_t4",
-      "triangles": 2435,
-      "bytes": 155636,
+      "triangles": 2131,
+      "bytes": 140756,
       "passed": true
     },
     {
       "asset": "storehouse_t5",
-      "triangles": 3139,
-      "bytes": 200456,
+      "triangles": 2739,
+      "bytes": 180776,
       "passed": true
     },
     {
       "asset": "storehouse_t6",
-      "triangles": 3207,
-      "bytes": 205524,
+      "triangles": 2775,
+      "bytes": 184176,
       "passed": true
     },
     {
       "asset": "barracks_t1",
-      "triangles": 2215,
-      "bytes": 142988,
+      "triangles": 1877,
+      "bytes": 125524,
       "passed": true
     },
     {
       "asset": "barracks_t2",
-      "triangles": 2273,
-      "bytes": 146216,
+      "triangles": 1935,
+      "bytes": 128752,
       "passed": true
     },
     {
       "asset": "barracks_t3",
-      "triangles": 2662,
-      "bytes": 171472,
+      "triangles": 2164,
+      "bytes": 145816,
       "passed": true
     },
     {
       "asset": "barracks_t4",
-      "triangles": 2927,
-      "bytes": 189092,
+      "triangles": 2397,
+      "bytes": 161648,
       "passed": true
     },
     {
       "asset": "barracks_t5",
-      "triangles": 3205,
-      "bytes": 206948,
+      "triangles": 2675,
+      "bytes": 179504,
       "passed": true
     },
     {
       "asset": "barracks_t6",
-      "triangles": 3332,
-      "bytes": 216664,
+      "triangles": 2738,
+      "bytes": 185980,
       "passed": true
     },
     {
       "asset": "forge_t1",
-      "triangles": 2325,
-      "bytes": 148992,
+      "triangles": 2069,
+      "bytes": 136612,
       "passed": true
     },
     {
       "asset": "forge_t2",
-      "triangles": 2557,
-      "bytes": 163220,
+      "triangles": 2189,
+      "bytes": 144948,
       "passed": true
     },
     {
       "asset": "forge_t3",
-      "triangles": 3005,
-      "bytes": 190516,
+      "triangles": 2525,
+      "bytes": 166356,
       "passed": true
     },
     {
       "asset": "forge_t4",
-      "triangles": 3407,
-      "bytes": 215904,
+      "triangles": 2863,
+      "bytes": 188420,
       "passed": true
     },
     {
       "asset": "forge_t5",
-      "triangles": 3764,
-      "bytes": 237980,
+      "triangles": 3156,
+      "bytes": 207296,
       "passed": true
     },
     {
       "asset": "forge_t6",
-      "triangles": 3876,
-      "bytes": 245596,
+      "triangles": 3220,
+      "bytes": 212344,
       "passed": true
     },
     {
       "asset": "market_t1",
-      "triangles": 1704,
-      "bytes": 124452,
+      "triangles": 1544,
+      "bytes": 116164,
       "passed": true
     },
     {
       "asset": "market_t2",
-      "triangles": 1709,
-      "bytes": 124964,
+      "triangles": 1549,
+      "bytes": 116676,
       "passed": true
     },
     {
       "asset": "market_t3",
-      "triangles": 1945,
-      "bytes": 139500,
+      "triangles": 1753,
+      "bytes": 129676,
       "passed": true
     },
     {
       "asset": "market_t4",
-      "triangles": 1940,
-      "bytes": 138976,
+      "triangles": 1748,
+      "bytes": 129152,
       "passed": true
     },
     {
       "asset": "market_t5",
-      "triangles": 1995,
-      "bytes": 143132,
+      "triangles": 1771,
+      "bytes": 131640,
       "passed": true
     },
     {
       "asset": "market_t6",
-      "triangles": 1995,
-      "bytes": 143132,
+      "triangles": 1771,
+      "bytes": 131640,
       "passed": true
     },
     {
       "asset": "pasture_t1",
-      "triangles": 1406,
-      "bytes": 97888,
+      "triangles": 1054,
+      "bytes": 79552,
       "passed": true
     },
     {
       "asset": "pasture_t2",
-      "triangles": 1632,
-      "bytes": 115832,
+      "triangles": 1216,
+      "bytes": 94160,
       "passed": true
     },
     {
       "asset": "pasture_t3",
-      "triangles": 2289,
-      "bytes": 161668,
+      "triangles": 1713,
+      "bytes": 131680,
       "passed": true
     },
     {
       "asset": "pasture_t4",
-      "triangles": 2271,
-      "bytes": 160216,
+      "triangles": 1695,
+      "bytes": 130228,
       "passed": true
     },
     {
       "asset": "pasture_t5",
-      "triangles": 2289,
-      "bytes": 161664,
+      "triangles": 1713,
+      "bytes": 131676,
       "passed": true
     },
     {
       "asset": "pasture_t6",
-      "triangles": 2266,
-      "bytes": 159704,
+      "triangles": 1690,
+      "bytes": 129716,
       "passed": true
     },
     {
@@ -611,146 +611,146 @@
     },
     {
       "asset": "pond_t2",
-      "triangles": 1424,
-      "bytes": 110076,
+      "triangles": 1328,
+      "bytes": 105124,
       "passed": true
     },
     {
       "asset": "pond_t3",
-      "triangles": 1424,
-      "bytes": 110076,
+      "triangles": 1328,
+      "bytes": 105124,
       "passed": true
     },
     {
       "asset": "pond_t4",
-      "triangles": 1840,
-      "bytes": 137248,
+      "triangles": 1664,
+      "bytes": 128132,
       "passed": true
     },
     {
       "asset": "pond_t5",
-      "triangles": 1840,
-      "bytes": 137248,
+      "triangles": 1664,
+      "bytes": 128132,
       "passed": true
     },
     {
       "asset": "pond_t6",
-      "triangles": 1840,
-      "bytes": 137248,
+      "triangles": 1664,
+      "bytes": 128132,
       "passed": true
     },
     {
       "asset": "sawmill_t1",
-      "triangles": 2029,
-      "bytes": 133936,
+      "triangles": 1997,
+      "bytes": 132236,
       "passed": true
     },
     {
       "asset": "sawmill_t2",
-      "triangles": 2260,
-      "bytes": 147580,
+      "triangles": 2164,
+      "bytes": 142556,
       "passed": true
     },
     {
       "asset": "sawmill_t3",
-      "triangles": 2501,
-      "bytes": 162572,
+      "triangles": 2373,
+      "bytes": 155884,
       "passed": true
     },
     {
       "asset": "sawmill_t4",
-      "triangles": 2872,
-      "bytes": 186920,
+      "triangles": 2744,
+      "bytes": 180224,
       "passed": true
     },
     {
       "asset": "sawmill_t5",
-      "triangles": 3256,
-      "bytes": 211472,
+      "triangles": 3000,
+      "bytes": 198120,
       "passed": true
     },
     {
       "asset": "sawmill_t6",
-      "triangles": 3520,
-      "bytes": 228868,
+      "triangles": 3264,
+      "bytes": 215516,
       "passed": true
     },
     {
       "asset": "mill_t1",
-      "triangles": 1768,
-      "bytes": 117232,
+      "triangles": 1592,
+      "bytes": 108308,
       "passed": true
     },
     {
       "asset": "mill_t2",
-      "triangles": 1881,
-      "bytes": 124152,
+      "triangles": 1705,
+      "bytes": 115544,
       "passed": true
     },
     {
       "asset": "mill_t3",
-      "triangles": 1970,
-      "bytes": 129200,
+      "triangles": 1762,
+      "bytes": 118928,
       "passed": true
     },
     {
       "asset": "mill_t4",
-      "triangles": 2527,
-      "bytes": 166040,
+      "triangles": 2287,
+      "bytes": 154492,
       "passed": true
     },
     {
       "asset": "mill_t5",
-      "triangles": 2545,
-      "bytes": 167492,
+      "triangles": 2305,
+      "bytes": 155948,
       "passed": true
     },
     {
       "asset": "mill_t6",
-      "triangles": 2613,
-      "bytes": 171676,
+      "triangles": 2341,
+      "bytes": 158468,
       "passed": true
     },
     {
       "asset": "scriptorium_t1",
-      "triangles": 2100,
-      "bytes": 134392,
+      "triangles": 1652,
+      "bytes": 111308,
       "passed": true
     },
     {
       "asset": "scriptorium_t2",
-      "triangles": 2100,
-      "bytes": 134392,
+      "triangles": 1652,
+      "bytes": 111308,
       "passed": true
     },
     {
       "asset": "scriptorium_t3",
-      "triangles": 2116,
-      "bytes": 135512,
+      "triangles": 1668,
+      "bytes": 112300,
       "passed": true
     },
     {
       "asset": "scriptorium_t4",
-      "triangles": 2820,
-      "bytes": 180328,
+      "triangles": 2276,
+      "bytes": 152576,
       "passed": true
     },
     {
       "asset": "scriptorium_t5",
-      "triangles": 2820,
-      "bytes": 180324,
+      "triangles": 2276,
+      "bytes": 152572,
       "passed": true
     },
     {
       "asset": "scriptorium_t6",
-      "triangles": 3072,
-      "bytes": 195536,
+      "triangles": 2464,
+      "bytes": 163944,
       "passed": true
     },
     {
       "asset": "oathstone_t1",
-      "triangles": 760,
-      "bytes": 49384,
+      "triangles": 704,
+      "bytes": 46488,
       "passed": true
     },
     {
@@ -761,32 +761,32 @@
     },
     {
       "asset": "grove_t2",
-      "triangles": 2105,
-      "bytes": 176384,
+      "triangles": 1977,
+      "bytes": 170464,
       "passed": true
     },
     {
       "asset": "grove_t3",
-      "triangles": 2105,
-      "bytes": 176384,
+      "triangles": 1977,
+      "bytes": 170144,
       "passed": true
     },
     {
       "asset": "grove_t4",
-      "triangles": 2201,
-      "bytes": 182308,
+      "triangles": 2041,
+      "bytes": 174532,
       "passed": true
     },
     {
       "asset": "grove_t5",
-      "triangles": 2196,
-      "bytes": 181848,
+      "triangles": 2036,
+      "bytes": 173880,
       "passed": true
     },
     {
       "asset": "grove_t6",
-      "triangles": 2201,
-      "bytes": 182364,
+      "triangles": 2041,
+      "bytes": 174912,
       "passed": true
     },
     {
@@ -797,104 +797,104 @@
     },
     {
       "asset": "frostgrove_t2",
-      "triangles": 1529,
-      "bytes": 117664,
+      "triangles": 1401,
+      "bytes": 111740,
       "passed": true
     },
     {
       "asset": "frostgrove_t3",
-      "triangles": 1529,
-      "bytes": 117664,
+      "triangles": 1401,
+      "bytes": 111420,
       "passed": true
     },
     {
       "asset": "frostgrove_t4",
-      "triangles": 1620,
-      "bytes": 123076,
+      "triangles": 1460,
+      "bytes": 115296,
       "passed": true
     },
     {
       "asset": "frostgrove_t5",
-      "triangles": 1625,
-      "bytes": 123644,
+      "triangles": 1465,
+      "bytes": 115672,
       "passed": true
     },
     {
       "asset": "frostgrove_t6",
-      "triangles": 1620,
-      "bytes": 123132,
+      "triangles": 1460,
+      "bytes": 115672,
       "passed": true
     },
     {
       "asset": "whisper-grove_t1",
-      "triangles": 1096,
-      "bytes": 72480,
+      "triangles": 922,
+      "bytes": 64584,
       "passed": true
     },
     {
       "asset": "whisper-grove_t2",
-      "triangles": 1320,
-      "bytes": 85856,
+      "triangles": 1018,
+      "bytes": 71304,
       "passed": true
     },
     {
       "asset": "whisper-grove_t3",
-      "triangles": 1320,
-      "bytes": 85856,
+      "triangles": 1018,
+      "bytes": 71300,
       "passed": true
     },
     {
       "asset": "whisper-grove_t4",
-      "triangles": 1416,
-      "bytes": 91744,
+      "triangles": 1082,
+      "bytes": 75528,
       "passed": true
     },
     {
       "asset": "whisper-grove_t5",
-      "triangles": 1421,
-      "bytes": 92256,
+      "triangles": 1087,
+      "bytes": 76040,
       "passed": true
     },
     {
       "asset": "whisper-grove_t6",
-      "triangles": 1416,
-      "bytes": 91744,
+      "triangles": 1082,
+      "bytes": 75528,
       "passed": true
     },
     {
       "asset": "chapel_t1",
-      "triangles": 2298,
-      "bytes": 149864,
+      "triangles": 1994,
+      "bytes": 134024,
       "passed": true
     },
     {
       "asset": "chapel_t2",
-      "triangles": 2285,
-      "bytes": 148916,
+      "triangles": 1981,
+      "bytes": 133076,
       "passed": true
     },
     {
       "asset": "chapel_t3",
-      "triangles": 2438,
-      "bytes": 158900,
+      "triangles": 2134,
+      "bytes": 143064,
       "passed": true
     },
     {
       "asset": "chapel_t4",
-      "triangles": 2461,
-      "bytes": 160864,
+      "triangles": 2157,
+      "bytes": 145028,
       "passed": true
     },
     {
       "asset": "chapel_t5",
-      "triangles": 2494,
-      "bytes": 162304,
+      "triangles": 2190,
+      "bytes": 146468,
       "passed": true
     },
     {
       "asset": "chapel_t6",
-      "triangles": 2499,
-      "bytes": 162816,
+      "triangles": 2195,
+      "bytes": 146980,
       "passed": true
     },
     {
@@ -911,422 +911,422 @@
     },
     {
       "asset": "sunken-chapel_t3",
-      "triangles": 1465,
-      "bytes": 105936,
+      "triangles": 1401,
+      "bytes": 102560,
       "passed": true
     },
     {
       "asset": "sunken-chapel_t4",
-      "triangles": 1460,
-      "bytes": 105420,
+      "triangles": 1396,
+      "bytes": 102048,
       "passed": true
     },
     {
       "asset": "sunken-chapel_t5",
-      "triangles": 1528,
-      "bytes": 110524,
+      "triangles": 1432,
+      "bytes": 105480,
       "passed": true
     },
     {
       "asset": "sunken-chapel_t6",
-      "triangles": 1533,
-      "bytes": 111032,
+      "triangles": 1437,
+      "bytes": 105988,
       "passed": true
     },
     {
       "asset": "schoolroom_t1",
-      "triangles": 2172,
-      "bytes": 140256,
+      "triangles": 1756,
+      "bytes": 118584,
       "passed": true
     },
     {
       "asset": "schoolroom_t2",
-      "triangles": 2154,
-      "bytes": 138804,
+      "triangles": 1738,
+      "bytes": 117136,
       "passed": true
     },
     {
       "asset": "schoolroom_t3",
-      "triangles": 2170,
-      "bytes": 139924,
+      "triangles": 1754,
+      "bytes": 118252,
       "passed": true
     },
     {
       "asset": "schoolroom_t4",
-      "triangles": 2897,
-      "bytes": 186704,
+      "triangles": 2385,
+      "bytes": 160044,
       "passed": true
     },
     {
       "asset": "schoolroom_t5",
-      "triangles": 2879,
-      "bytes": 185256,
+      "triangles": 2367,
+      "bytes": 158592,
       "passed": true
     },
     {
       "asset": "schoolroom_t6",
-      "triangles": 3149,
-      "bytes": 201912,
+      "triangles": 2573,
+      "bytes": 171924,
       "passed": true
     },
     {
       "asset": "armory_t1",
-      "triangles": 2029,
-      "bytes": 130892,
+      "triangles": 1723,
+      "bytes": 115844,
       "passed": true
     },
     {
       "asset": "armory_t2",
-      "triangles": 2029,
-      "bytes": 130892,
+      "triangles": 1723,
+      "bytes": 115840,
       "passed": true
     },
     {
       "asset": "armory_t3",
-      "triangles": 2433,
-      "bytes": 157508,
+      "triangles": 2063,
+      "bytes": 139516,
       "passed": true
     },
     {
       "asset": "armory_t4",
-      "triangles": 2637,
-      "bytes": 170168,
+      "triangles": 2235,
+      "bytes": 151088,
       "passed": true
     },
     {
       "asset": "armory_t5",
-      "triangles": 3341,
-      "bytes": 214996,
+      "triangles": 2843,
+      "bytes": 190284,
       "passed": true
     },
     {
       "asset": "armory_t6",
-      "triangles": 3409,
-      "bytes": 220068,
+      "triangles": 2879,
+      "bytes": 194132,
       "passed": true
     },
     {
       "asset": "workshop_t1",
-      "triangles": 2252,
-      "bytes": 144516,
+      "triangles": 1884,
+      "bytes": 125868,
       "passed": true
     },
     {
       "asset": "workshop_t2",
-      "triangles": 2252,
-      "bytes": 144516,
+      "triangles": 1884,
+      "bytes": 125868,
       "passed": true
     },
     {
       "asset": "workshop_t3",
-      "triangles": 2268,
-      "bytes": 145636,
+      "triangles": 1900,
+      "bytes": 127372,
       "passed": true
     },
     {
       "asset": "workshop_t4",
-      "triangles": 2472,
-      "bytes": 158300,
+      "triangles": 2072,
+      "bytes": 138944,
       "passed": true
     },
     {
       "asset": "workshop_t5",
-      "triangles": 3176,
-      "bytes": 203124,
+      "triangles": 2680,
+      "bytes": 178140,
       "passed": true
     },
     {
       "asset": "workshop_t6",
-      "triangles": 3244,
-      "bytes": 208196,
+      "triangles": 2716,
+      "bytes": 181988,
       "passed": true
     },
     {
       "asset": "smeltery_t1",
-      "triangles": 1829,
-      "bytes": 124848,
+      "triangles": 1621,
+      "bytes": 113996,
       "passed": true
     },
     {
       "asset": "smeltery_t2",
-      "triangles": 1913,
-      "bytes": 129900,
+      "triangles": 1673,
+      "bytes": 117384,
       "passed": true
     },
     {
       "asset": "smeltery_t3",
-      "triangles": 2013,
-      "bytes": 136064,
+      "triangles": 1741,
+      "bytes": 121888,
       "passed": true
     },
     {
       "asset": "smeltery_t4",
-      "triangles": 2097,
-      "bytes": 141112,
+      "triangles": 1793,
+      "bytes": 125272,
       "passed": true
     },
     {
       "asset": "smeltery_t5",
-      "triangles": 2181,
-      "bytes": 146160,
+      "triangles": 1845,
+      "bytes": 128656,
       "passed": true
     },
     {
       "asset": "smeltery_t6",
-      "triangles": 2321,
-      "bytes": 154584,
+      "triangles": 1937,
+      "bytes": 134584,
       "passed": true
     },
     {
       "asset": "tannery_t1",
-      "triangles": 1812,
-      "bytes": 117340,
+      "triangles": 1588,
+      "bytes": 105652,
       "passed": true
     },
     {
       "asset": "tannery_t2",
-      "triangles": 1799,
-      "bytes": 116396,
+      "triangles": 1575,
+      "bytes": 104708,
       "passed": true
     },
     {
       "asset": "tannery_t3",
-      "triangles": 1815,
-      "bytes": 117516,
+      "triangles": 1591,
+      "bytes": 106212,
       "passed": true
     },
     {
       "asset": "tannery_t4",
-      "triangles": 2019,
-      "bytes": 130180,
+      "triangles": 1763,
+      "bytes": 117796,
       "passed": true
     },
     {
       "asset": "tannery_t5",
-      "triangles": 2723,
-      "bytes": 175004,
+      "triangles": 2371,
+      "bytes": 156992,
       "passed": true
     },
     {
       "asset": "tannery_t6",
-      "triangles": 2799,
-      "bytes": 179624,
+      "triangles": 2415,
+      "bytes": 160392,
       "passed": true
     },
     {
       "asset": "butchery_t1",
-      "triangles": 1808,
-      "bytes": 115612,
+      "triangles": 1568,
+      "bytes": 103096,
       "passed": true
     },
     {
       "asset": "butchery_t2",
-      "triangles": 1826,
-      "bytes": 117972,
+      "triangles": 1586,
+      "bytes": 105448,
       "passed": true
     },
     {
       "asset": "butchery_t3",
-      "triangles": 2188,
-      "bytes": 138692,
+      "triangles": 1852,
+      "bytes": 121580,
       "passed": true
     },
     {
       "asset": "butchery_t4",
-      "triangles": 2453,
-      "bytes": 156160,
+      "triangles": 2069,
+      "bytes": 137120,
       "passed": true
     },
     {
       "asset": "butchery_t5",
-      "triangles": 3157,
-      "bytes": 200976,
+      "triangles": 2677,
+      "bytes": 176304,
       "passed": true
     },
     {
       "asset": "butchery_t6",
-      "triangles": 3281,
-      "bytes": 209420,
+      "triangles": 2753,
+      "bytes": 182696,
       "passed": true
     },
     {
       "asset": "bakery_t1",
-      "triangles": 2177,
-      "bytes": 148672,
+      "triangles": 1889,
+      "bytes": 134180,
       "passed": true
     },
     {
       "asset": "bakery_t2",
-      "triangles": 2215,
-      "bytes": 150596,
+      "triangles": 1911,
+      "bytes": 135524,
       "passed": true
     },
     {
       "asset": "bakery_t3",
-      "triangles": 2249,
-      "bytes": 153168,
+      "triangles": 1945,
+      "bytes": 138352,
       "passed": true
     },
     {
       "asset": "bakery_t4",
-      "triangles": 2448,
-      "bytes": 165340,
+      "triangles": 2112,
+      "bytes": 149116,
       "passed": true
     },
     {
       "asset": "bakery_t5",
-      "triangles": 3157,
-      "bytes": 210672,
+      "triangles": 2725,
+      "bytes": 189904,
       "passed": true
     },
     {
       "asset": "bakery_t6",
-      "triangles": 3258,
-      "bytes": 217148,
+      "triangles": 2778,
+      "bytes": 193624,
       "passed": true
     },
     {
       "asset": "mason_yard_t1",
-      "triangles": 1469,
-      "bytes": 96140,
+      "triangles": 1245,
+      "bytes": 84456,
       "passed": true
     },
     {
       "asset": "mason_yard_t2",
-      "triangles": 1464,
-      "bytes": 95628,
+      "triangles": 1240,
+      "bytes": 83944,
       "passed": true
     },
     {
       "asset": "mason_yard_t3",
-      "triangles": 1797,
-      "bytes": 122196,
+      "triangles": 1541,
+      "bytes": 108848,
       "passed": true
     },
     {
       "asset": "mason_yard_t4",
-      "triangles": 1792,
-      "bytes": 121684,
+      "triangles": 1536,
+      "bytes": 108336,
       "passed": true
     },
     {
       "asset": "mason_yard_t5",
-      "triangles": 1797,
-      "bytes": 122196,
+      "triangles": 1541,
+      "bytes": 108848,
       "passed": true
     },
     {
       "asset": "mason_yard_t6",
-      "triangles": 1797,
-      "bytes": 122196,
+      "triangles": 1541,
+      "bytes": 108848,
       "passed": true
     },
     {
       "asset": "emberglass_t1",
-      "triangles": 1409,
-      "bytes": 105728,
+      "triangles": 1225,
+      "bytes": 96292,
       "passed": true
     },
     {
       "asset": "emberglass_t2",
-      "triangles": 1430,
-      "bytes": 107296,
+      "triangles": 1238,
+      "bytes": 97492,
       "passed": true
     },
     {
       "asset": "emberglass_t3",
-      "triangles": 1441,
-      "bytes": 107844,
+      "triangles": 1241,
+      "bytes": 97672,
       "passed": true
     },
     {
       "asset": "emberglass_t4",
-      "triangles": 1565,
-      "bytes": 116556,
+      "triangles": 1357,
+      "bytes": 106016,
       "passed": true
     },
     {
       "asset": "emberglass_t5",
-      "triangles": 1576,
-      "bytes": 116188,
+      "triangles": 1360,
+      "bytes": 105288,
       "passed": true
     },
     {
       "asset": "emberglass_t6",
-      "triangles": 1592,
-      "bytes": 117244,
+      "triangles": 1368,
+      "bytes": 105976,
       "passed": true
     },
     {
       "asset": "fletcher_t1",
-      "triangles": 1988,
-      "bytes": 129364,
+      "triangles": 1676,
+      "bytes": 113352,
       "passed": true
     },
     {
       "asset": "fletcher_t2",
-      "triangles": 1993,
-      "bytes": 130784,
+      "triangles": 1681,
+      "bytes": 114768,
       "passed": true
     },
     {
       "asset": "fletcher_t3",
-      "triangles": 2009,
-      "bytes": 131904,
+      "triangles": 1697,
+      "bytes": 116272,
       "passed": true
     },
     {
       "asset": "fletcher_t4",
-      "triangles": 2208,
-      "bytes": 143148,
+      "triangles": 1864,
+      "bytes": 126432,
       "passed": true
     },
     {
       "asset": "fletcher_t5",
-      "triangles": 2917,
-      "bytes": 189392,
+      "triangles": 2477,
+      "bytes": 167040,
       "passed": true
     },
     {
       "asset": "fletcher_t6",
-      "triangles": 2980,
-      "bytes": 193044,
+      "triangles": 2508,
+      "bytes": 169476,
       "passed": true
     },
     {
       "asset": "scout_post_t1",
-      "triangles": 1384,
-      "bytes": 88780,
+      "triangles": 1112,
+      "bytes": 75052,
       "passed": true
     },
     {
       "asset": "scout_post_t2",
-      "triangles": 1384,
-      "bytes": 88780,
+      "triangles": 1112,
+      "bytes": 74860,
       "passed": true
     },
     {
       "asset": "scout_post_t3",
-      "triangles": 1400,
-      "bytes": 89900,
+      "triangles": 1128,
+      "bytes": 75724,
       "passed": true
     },
     {
       "asset": "scout_post_t4",
-      "triangles": 1496,
-      "bytes": 95788,
+      "triangles": 1192,
+      "bytes": 80396,
       "passed": true
     },
     {
       "asset": "scout_post_t5",
-      "triangles": 1496,
-      "bytes": 95788,
+      "triangles": 1192,
+      "bytes": 80204,
       "passed": true
     },
     {
       "asset": "scout_post_t6",
-      "triangles": 1496,
-      "bytes": 95788,
+      "triangles": 1192,
+      "bytes": 79948,
       "passed": true
     },
     {
@@ -1343,284 +1343,284 @@
     },
     {
       "asset": "watchfire_t3",
-      "triangles": 1235,
-      "bytes": 98936,
+      "triangles": 1187,
+      "bytes": 96468,
       "passed": true
     },
     {
       "asset": "watchfire_t4",
-      "triangles": 1235,
-      "bytes": 98936,
+      "triangles": 1187,
+      "bytes": 96408,
       "passed": true
     },
     {
       "asset": "watchfire_t5",
-      "triangles": 1298,
-      "bytes": 103504,
+      "triangles": 1218,
+      "bytes": 99304,
       "passed": true
     },
     {
       "asset": "watchfire_t6",
-      "triangles": 1293,
-      "bytes": 102996,
+      "triangles": 1213,
+      "bytes": 98796,
       "passed": true
     },
     {
       "asset": "ballista_t1",
-      "triangles": 1364,
-      "bytes": 87984,
+      "triangles": 1268,
+      "bytes": 82960,
       "passed": true
     },
     {
       "asset": "ballista_t2",
-      "triangles": 1359,
-      "bytes": 87472,
+      "triangles": 1263,
+      "bytes": 82576,
       "passed": true
     },
     {
       "asset": "ballista_t3",
-      "triangles": 1359,
-      "bytes": 87476,
+      "triangles": 1263,
+      "bytes": 83476,
       "passed": true
     },
     {
       "asset": "ballista_t4",
-      "triangles": 1488,
-      "bytes": 96476,
+      "triangles": 1360,
+      "bytes": 91572,
       "passed": true
     },
     {
       "asset": "ballista_t5",
-      "triangles": 1483,
-      "bytes": 95964,
+      "triangles": 1355,
+      "bytes": 90036,
       "passed": true
     },
     {
       "asset": "ballista_t6",
-      "triangles": 1483,
-      "bytes": 95964,
+      "triangles": 1355,
+      "bytes": 89780,
       "passed": true
     },
     {
       "asset": "bastion_t1",
-      "triangles": 1499,
-      "bytes": 96900,
+      "triangles": 1403,
+      "bytes": 91872,
       "passed": true
     },
     {
       "asset": "bastion_t2",
-      "triangles": 1499,
-      "bytes": 96904,
+      "triangles": 1403,
+      "bytes": 92004,
       "passed": true
     },
     {
       "asset": "bastion_t3",
-      "triangles": 1499,
-      "bytes": 96904,
+      "triangles": 1403,
+      "bytes": 92900,
       "passed": true
     },
     {
       "asset": "bastion_t4",
-      "triangles": 1623,
-      "bytes": 105396,
+      "triangles": 1495,
+      "bytes": 100488,
       "passed": true
     },
     {
       "asset": "bastion_t5",
-      "triangles": 1628,
-      "bytes": 105900,
+      "triangles": 1500,
+      "bytes": 99968,
       "passed": true
     },
     {
       "asset": "bastion_t6",
-      "triangles": 1628,
-      "bytes": 105904,
+      "triangles": 1500,
+      "bytes": 99716,
       "passed": true
     },
     {
       "asset": "rampart_t1",
-      "triangles": 824,
-      "bytes": 53680,
+      "triangles": 734,
+      "bytes": 49656,
       "passed": true
     },
     {
       "asset": "rampart_t2",
-      "triangles": 824,
-      "bytes": 53692,
+      "triangles": 734,
+      "bytes": 49668,
       "passed": true
     },
     {
       "asset": "rampart_t3",
-      "triangles": 1036,
-      "bytes": 67092,
+      "triangles": 848,
+      "bytes": 58032,
       "passed": true
     },
     {
       "asset": "rampart_t4",
-      "triangles": 1036,
-      "bytes": 67092,
+      "triangles": 848,
+      "bytes": 58032,
       "passed": true
     },
     {
       "asset": "rampart_t5",
-      "triangles": 1036,
-      "bytes": 67092,
+      "triangles": 848,
+      "bytes": 58032,
       "passed": true
     },
     {
       "asset": "rampart_t6",
-      "triangles": 1036,
-      "bytes": 67092,
+      "triangles": 848,
+      "bytes": 58032,
       "passed": true
     },
     {
       "asset": "longhouse_t1",
-      "triangles": 1706,
-      "bytes": 111940,
+      "triangles": 1498,
+      "bytes": 101080,
       "passed": true
     },
     {
       "asset": "longhouse_t2",
-      "triangles": 1958,
-      "bytes": 127156,
+      "triangles": 1686,
+      "bytes": 112976,
       "passed": true
     },
     {
       "asset": "longhouse_t3",
-      "triangles": 1992,
-      "bytes": 129728,
+      "triangles": 1720,
+      "bytes": 115612,
       "passed": true
     },
     {
       "asset": "longhouse_t4",
-      "triangles": 2198,
-      "bytes": 141524,
+      "triangles": 1926,
+      "bytes": 127348,
       "passed": true
     },
     {
       "asset": "longhouse_t5",
-      "triangles": 2642,
-      "bytes": 170412,
+      "triangles": 2290,
+      "bytes": 152072,
       "passed": true
     },
     {
       "asset": "longhouse_t6",
-      "triangles": 2634,
-      "bytes": 169976,
+      "triangles": 2282,
+      "bytes": 151636,
       "passed": true
     },
     {
       "asset": "bellcote_t1",
-      "triangles": 1171,
-      "bytes": 77544,
+      "triangles": 1091,
+      "bytes": 73352,
       "passed": true
     },
     {
       "asset": "bell-tower_t1",
-      "triangles": 1520,
-      "bytes": 99736,
+      "triangles": 1392,
+      "bytes": 94832,
       "passed": true
     },
     {
       "asset": "bell-tower_t2",
-      "triangles": 1525,
-      "bytes": 100248,
+      "triangles": 1397,
+      "bytes": 94576,
       "passed": true
     },
     {
       "asset": "bell-tower_t3",
-      "triangles": 1609,
-      "bytes": 106460,
+      "triangles": 1449,
+      "bytes": 100140,
       "passed": true
     },
     {
       "asset": "bell-tower_t4",
-      "triangles": 1609,
-      "bytes": 106460,
+      "triangles": 1449,
+      "bytes": 100524,
       "passed": true
     },
     {
       "asset": "bell-tower_t5",
-      "triangles": 1609,
-      "bytes": 106460,
+      "triangles": 1449,
+      "bytes": 99628,
       "passed": true
     },
     {
       "asset": "bell-tower_t6",
-      "triangles": 1604,
-      "bytes": 105948,
+      "triangles": 1444,
+      "bytes": 98732,
       "passed": true
     },
     {
       "asset": "blackwater-weir_t1",
-      "triangles": 1672,
-      "bytes": 125452,
+      "triangles": 1576,
+      "bytes": 120424,
       "passed": true
     },
     {
       "asset": "blackwater-weir_t2",
-      "triangles": 1672,
-      "bytes": 125452,
+      "triangles": 1576,
+      "bytes": 120424,
       "passed": true
     },
     {
       "asset": "blackwater-weir_t3",
-      "triangles": 1672,
-      "bytes": 125452,
+      "triangles": 1576,
+      "bytes": 120424,
       "passed": true
     },
     {
       "asset": "blackwater-weir_t4",
-      "triangles": 2088,
-      "bytes": 152624,
+      "triangles": 1912,
+      "bytes": 143432,
       "passed": true
     },
     {
       "asset": "blackwater-weir_t5",
-      "triangles": 2088,
-      "bytes": 152624,
+      "triangles": 1912,
+      "bytes": 143432,
       "passed": true
     },
     {
       "asset": "blackwater-weir_t6",
-      "triangles": 2088,
-      "bytes": 152624,
+      "triangles": 1912,
+      "bytes": 143432,
       "passed": true
     },
     {
       "asset": "deephole_t1",
-      "triangles": 1844,
-      "bytes": 132736,
+      "triangles": 1596,
+      "bytes": 119984,
       "passed": true
     },
     {
       "asset": "deephole_t2",
-      "triangles": 1860,
-      "bytes": 133792,
+      "triangles": 1604,
+      "bytes": 120672,
       "passed": true
     },
     {
       "asset": "deephole_t3",
-      "triangles": 1892,
-      "bytes": 135968,
+      "triangles": 1628,
+      "bytes": 122480,
       "passed": true
     },
     {
       "asset": "deephole_t4",
-      "triangles": 2016,
-      "bytes": 144512,
+      "triangles": 1744,
+      "bytes": 130660,
       "passed": true
     },
     {
       "asset": "deephole_t5",
-      "triangles": 2032,
-      "bytes": 145568,
+      "triangles": 1752,
+      "bytes": 131348,
       "passed": true
     },
     {
       "asset": "deephole_t6",
-      "triangles": 2048,
-      "bytes": 146624,
+      "triangles": 1760,
+      "bytes": 132036,
       "passed": true
     },
     {
@@ -1637,8 +1637,8 @@
     },
     {
       "asset": "dawn-gate_t1",
-      "triangles": 1624,
-      "bytes": 107924,
+      "triangles": 1400,
+      "bytes": 96332,
       "passed": true
     },
     {
