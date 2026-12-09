@@ -1766,7 +1766,9 @@ func _update_actors(delta: float) -> void:
 			label_text = "RUINS / REPAIR"
 		elif b["remaining"] > 0:
 			label_text = _site_label(b)
-		elif b["reserve"] >= 150 or int(b["id"]) == selected_building:
+		elif int(b["id"]) == selected_building:
+			# Production text only for the selected building: persistent labels on
+			# every producer read as clutter at phone zoom (2026-12-09 review).
 			var resource: String = str(sim.building_specs[b["type"]].get("production", ""))
 			label_text = ("+%d %s" % [int(b["reserve"]), resource.capitalize()]) if not resource.is_empty() and resource != "<null>" else ""
 		if str(view.get("label_text", "###")) != label_text:
