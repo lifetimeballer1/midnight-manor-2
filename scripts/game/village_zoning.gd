@@ -299,6 +299,22 @@ func _zone_grown(type_name: String) -> bool:
 	return growth != null and (growth.grows(type_name) or type_name == "hall")
 
 
+# Mission-row zoning status: whether ground is zoned for the wanted type at
+# all. A mission that needs a building zoning cannot place should say so
+# plainly instead of looking stuck (see 2026-12-09 quest-line review).
+func _zone_progress(type_name: String) -> String:
+	if growth == null or town == null or not growth.grows(type_name):
+		return ""
+	var zone: String = growth.zone_of(type_name)
+	var cells: int = 0
+	for c: Vector2i in town.village:
+		if str(town.village[c]) == zone:
+			cells += 1
+	if cells == 0:
+		return "no %s ground zoned" % zone
+	return "%d %s cells zoned" % [cells, zone]
+
+
 func _build_catalog_note() -> void:
 	if growth == null:
 		return

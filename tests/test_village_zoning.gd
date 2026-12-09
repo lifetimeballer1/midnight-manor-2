@@ -42,6 +42,20 @@ func _run() -> void:
 			check(sim.building_specs.has(type_name), "zoned type %s exists" % type_name)
 	check(growth.cell_tiles(Vector2i(-5, -4))[0] == Vector2i(0, 0), "town cell (-5,-4) starts at village tile (0,0)")
 	check(growth.tile_cell(Vector2i(19, 15)) == Vector2i(4, 3), "village tiles map back to their cell")
+	# Quest rows must account for zoning not placing every type a mission names.
+	check(game._zone_progress("tower") == "", "hand-placed types report no zoning progress")
+	check(game._zone_progress("farm") == "no farming ground zoned", "an unzoned mission type says no ground is zoned (%s)" % game._zone_progress("farm"))
+	var locked_type: String = ""
+	var raisable_type: String = ""
+	for t: Variant in sim.building_specs:
+		var type_name: String = str(t)
+		if locked_type.is_empty() and not sim.unlock_reason(type_name).is_empty():
+			locked_type = type_name
+		if raisable_type.is_empty() and sim.unlock_reason(type_name).is_empty() and sim._buildings_of([type_name]) == 0:
+			raisable_type = type_name
+	check(locked_type != "" and raisable_type != "", "the start has a locked and a raisable missing type")
+	if locked_type != "" and raisable_type != "":
+		check(game._missing_type([locked_type, raisable_type]) == raisable_type, "missing type skips a locked type and prefers a raisable one (%s over %s)" % [raisable_type, locked_type])
 
 	# Build menu: defences only (plus Roads and Great Works), with a pointer to zoning.
 	game._open_panel("build")
@@ -84,6 +98,7 @@ func _run() -> void:
 		check(growth.tile_cell(Vector2i(int(b["x"]), int(b["y"]))) == open[0], "it stands on the zoned cell")
 		check(float(b["remaining"]) > 0.0, "it goes up as a construction")
 	check(growth.wishes.is_empty(), "the wished-for farm is no longer waiting")
+	check(game._zone_progress("farm") == "1 farming cells zoned", "mission row reports the zoned ground (%s)" % game._zone_progress("farm"))
 	check(growth.grow_one(sim, town).is_empty(), "nothing more fits on a full zone")
 
 	# A reach the manor does not hold refuses zones.
@@ -95,6 +110,7 @@ func _run() -> void:
 	# Homes when beds run short; nothing during a raid.
 	game.town_set_tool("housing")
 	game.town_paint_cell(open[1])
+	check(game._zone_progress("cottage") == "1 housing cells zoned", "housing ground painted later is reported (%s)" % game._zone_progress("cottage"))
 	for b: Dictionary in sim.buildings:
 		b["remaining"] = 0.0
 	sim.raid_warning = true

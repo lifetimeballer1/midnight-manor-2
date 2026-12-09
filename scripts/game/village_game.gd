@@ -3100,6 +3100,17 @@ func _build_missions() -> void:
 			var raise_button := ui.command_button("Raise", _choose_build.bind(need), row, 44.0)
 			raise_button.disabled = not gate.is_empty()
 			var need_name: String = str(sim.building_specs.get(need, {}).get("name", need))
+			# Zoning may place a different building first: show what is
+			# actually queued or rising so the mission never silently stalls.
+			var rising: int = 0
+			for b: Dictionary in sim.buildings:
+				if str(b["type"]) == need and float(b.get("remaining", 0.0)) > 0.0 and float(b.get("hp", 0.0)) > 0.0:
+					rising += 1
+			var zone_note: String = _zone_progress(need)
+			if rising > 0:
+				text.text += " · %d rising" % rising
+			if not zone_note.is_empty():
+				text.text += " · " + zone_note
 			raise_button.tooltip_text = gate if not gate.is_empty() else ("Zone ground for %s" % need_name if _zone_grown(need) else "Place %s" % need_name)
 			mission_rows.back()["action"] = raise_button
 		elif objective["kind"] == "recruit" and not objective["types"].is_empty() and value < target:
@@ -3463,6 +3474,11 @@ func _toggle_doctrine(id: String) -> void:
 # layer answers); the Build menu leaves them out and their upgrades come on their own.
 func _zone_grown(_type_name: String) -> bool:
 	return false
+
+
+# Zoning progress for a mission's wanted type (overridden by the zoning layer).
+func _zone_progress(_type_name: String) -> String:
+	return ""
 
 
 # A note at the top of the Build menu (the zoning layer points at its zones here).
@@ -4327,11 +4343,21 @@ func _inspect_subject(type_name: String) -> void:
 
 
 # The first type a build objective still lacks (a multi-trade objective names several).
+## A type the mission still needs that can actually rise: zero standing,
+## unlocked. Zoning may not place every type a quest names, so prefer one
+## that is raisable instead of blindly taking the first.
 func _missing_type(types: Array) -> String:
+	var fallback: String = ""
 	for type_name: Variant in types:
-		if sim._buildings_of([str(type_name)]) == 0:
-			return str(type_name)
-	return str(types[0]) if not types.is_empty() else ""
+		var name: String = str(type_name)
+		if fallback.is_empty():
+			fallback = name
+		if sim._buildings_of([name]) > 0:
+			continue
+		if not sim.unlock_reason(name).is_empty():
+			continue
+		return name
+	return fallback
 
 
 func _deliver_objective(objective: Dictionary, contract_id: String = "") -> void:
