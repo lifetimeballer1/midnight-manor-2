@@ -63,6 +63,16 @@ func _data_checks() -> void:
 	check(nearest < 130.0, "the nearest neighbour is close enough to find from home (%.0f m)" % nearest)
 	check(a.owner_at(0.0, 0.0) == "home", "the manor owns the middle")
 	check(is_equal_approx(a.height_at(0.0, 0.0), RealmMap.BASE_Y), "the ground around home stays flat")
+	# Ground colour stays a valid, deterministic colour everywhere (elevation bands included).
+	var colour_ok: bool = true
+	for pz in range(-200, 201, 40):
+		for px in range(-200, 201, 40):
+			var c1: Color = a.ground_color(float(px), float(pz))
+			var c2: Color = a.ground_color(float(px), float(pz))
+			colour_ok = colour_ok and c1 == c2 \
+				and c1.r >= 0.0 and c1.r <= 1.0 and c1.g >= 0.0 and c1.g <= 1.0 \
+				and c1.b >= 0.0 and c1.b <= 1.0 and c1.a >= 0.0 and c1.a <= 1.0
+	check(colour_ok, "ground colour is deterministic and in range across the realm")
 
 	# Claims grow with plots and resolve by strength.
 	var radius_before: float = a.home_radius()
@@ -92,6 +102,52 @@ func _data_checks() -> void:
 	check(not c.from_dict({"version": 99}), "unknown versions are refused")
 	check(not c.from_dict("nonsense"), "junk is refused")
 	check(not c.from_dict({"version": 1, "seed": "x"}), "a bad seed is refused")
+
+	# Trade (v3): stock, standing orders, prices, caps and old-save defaults.
+	var trader = RealmMap.new()
+	trader.generate(7)
+	var friend: Dictionary = trader.settlements[0]
+	var friend_id: String = str(friend["id"])
+	check(not trader.trade_reason(friend_id).is_empty(), "a neutral neighbour does not trade yet")
+	friend["relation"] = 80.0
+	check(trader.trade_reason(friend_id).contains("standing order"), "a friendly neighbour asks for an order first")
+	var wares: Array = trader.trade_wares(friend_id)
+	check(wares.size() >= 2, "%s offers its goods (%d)" % [friend["name"], wares.size()])
+	var good: String = str(wares[0]["resource"])
+	check(trader.set_trade_order(friend_id, "sell", good, RealmMap.TRADE_CAPACITY), "a sell order is accepted for a traded good")
+	check(not trader.set_trade_order(friend_id, "sell", "not-a-good", 10), "an unknown good is refused")
+	check(trader.trade_reason(friend_id) == "", "a valid order clears the reason")
+	var offer: Dictionary = trader.trade_offer(friend_id)
+	check(not offer.is_empty() and str(offer["mode"]) == "sell" and int(offer["count"]) > 0, "an offer is made without mutating anything")
+	var stock_before: int = trader.trade_stock(friend_id, good)
+	var settled: Dictionary = trader.execute_trade(friend_id)
+	check(not settled.is_empty(), "the offer settles once")
+	check(trader.trade_stock(friend_id, good) == stock_before + int(settled["count"]), "selling fills the village's stock")
+	check(float(friend["traded"]) > 0.0, "the day's traded amount rises")
+	check(trader.execute_trade(friend_id).is_empty() or float(friend["traded"]) <= float(RealmMap.TRADE_DAILY_CAP), "trade never passes the daily cap")
+	var price_at_glut: float = trader.trade_sell_price(friend, good)
+	friend["stock"][good] = 0
+	check(trader.trade_sell_price(friend, good) > price_at_glut, "scarcity raises the price the manor sees")
+
+	# Vassals pay tithes on the realm clock; v2 saves load with trade defaults.
+	var sworn = RealmMap.new()
+	sworn.generate(7)
+	sworn.settlements[1]["vassal"] = true
+	var tithe_events: int = 0
+	sworn.advance(RealmMap.TITHE_SECONDS + 1.0)
+	for trade_event: Dictionary in sworn.take_events():
+		if str(trade_event.get("kind", "")) == "tithe":
+			tithe_events += 1
+			check(not (trade_event["loot"] as Dictionary).is_empty(), "a tithe carries loot")
+	check(tithe_events == 1, "a sworn neighbour pays one tithe per interval (%d)" % tithe_events)
+	var v2: Dictionary = saved.duplicate(true)
+	v2["version"] = 2
+	for entry: Dictionary in v2["settlements"]:
+		for key in ["stock", "order", "traded", "trade_day", "restock", "tithe"]:
+			entry.erase(key)
+	var legacy = RealmMap.new()
+	check(legacy.from_dict(v2), "a v2 realm save still loads")
+	check(legacy.trade_stock(str(legacy.settlements[0]["id"]), good) == RealmMap.TRADE_STOCK_TARGET, "v2 saves get fresh trade stock")
 
 	# Trees: deterministic, never on water, around settlements or over the outskirts trees.
 	var total: int = 0

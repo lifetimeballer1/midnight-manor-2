@@ -16,7 +16,7 @@ extends RefCounted
 # 64 m chunk only near the camera, and rival settlements are simulated as numbers (population,
 # claim radius); only the one or two nearest the camera get models and walking people.
 
-const VERSION: int = 2                    # v1 saves (growth only) still load
+const VERSION: int = 3                    # v1 (growth) and v2 (outposts) saves still load; v3 adds trade
 const HALF: float = 256.0                 # metres from the centre to the realm edge
 const TILE: float = 2.0
 const REALM_TILES: int = 256              # 512 m / 2 m tiles per side
@@ -83,6 +83,27 @@ const RAID_RELATION: float = 25.0         # starting a raid sours the target
 const RAID_LOSS_RELATION: float = 15.0
 const VASSAL_POP: int = 5                 # a beaten settlement this small submits
 const SWEAR_AT: float = 90.0              # Unite the Vale: a neighbour this warm can be asked to swear
+# Trade with friendly neighbours (the full caravan economy, values tunable here).
+# Tuning constants live beside the relations they read, like RELATION_START.
+const TRADE_CAPACITY: int = 40            # units moved per caravan
+const TRADE_STOCK_TARGET: int = 60        # a village's comfortable stock per good
+const TRADE_STOCK_FLOOR: float = 0.25     # it never sells below this share of target
+const TRADE_RESTOCK_SECONDS: float = 300.0
+const TRADE_DAY_SECONDS: float = 480.0    # same 8-minute day ceiling as the village
+const TRADE_DAILY_CAP: int = 240          # gold-equivalent per settlement per day (playtest pending)
+const TRADE_SPREAD: float = 0.4           # sell at 60%; narrows to the floor with relations
+const TRADE_SPREAD_FLOOR: float = 0.2
+const TITHE_SECONDS: float = 180.0        # a sworn neighbour pays this often
+const GOOD_VALUE: Dictionary = {"wood": 1.0, "food": 1.2, "stone": 1.5, "gold": 1.0,
+	"plate": 3.0, "frostwood": 2.5, "lumber": 2.0, "rations": 2.0}
+# What each neighbour trades, keyed by faction id (kept beside FACTIONS above).
+const TRADE_WARES: Dictionary = {
+	"ashfen": {"sells": ["stone", "plate"], "wants": "food"},
+	"briar": {"sells": ["wood", "lumber"], "wants": "gold"},
+	"cinder": {"sells": ["plate", "frostwood"], "wants": "food"},
+	"gallow": {"sells": ["frostwood"], "wants": "stone"},
+	"thorn": {"sells": ["food", "rations"], "wants": "wood"},
+}
 
 const FACTIONS: Array = [
 	{"id": "ashfen", "name": "Ashfen Hollow", "color": "b0543a"},
@@ -149,6 +170,8 @@ func generate(new_seed: int) -> void:
 			"pop": 6 + rng.randi_range(0, 8), "growth": 0.0,
 			"relation": RELATION_START + rng.randf_range(-8.0, 8.0), "vassal": false, "cooldown": 0.0,
 			"travel": rng.randf_range(0.0, 40.0),
+			"stock": _fresh_stock(faction["id"]), "order": {"mode": "", "resource": "", "qty": 0},
+			"traded": 0.0, "trade_day": 0, "restock": 0.0, "tithe": 0.0,
 		})
 	_place_bridges()
 	_place_fishing_spots()
@@ -285,7 +308,11 @@ func ground_color(x: float, z: float, slope: float = 0.0, y: float = NAN) -> Col
 	colour = colour.lerp(BIOME_COLORS["wheat"], 1.0 - smoothstep(-0.32, -0.12, m))
 	colour = colour.lerp(BIOME_COLORS["forest"], smoothstep(0.08, 0.26, m))
 	var h: float = y - BASE_Y
+	# Elevation bands (2026-12-09 map update): hollows keep the dark moss,
+	# mid slopes bleach toward dry grass, high crests turn to dry gold.
+	colour = colour.lerp(Color("4f5a2c"), (1.0 - smoothstep(0.5, 3.0, h)) * 0.30)
 	colour = colour.lerp(Color("8c8452"), smoothstep(3.0, 10.0, h) * 0.4)
+	colour = colour.lerp(Color("a39463"), smoothstep(10.0, 18.0, h) * 0.25)
 	var stony: float = smoothstep(0.14, 0.32, slope) * 0.65 + smoothstep(0.4, 0.58, _elev.get_noise_2d(x, z)) * 0.5
 	colour = colour.lerp(BIOME_COLORS["rocky"], clampf(stony, 0.0, 0.8))
 	var above: float = y - WATER_Y
@@ -804,6 +831,19 @@ func advance(seconds: float) -> bool:
 	var moved: bool = false
 	for site: Dictionary in settlements:
 		site["cooldown"] = maxf(0.0, float(site["cooldown"]) - seconds)
+		site["restock"] = float(site["restock"]) + seconds
+		if float(site["restock"]) >= TRADE_RESTOCK_SECONDS:
+			site["restock"] = 0.0
+			_restock(site)
+		var trade_day: int = int(elapsed / TRADE_DAY_SECONDS)
+		if trade_day != int(site["trade_day"]):
+			site["trade_day"] = trade_day
+			site["traded"] = 0.0
+		if bool(site["vassal"]):
+			site["tithe"] = float(site["tithe"]) + seconds
+			if float(site["tithe"]) >= TITHE_SECONDS:
+				site["tithe"] = 0.0
+				events.append({"kind": "tithe", "site": site["id"], "loot": _tithe_loot(site)})
 		if not bool(site["vassal"]):
 			if _touches_home(site):
 				_shift_relation(site, -PRESSURE_PER_SECOND * seconds)
@@ -850,6 +890,156 @@ func advance(seconds: float) -> bool:
 	if moved:
 		revision += 1
 	return moved
+
+
+# --- Trade -----------------------------------------------------------------------------------
+# Friendly neighbours trade. The realm owns the stock and prices; the game layer owns the
+# player's resources, so it asks for an offer and settles it only when it can pay.
+
+func _wares(id: String) -> Dictionary:
+	return TRADE_WARES.get(id, {"sells": [], "wants": ""})
+
+
+func _fresh_stock(id: String) -> Dictionary:
+	var stock: Dictionary = {}
+	for resource: Variant in _wares(id)["sells"]:
+		stock[str(resource)] = TRADE_STOCK_TARGET
+	stock[str(_wares(id)["wants"])] = TRADE_STOCK_TARGET / 2
+	return stock
+
+
+func trade_stock(id: String, resource: String) -> int:
+	var site: Dictionary = settlement(id)
+	return 0 if site.is_empty() else int((site["stock"] as Dictionary).get(resource, 0))
+
+
+# Every good this neighbour deals in, with the price the manor would see.
+func trade_wares(id: String) -> Array[Dictionary]:
+	var site: Dictionary = settlement(id)
+	if site.is_empty():
+		return []
+	var out: Array[Dictionary] = []
+	for resource: Variant in _wares(id)["sells"]:
+		out.append({"resource": str(resource), "stock": trade_stock(id, str(resource)),
+			"sell": trade_sell_price(site, str(resource)), "buy": trade_buy_price(site, str(resource))})
+	var wanted: String = str(_wares(id)["wants"])
+	if not wanted.is_empty():
+		out.append({"resource": wanted, "stock": trade_stock(id, wanted), "wanted": true,
+			"sell": trade_sell_price(site, wanted), "buy": trade_buy_price(site, wanted)})
+	return out
+
+
+# The band narrows as goodwill rises: a friend quotes a fairer spread.
+func trade_spread(site: Dictionary) -> float:
+	return lerpf(TRADE_SPREAD, TRADE_SPREAD_FLOOR, clampf(float(site["relation"]) / 100.0, 0.0, 1.0))
+
+
+func trade_price(site: Dictionary, resource: String) -> float:
+	var base: float = float(GOOD_VALUE.get(resource, 1.0))
+	var stock: int = int((site["stock"] as Dictionary).get(resource, TRADE_STOCK_TARGET))
+	# Scarce goods cost more, glutted ones less; bounded so one village cannot swing it wildly.
+	var pressure: float = clampf(float(TRADE_STOCK_TARGET - stock) / float(TRADE_STOCK_TARGET), -0.5, 0.5)
+	return base * (1.0 + pressure)
+
+
+func trade_sell_price(site: Dictionary, resource: String) -> float:
+	return trade_price(site, resource) * (1.0 - trade_spread(site))
+
+
+func trade_buy_price(site: Dictionary, resource: String) -> float:
+	return trade_price(site, resource) * (1.0 + trade_spread(site) * 0.5)
+
+
+func set_trade_order(id: String, mode: String, resource: String, qty: int) -> bool:
+	var site: Dictionary = settlement(id)
+	if site.is_empty() or mode not in ["sell", "buy"]:
+		return false
+	if not (site["stock"] as Dictionary).has(resource):
+		return false
+	site["order"] = {"mode": mode, "resource": resource, "qty": clampi(qty, 0, TRADE_CAPACITY)}
+	return true
+
+
+func clear_trade_order(id: String) -> void:
+	var site: Dictionary = settlement(id)
+	if not site.is_empty():
+		site["order"] = {"mode": "", "resource": "", "qty": 0}
+
+
+func trade_reason(id: String) -> String:
+	var site: Dictionary = settlement(id)
+	if site.is_empty():
+		return "Unknown neighbour."
+	if bool(site["vassal"]):
+		return "Sworn to the manor: it pays tithes instead."
+	if attitude(site) != "friendly":
+		return "Warm them to %d goodwill first (now %d)." % [int(FRIENDLY_AT), int(float(site["relation"]))]
+	if float(site["traded"]) >= float(TRADE_DAILY_CAP):
+		return "Today's trade is done; the caravan rests."
+	var order: Dictionary = site["order"]
+	if str(order.get("mode", "")).is_empty() or int(order.get("qty", 0)) <= 0:
+		return "Set a standing order first."
+	return ""
+
+
+# What the next caravan would do, without changing anything. Empty when nothing can move.
+# "cost" is what the manor gives, "loot" what it receives.
+func trade_offer(id: String) -> Dictionary:
+	if not trade_reason(id).is_empty():
+		return {}
+	var site: Dictionary = settlement(id)
+	var order: Dictionary = site["order"]
+	var resource: String = str(order["resource"])
+	var qty: int = int(order["qty"])
+	var room: float = float(TRADE_DAILY_CAP) - float(site["traded"])
+	var floor: int = int(float(TRADE_STOCK_TARGET) * TRADE_STOCK_FLOOR)
+	var cap: int = TRADE_STOCK_TARGET + TRADE_STOCK_TARGET / 2
+	if str(order["mode"]) == "sell":
+		var price: float = trade_sell_price(site, resource)
+		var fits: int = maxi(0, cap - int(site["stock"][resource]))
+		var moved: int = mini(qty, mini(TRADE_CAPACITY, mini(fits, int(room / maxf(price, 0.01)))))
+		if moved <= 0:
+			return {}
+		return {"mode": "sell", "resource": resource, "count": moved, "price": price,
+			"cost": {resource: moved}, "loot": {"gold": int(price * moved)}}
+	var buy_price: float = trade_buy_price(site, resource)
+	var spare: int = maxi(0, int(site["stock"][resource]) - floor)
+	var bought: int = mini(qty, mini(TRADE_CAPACITY, mini(spare, int(room / maxf(buy_price, 0.01)))))
+	if bought <= 0:
+		return {}
+	return {"mode": "buy", "resource": resource, "count": bought, "price": buy_price,
+		"cost": {"gold": int(buy_price * bought)}, "loot": {resource: bought}}
+
+
+# Settles an offer the caller has already paid for: stock moves, the day's cap fills.
+func execute_trade(id: String) -> Dictionary:
+	var offer: Dictionary = trade_offer(id)
+	if offer.is_empty():
+		return {}
+	var site: Dictionary = settlement(id)
+	var resource: String = str(offer["resource"])
+	var count: int = int(offer["count"])
+	if str(offer["mode"]) == "sell":
+		site["stock"][resource] = int(site["stock"][resource]) + count
+	else:
+		site["stock"][resource] = int(site["stock"][resource]) - count
+	site["traded"] = float(site["traded"]) + float(offer["price"]) * float(count)
+	events.append({"kind": "trade", "site": id, "mode": str(offer["mode"]), "resource": resource,
+		"count": count, "cost": (offer["cost"] as Dictionary).duplicate(), "loot": (offer["loot"] as Dictionary).duplicate()})
+	return offer
+
+
+func _restock(site: Dictionary) -> void:
+	var stock: Dictionary = site["stock"]
+	var cap: int = TRADE_STOCK_TARGET + TRADE_STOCK_TARGET / 2
+	for resource: String in stock.keys():
+		stock[resource] = mini(cap, int(stock[resource]) + maxi(1, TRADE_STOCK_TARGET / 10))
+
+
+# A sworn neighbour's tithe scales with its people and tier.
+func _tithe_loot(site: Dictionary) -> Dictionary:
+	var tier: int = tier_of(site)
+	return {"gold": 10 * tier, "food": 5 * tier}
 
 
 # Settlement tier follows its population, like the home village's building tiers.
@@ -956,7 +1146,9 @@ func to_dict() -> Dictionary:
 	for site: Dictionary in settlements:
 		sites.append({"id": site["id"], "pop": int(site["pop"]), "growth": float(site["growth"]),
 			"relation": float(site["relation"]), "vassal": bool(site["vassal"]), "cooldown": float(site["cooldown"]),
-			"travel": float(site["travel"])})
+			"travel": float(site["travel"]), "stock": (site["stock"] as Dictionary).duplicate(),
+			"order": (site["order"] as Dictionary).duplicate(), "traded": float(site["traded"]),
+			"trade_day": int(site["trade_day"]), "restock": float(site["restock"]), "tithe": float(site["tithe"])})
 	var posts: Array = []
 	for outpost: Dictionary in outposts:
 		posts.append({"id": int(outpost["id"]), "x": (outpost["pos"] as Vector2).x, "z": (outpost["pos"] as Vector2).y})
@@ -975,7 +1167,7 @@ func to_dict() -> Dictionary:
 # Regenerates the world from its seed, then restores each settlement's growth. Returns false and
 # leaves a fresh realm for anything malformed.
 func from_dict(data: Variant) -> bool:
-	if not data is Dictionary or int((data as Dictionary).get("version", 0)) not in [1, VERSION]:
+	if not data is Dictionary or int((data as Dictionary).get("version", 0)) < 1 or int((data as Dictionary).get("version", 0)) > VERSION:
 		return false
 	var seed_read: Variant = data.get("seed")
 	if not (seed_read is float or seed_read is int):
@@ -998,6 +1190,25 @@ func from_dict(data: Variant) -> bool:
 		site["vassal"] = bool(entry.get("vassal", false))
 		site["cooldown"] = clampf(float(entry.get("cooldown", 0.0)), 0.0, RAID_COOLDOWN)
 		site["travel"] = clampf(float(entry.get("travel", 0.0)), 0.0, maxf(TRADER_SECONDS, SCOUT_SECONDS))
+		# v3 trade fields: v1/v2 saves get healthy defaults, never a failed restore.
+		var stock: Dictionary = site["stock"]
+		var saved_stock: Variant = entry.get("stock", {})
+		if saved_stock is Dictionary:
+			for resource: Variant in (saved_stock as Dictionary):
+				if stock.has(str(resource)):
+					stock[str(resource)] = clampi(int(saved_stock[resource]), 0, TRADE_STOCK_TARGET * 2)
+		site["traded"] = clampf(float(entry.get("traded", 0.0)), 0.0, float(TRADE_DAILY_CAP))
+		site["trade_day"] = maxi(0, int(entry.get("trade_day", 0)))
+		site["restock"] = clampf(float(entry.get("restock", 0.0)), 0.0, TRADE_RESTOCK_SECONDS)
+		site["tithe"] = clampf(float(entry.get("tithe", 0.0)), 0.0, TITHE_SECONDS)
+		var order: Variant = entry.get("order", {})
+		if order is Dictionary:
+			var mode: String = str(order.get("mode", ""))
+			var resource: String = str(order.get("resource", ""))
+			if mode in ["sell", "buy"] and stock.has(resource):
+				site["order"] = {"mode": mode, "resource": resource, "qty": clampi(int(order.get("qty", 0)), 0, TRADE_CAPACITY)}
+		if bool(site["vassal"]) and not (saved_stock is Dictionary):
+			site["tithe"] = 0.0
 	var posts: Variant = data.get("outposts", [])
 	if posts is Array:
 		for entry: Variant in posts:
