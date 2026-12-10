@@ -10,6 +10,7 @@ const Atmosphere = preload("res://scripts/game/village_atmosphere.gd")
 const Expansion = preload("res://scripts/game/village_expansion.gd")
 const Threat = preload("res://scripts/game/village_threat.gd")
 const Soundscape = preload("res://scripts/game/manor_soundscape.gd")
+const Ambience = preload("res://scripts/game/village_ambience.gd")
 const Legacy = preload("res://scripts/game/manor_legacy.gd")
 const NeighbourRaid = preload("res://scripts/game/neighbour_raid.gd")
 const SeasonRules = preload("res://scripts/game/season_rules.gd")
@@ -163,6 +164,7 @@ var show_grid: bool = true
 var battery_saver: bool = false
 var shadows_on: bool = true
 var grid_layer := MeshInstance3D.new()
+var grid_material: StandardMaterial3D
 var grid_button: Button
 var power_button: Button
 var shadow_button: Button
@@ -315,6 +317,7 @@ var needs_summary: Label
 var hud_root: Control
 var battle_view: Node3D
 var soundscape: Node
+var ambience: Node3D
 var legacy = Legacy.new()
 var renew_armed: bool = false
 var expedition_region: String = ""
@@ -378,6 +381,10 @@ func _ready() -> void:
 	soundscape.name = "Soundscape"
 	add_child(soundscape)
 	soundscape.setup(self)
+	ambience = Ambience.new()
+	ambience.name = "Ambience"
+	add_child(ambience)
+	ambience.setup(self)
 	_ui()
 	_rebuild_buildings()
 	_update_actors(0)
@@ -587,6 +594,7 @@ func _build_grid() -> void:
 	material.vertex_color_use_as_albedo = true
 	material.cull_mode = BaseMaterial3D.CULL_DISABLED
 	material.disable_receive_shadows = true
+	grid_material = material
 	grid_layer.material_override = material
 	grid_layer.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	grid_layer.visible = show_grid
@@ -1442,6 +1450,11 @@ func _smooth_camera(delta: float) -> void:
 
 func _camera_update() -> void:
 	_clamp_camera()
+	# Grid fades as the camera pulls back: a planning aid up close, not
+	# graph paper over the whole village from afar.
+	if grid_material != null:
+		var fade: float = lerpf(1.0, 0.18, clampf((zoom - 16.0) / 30.0, 0.0, 1.0))
+		grid_material.albedo_color = Color(1.0, 1.0, 1.0, fade)
 	var size: Vector2 = get_viewport().get_visible_rect().size
 	var ratio: float = size.x / maxf(size.y, 1)
 	camera.size = zoom * maxf(1, 0.95 / ratio)
@@ -1683,6 +1696,36 @@ func _rebuild_buildings() -> void:
 				pane.visible = night
 				root_node.add_child(pane)
 				panes.append(pane)
+				# A framed emissive pane on the facade behind the glow disc,
+				# so lit windows read as windows, not floating light blobs.
+				var frame := MeshInstance3D.new()
+				var frame_mesh := BoxMesh.new()
+				frame_mesh.size = Vector3(0.30, 0.38, 0.04)
+				frame.mesh = frame_mesh
+				var frame_material := StandardMaterial3D.new()
+				frame_material.albedo_color = Color("2e2620")
+				frame_material.roughness = 0.9
+				frame.material_override = frame_material
+				frame.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				frame.position = pane.position + Vector3(0, 0, -0.03)
+				frame.visible = night
+				root_node.add_child(frame)
+				panes.append(frame)
+				var glass := MeshInstance3D.new()
+				var glass_mesh := QuadMesh.new()
+				glass_mesh.size = Vector2(0.22, 0.30)
+				glass.mesh = glass_mesh
+				var glass_material := StandardMaterial3D.new()
+				glass_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+				glass_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+				glass_material.albedo_color = Color(1.0, 0.68, 0.32, 0.95)
+				glass_material.disable_receive_shadows = true
+				glass.mesh.material = glass_material
+				glass.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				glass.position = pane.position + Vector3(0, 0, -0.005)
+				glass.visible = night
+				root_node.add_child(glass)
+				panes.append(glass)
 			building_views[int(b["id"])]["windows"] = panes
 		root_node.add_child(_ao_disc(float(b["size"]) * TILE + 0.9))
 		details.attach(self, b, building_views[int(b["id"])])
@@ -1839,8 +1882,8 @@ func _update_actors(delta: float) -> void:
 					_tint_enemy(spawned, sim.faction_color(str(u.get("faction", "thornband"))))
 					spawned.scale = Vector3.ONE * _enemy_scale(str(u.get("role", "raider")))
 				else:
-					# Hybrid character pilot: hoods/cloaks at chibi proportions for
-					# the pilot six; enemies keep their faction-tint read.
+					# Hybrid dress layer: hoods/cloaks at little-caricature proportions
+					# for every profession; enemies keep their faction-tint read.
 					characters.dress(spawned, str(u["type"]))
 				actors[id] = {"model": spawned, "player": _find_player_cached(asset, spawned), "clip": "", "previous": Vector3.ZERO, "prev_pos": world_position(sim.position_of(u)), "curr_pos": world_position(sim.position_of(u)), "interp_t": 1.0, "interp_step": 0.05}
 				spawned.add_child(_ao_disc(1.4))

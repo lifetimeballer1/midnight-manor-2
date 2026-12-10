@@ -323,7 +323,7 @@ func _def_add_sentry(state: Dictionary, model: Node3D, factor: float) -> void:
 		return
 	var sentry: Node3D = _model("char_archer")
 	(state["pivot"] as Node3D).add_child(sentry)
-	sentry.scale = Vector3.ONE * DEF_SENTRY_SCALE
+	characters.dress(sentry, "archer", DEF_SENTRY_SCALE)
 	state["sentry_base"] = Vector3(0.0, platform * factor - 0.02, 0.0)
 	state["sentry_reach"] = DEF_SENTRY_REACH * factor
 	_def_face(state, sentry, fmod(float(state["lean_axis"].x) * 7.0, TAU))

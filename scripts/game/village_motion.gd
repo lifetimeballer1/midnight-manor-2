@@ -2,8 +2,8 @@ extends "res://scripts/game/village_assets.gd"
 
 # Idle motion (visual only), over the asset theme layer: a few parts of the building models move.
 #
-#   * Banner flags sway on their poles: about 0.35 rad either way at ~1.4 Hz, with a small
-#     0.08 rad tilt on a second, quicker beat.
+#   * Banner flags sway on their poles: about 0.16 rad either way at ~0.55 Hz, with a small
+#     0.035 rad tilt on a second, slower beat (calmed from a frantic 0.35 rad / 1.4 Hz).
 #   * Hanging bells swing like a slow pendulum (0.2 rad at ~0.7 Hz) with a slight sideways drift.
 #   * Flame glows flicker: the height breathes between about 0.9 and 1.18, the width by +/-4%, and
 #     the surface emission pulses by +/-25%. Each flame gets its own copy of its material, so the
@@ -26,10 +26,10 @@ extends "res://scripts/game/village_assets.gd"
 
 const MOTION_MAX: int = 60
 const MOTION_MAX_LOW: int = 24
-const MOTION_FLAG_SWAY: float = 0.35           # rad, about the flag pole (local Y)
-const MOTION_FLAG_HZ: float = 1.4
-const MOTION_FLAG_TILT: float = 0.08           # rad, about local Z
-const MOTION_FLAG_TILT_HZ: float = 2.3
+const MOTION_FLAG_SWAY: float = 0.16           # rad, about the flag pole (local Y); calmed in looks pass 2
+const MOTION_FLAG_HZ: float = 0.55
+const MOTION_FLAG_TILT: float = 0.035          # rad, about local Z
+const MOTION_FLAG_TILT_HZ: float = 0.9
 const MOTION_BELL_SWING: float = 0.2           # rad, pendulum about local Z
 const MOTION_BELL_HZ: float = 0.7
 const MOTION_BELL_SIDE: float = 0.06           # rad, slight drift about local X

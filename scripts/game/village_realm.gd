@@ -1208,6 +1208,7 @@ func _realm_build_site(site: Dictionary) -> Dictionary:
 			continue
 		var body: Node3D = _model(asset)
 		root.add_child(body)
+		characters.dress(body, asset.trim_prefix("char_"))
 		var start: Vector3 = doors[rng.randi() % doors.size()]
 		body.position = Vector3(start.x, realm_walk_y(start.x, start.z), start.z)
 		var record := {"model": body, "player": _find_player_cached(asset, body), "to": start, "wait": rng.randf_range(0.0, 3.0), "clip": "", "doors": doors, "rng_seed": rng.randi()}
@@ -1483,6 +1484,7 @@ func _realm_build_fisher(spot: Dictionary) -> Dictionary:
 		body.position = Vector3(stand.x, deck, stand.y)
 		body.rotation.y = atan2(dir.x, dir.y)
 		root.add_child(body)
+		characters.dress(body, "fisherman")
 		record["model"] = body
 		record["player"] = _find_player_cached("char_fisherman", body)
 	var cast: Vector2 = start + dir * 7.4

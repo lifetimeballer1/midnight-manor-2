@@ -8,6 +8,8 @@ signal save_requested
 signal pause_changed(value: bool)
 
 const Kit = preload("res://scripts/game/village_ui.gd")
+const Characters = preload("res://scripts/game/village_characters.gd")
+var characters = Characters.new()
 
 var sim
 var realm
@@ -95,6 +97,8 @@ func _spawn_bodies() -> void:
 			add_child(model)
 			if group == "enemies":
 				_tint(model)
+			else:
+				characters.dress(model, role)
 			var health := Label3D.new()
 			health.position.y = 2.2
 			health.billboard = BaseMaterial3D.BILLBOARD_ENABLED

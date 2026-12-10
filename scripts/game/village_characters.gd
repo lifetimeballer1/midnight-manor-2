@@ -19,34 +19,68 @@ extends RefCounted
 # the model pivot is base_center.
 const CHIBI_SCALE := Vector3(1.08, 0.90, 1.08)
 
-# Pilot six. Hood/cloak colour is the profession read at phone size, backed by
-# the held prop already in the GLB and the oversized back prop added here.
-# Colours stay inside the shared autumn palette family (russet, moss, gold,
-# moonlit navy, warm stone).
-const PILOT: Dictionary = {
+# All 37 professions (looks pass 2 rollout). Hood/cloak colour is the
+# profession read at phone size, backed by the held prop already in the GLB
+# and the oversized back prop added here. Hood colours are unique per
+# profession; back props repeat by family. Colours stay inside the shared
+# autumn palette family (russet, moss, gold, moonlit navy, warm stone).
+const SPECS: Dictionary = {
 	"builder": {"hood": Color("7a4a2b"), "trim": Color("d4b275"), "prop": "planks"},
 	"farmer": {"hood": Color("b08a4f"), "trim": Color("e3c98a"), "prop": "wheat"},
 	"lumberjack": {"hood": Color("5d3d26"), "trim": Color("c9a06b"), "prop": "log"},
 	"archer": {"hood": Color("44583a"), "trim": Color("d4b275"), "prop": "quiver"},
 	"warrior": {"hood": Color("2c3a55"), "trim": Color("d4b275"), "prop": "plume"},
 	"mason": {"hood": Color("6b6259"), "trim": Color("cbb79b"), "prop": "stone"},
+	"apprentice": {"hood": Color("8a6d4f"), "trim": Color("d4b275"), "prop": "book"},
+	"armorer": {"hood": Color("4a4f5a"), "trim": Color("cbb79b"), "prop": "shield"},
+	"butcher": {"hood": Color("7a3b34"), "trim": Color("e3c98a"), "prop": "sack"},
+	"chorister": {"hood": Color("5a4a6b"), "trim": Color("d4b275"), "prop": "bell"},
+	"diver": {"hood": Color("2e5a66"), "trim": Color("c9a06b"), "prop": "basket"},
+	"fisherman": {"hood": Color("3d6b6e"), "trim": Color("e3c98a"), "prop": "fish"},
+	"forager": {"hood": Color("5f6b35"), "trim": Color("d4b275"), "prop": "basket"},
+	"haggler": {"hood": Color("8a5a2e"), "trim": Color("e8c87a"), "prop": "sack"},
+	"halberdier": {"hood": Color("3a4458"), "trim": Color("d4b275"), "prop": "polearm"},
+	"healer": {"hood": Color("7d8a6a"), "trim": Color("e8ddc4"), "prop": "lantern"},
+	"heartwarden": {"hood": Color("6b3a4a"), "trim": Color("e3c98a"), "prop": "lantern"},
+	"leatherworker": {"hood": Color("6e4a33"), "trim": Color("c9a06b"), "prop": "hide"},
+	"longbowman": {"hood": Color("3d5230"), "trim": Color("cbb79b"), "prop": "quiver"},
+	"miller": {"hood": Color("c9b98f"), "trim": Color("8a6d4f"), "prop": "sack"},
+	"miner": {"hood": Color("4f4238"), "trim": Color("c9a06b"), "prop": "pick"},
+	"mudlark": {"hood": Color("5a5f4a"), "trim": Color("cbb79b"), "prop": "basket"},
+	"oathsworn": {"hood": Color("232c42"), "trim": Color("e8ddc4"), "prop": "plume"},
+	"pikewoman": {"hood": Color("54455e"), "trim": Color("d4b275"), "prop": "polearm"},
+	"ranger": {"hood": Color("33482e"), "trim": Color("c9a06b"), "prop": "quiver"},
+	"sapper": {"hood": Color("6b5636"), "trim": Color("d4b275"), "prop": "barrel"},
+	"sawyer": {"hood": Color("7a5c38"), "trim": Color("e3c98a"), "prop": "planks"},
+	"scholar": {"hood": Color("4a3d5c"), "trim": Color("d4b275"), "prop": "book"},
+	"scout": {"hood": Color("55663f"), "trim": Color("cbb79b"), "prop": "scroll"},
+	"shepherd": {"hood": Color("8a7a5a"), "trim": Color("e3c98a"), "prop": "crook"},
+	"smelter": {"hood": Color("5c3a2e"), "trim": Color("e8a87a"), "prop": "ingot"},
+	"squire": {"hood": Color("6a6f7a"), "trim": Color("d4b275"), "prop": "shield"},
+	"tidecaller": {"hood": Color("2c4a6b"), "trim": Color("cbb79b"), "prop": "lantern"},
+	"toolsmith": {"hood": Color("63584a"), "trim": Color("e3c98a"), "prop": "pick"},
+	"warden": {"hood": Color("3f4a3a"), "trim": Color("d4b275"), "prop": "polearm"},
+	"weaponsmith": {"hood": Color("4e3a30"), "trim": Color("e8c87a"), "prop": "ingot"},
+	"woodward": {"hood": Color("2f4a2c"), "trim": Color("c9a06b"), "prop": "log"},
 }
 
 var _materials: Dictionary = {}
 
 
-func is_pilot(profession: String) -> bool:
-	return PILOT.has(profession)
+func has_spec(profession: String) -> bool:
+	return SPECS.has(profession)
 
 
 # Dress a freshly spawned actor model. Call after the model is inside the tree
 # (global transforms must be valid) and before it is moved/rotated.
-func dress(model: Node3D, profession: String) -> void:
-	if not PILOT.has(profession) or model.has_meta("hybrid_dressed"):
+# base_scale carries a spawn-site scale the dress must preserve (tower
+# sentries stand at 0.42); the reproportion multiplies it, never replaces it.
+func dress(model: Node3D, profession: String, base_scale: float = 1.0) -> void:
+	if not SPECS.has(profession) or model.has_meta("hybrid_dressed"):
 		return
 	model.set_meta("hybrid_dressed", true)
-	model.scale = CHIBI_SCALE
-	var spec: Dictionary = PILOT[profession]
+	model.scale = CHIBI_SCALE * base_scale
+	var spec: Dictionary = SPECS[profession]
 	var skeleton := _find_skeleton(model)
 	if skeleton == null:
 		return
@@ -119,6 +153,115 @@ func _add_back_prop(model: Node3D, skeleton: Skeleton3D, prop: String, trim_colo
 			var block := _mesh(_box(Vector3(0.40, 0.30, 0.16)), Color("9b958c"))
 			block.rotation_degrees = Vector3(6.0, 0.0, -6.0)
 			_attach(model, skeleton, "chest", block, Vector3(0.0, 1.00, -0.36), Vector3.ONE)
+		"sack":  # bulging carry sack
+			var sack := _mesh(_sphere(0.24, false), Color("a8895c"))
+			_attach(model, skeleton, "chest", sack, Vector3(0.0, 0.98, -0.34), Vector3(1.0, 1.15, 0.8))
+		"basket":  # woven gathering basket
+			var basket_mesh := CylinderMesh.new()
+			basket_mesh.top_radius = 0.24
+			basket_mesh.bottom_radius = 0.16
+			basket_mesh.height = 0.34
+			basket_mesh.radial_segments = 8
+			var basket := _mesh(basket_mesh, Color("9a7a4a"))
+			_attach(model, skeleton, "chest", basket, Vector3(0.0, 0.94, -0.34), Vector3.ONE)
+		"lantern":  # hanging lantern, warm emissive core
+			var frame := _mesh(_box(Vector3(0.16, 0.24, 0.16)), Color("3a332a"))
+			_attach(model, skeleton, "chest", frame, Vector3(0.28, 1.06, -0.30), Vector3.ONE)
+			var core := _mesh(_sphere(0.07, false), Color("ffc474"))
+			_attach(model, skeleton, "chest", core, Vector3(0.28, 1.06, -0.30), Vector3.ONE)
+		"book":  # chunky tome
+			var tome := _mesh(_box(Vector3(0.30, 0.40, 0.10)), Color("5c3a4a"))
+			tome.rotation_degrees = Vector3(0.0, 0.0, 12.0)
+			_attach(model, skeleton, "chest", tome, Vector3(0.0, 1.00, -0.34), Vector3.ONE)
+		"shield":  # round shield on the back
+			var shield_mesh := CylinderMesh.new()
+			shield_mesh.top_radius = 0.30
+			shield_mesh.bottom_radius = 0.30
+			shield_mesh.height = 0.06
+			shield_mesh.radial_segments = 12
+			var shield := _mesh(shield_mesh, Color("6a6f7a"))
+			shield.rotation_degrees = Vector3(90.0, 0.0, 0.0)
+			_attach(model, skeleton, "chest", shield, Vector3(0.0, 1.02, -0.36), Vector3.ONE)
+			var boss := _mesh(_sphere(0.09, false), trim_color)
+			_attach(model, skeleton, "chest", boss, Vector3(0.0, 1.02, -0.42), Vector3.ONE)
+		"polearm":  # long shaft diagonal across the back, steel tip up
+			var shaft_mesh := CylinderMesh.new()
+			shaft_mesh.top_radius = 0.03
+			shaft_mesh.bottom_radius = 0.03
+			shaft_mesh.height = 1.35
+			shaft_mesh.radial_segments = 6
+			var shaft := _mesh(shaft_mesh, Color("6e4a2a"))
+			shaft.rotation_degrees = Vector3(0.0, 0.0, 28.0)
+			_attach(model, skeleton, "chest", shaft, Vector3(0.0, 1.12, -0.34), Vector3.ONE)
+			var tip := _mesh(_box(Vector3(0.05, 0.24, 0.02)), Color("b8bcc2"))
+			tip.rotation_degrees = Vector3(0.0, 0.0, 28.0)
+			_attach(model, skeleton, "chest", tip, Vector3(-0.36, 1.72, -0.34), Vector3.ONE)
+		"pick":  # pick head over the shoulder
+			var handle_mesh := CylinderMesh.new()
+			handle_mesh.top_radius = 0.03
+			handle_mesh.bottom_radius = 0.03
+			handle_mesh.height = 0.72
+			handle_mesh.radial_segments = 6
+			var handle := _mesh(handle_mesh, Color("7a5c38"))
+			handle.rotation_degrees = Vector3(0.0, 0.0, -30.0)
+			_attach(model, skeleton, "chest", handle, Vector3(0.0, 1.08, -0.34), Vector3.ONE)
+			var head := _mesh(_box(Vector3(0.44, 0.06, 0.05)), Color("8a8f96"))
+			head.rotation_degrees = Vector3(0.0, 0.0, -30.0)
+			_attach(model, skeleton, "chest", head, Vector3(0.18, 1.40, -0.34), Vector3.ONE)
+		"crook":  # shepherd's tall crook
+			var crook_mesh := CylinderMesh.new()
+			crook_mesh.top_radius = 0.025
+			crook_mesh.bottom_radius = 0.025
+			crook_mesh.height = 1.25
+			crook_mesh.radial_segments = 6
+			var crook := _mesh(crook_mesh, Color("8a6d4f"))
+			crook.rotation_degrees = Vector3(0.0, 0.0, 10.0)
+			_attach(model, skeleton, "chest", crook, Vector3(0.22, 1.10, -0.32), Vector3.ONE)
+			var hook := _mesh(_torus(0.07, 0.11), Color("8a6d4f"))
+			_attach(model, skeleton, "chest", hook, Vector3(0.11, 1.74, -0.32), Vector3.ONE)
+		"bell":  # hand bell at the shoulder
+			var bell_mesh := CylinderMesh.new()
+			bell_mesh.top_radius = 0.06
+			bell_mesh.bottom_radius = 0.15
+			bell_mesh.height = 0.22
+			bell_mesh.radial_segments = 10
+			var bell := _mesh(bell_mesh, trim_color)
+			_attach(model, skeleton, "chest", bell, Vector3(0.28, 1.18, -0.28), Vector3.ONE)
+		"ingot":  # stacked metal ingots
+			for i in 2:
+				var ingot := _mesh(_box(Vector3(0.34, 0.09, 0.16)), Color("9aa0a8"))
+				ingot.rotation_degrees = Vector3(0.0, 18.0 * float(i), 0.0)
+				_attach(model, skeleton, "chest", ingot, Vector3(0.0, 0.92 + 0.10 * float(i), -0.34), Vector3.ONE)
+		"hide":  # rolled hide
+			var hide_mesh := CylinderMesh.new()
+			hide_mesh.top_radius = 0.13
+			hide_mesh.bottom_radius = 0.13
+			hide_mesh.height = 0.58
+			hide_mesh.radial_segments = 8
+			var hide := _mesh(hide_mesh, Color("a87a52"))
+			hide.rotation_degrees = Vector3(0.0, 0.0, 62.0)
+			_attach(model, skeleton, "chest", hide, Vector3(0.0, 1.06, -0.34), Vector3.ONE)
+		"fish":  # catch strung on the back
+			var fish := _mesh(_sphere(0.20, false), Color("7a9aa8"))
+			fish.rotation_degrees = Vector3(0.0, 0.0, 70.0)
+			_attach(model, skeleton, "chest", fish, Vector3(0.10, 1.02, -0.34), Vector3(0.55, 1.4, 0.35))
+		"barrel":  # small powder barrel
+			var barrel_mesh := CylinderMesh.new()
+			barrel_mesh.top_radius = 0.19
+			barrel_mesh.bottom_radius = 0.19
+			barrel_mesh.height = 0.42
+			barrel_mesh.radial_segments = 10
+			var barrel := _mesh(barrel_mesh, Color("7a5c38"))
+			_attach(model, skeleton, "chest", barrel, Vector3(0.0, 0.96, -0.36), Vector3.ONE)
+		"scroll":  # rolled map scroll
+			var scroll_mesh := CylinderMesh.new()
+			scroll_mesh.top_radius = 0.06
+			scroll_mesh.bottom_radius = 0.06
+			scroll_mesh.height = 0.52
+			scroll_mesh.radial_segments = 8
+			var scroll := _mesh(scroll_mesh, Color("e8ddc4"))
+			scroll.rotation_degrees = Vector3(0.0, 0.0, -38.0)
+			_attach(model, skeleton, "chest", scroll, Vector3(0.12, 1.10, -0.33), Vector3.ONE)
 
 
 # Parent `node` to `bone` so that, at rest, it sits at `at` in model space with

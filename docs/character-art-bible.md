@@ -1,4 +1,4 @@
-# Character art bible — hybrid direction (pilot, 2026-12-10)
+# Character art bible — hybrid direction (pilot 2026-12-10, rollout looks pass 2)
 
 Direction chosen by the user: **everything from reference B** (hoods, cloaks,
 weapons, layered gothic outfits, gold trim, autumn palette) **at reference A's
@@ -69,10 +69,13 @@ layer (`scripts/game/village_characters.gd`) over the untouched GLBs:
   cloak drape/hem), reproportion the rig itself (bigger head, shorter legs)
   instead of non-uniform model scale, and re-export through the catalog
   pipeline with updated manifests.
-- Dress the remaining 31 professions in family batches (gatherers, crafters,
-  fighters, specialists) reusing the hood/cloak/prop kit; extend `dress()`
-  call sites to realm walkers, tower sentries and battle views once the
-  pilot look is approved in-engine.
+- DONE in looks pass 2 (runtime layer): all 37 professions have a unique
+  hood colour and a family back prop (sack, basket, lantern, book, shield,
+  polearm, pick, crook, bell, ingot, hide, fish, barrel, scroll added to
+  the pilot six props); `dress()` is wired at village actors, realm and
+  town walkers, the realm fisher, travellers, tower sentries (scale
+  preserved) and friendly battle-view armies. Enemies/warbands stay
+  faction-tinted and undressed.
 - Verify at phone zoom, day and night, against buildings; check hood/cloak
   against work/attack/death clips for clipping (especially bow draw and
   chopping), and iPhone Safari frame cost with a full village dressed.

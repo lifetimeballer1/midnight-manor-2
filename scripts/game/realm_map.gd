@@ -25,8 +25,9 @@ const REALM_TILES: int = 256              # 512 m / 2 m tiles per side
 const TREE_CHUNK: float = 64.0            # tree streaming cell, metres
 const BASE_Y: float = -0.58               # just under the outskirts slab top (-0.55)
 const WATER_Y: float = -1.3
-const HOME_CALM: Vector2 = Vector2(62.0, 100.0)   # hills fade in between these distances from home
-const SCENERY_CLEAR: Vector2 = Vector2(52.0, 48.0)  # the existing outskirts trees fill this box
+const HOME_BOX: Vector2 = Vector2(42.0, 38.0)     # buildable village+expansions half-extent (m); flat inside
+const HOME_CALM: Vector2 = Vector2(3.0, 55.0)     # hills fade in over this distance past HOME_BOX
+const SCENERY_CLEAR: Vector2 = Vector2(44.0, 40.0)  # just past the buildable box; realm woods start at the fence
 const EDGE_DROP_FROM: float = 236.0         # playable ground ends about here (camera pan limit)
 # Past the realm's edge the land runs on to the horizon: foothills rise into a ring of mountains
 # (scenery only), with the river's valley cutting through them, so the realm never ends in a cliff.
@@ -234,8 +235,17 @@ func _land_height(x: float, z: float) -> float:
 	var bump: float = _moist.get_noise_2d(x * 1.9 + 300.0, z * 1.9 - 170.0)
 	var ridge: float = 1.0 - minf(bump * bump * 4.0, 1.0)   # rounded crests where the noise crosses zero
 	var knolls: float = ridge * ridge * (0.6 + hill * 1.2) * KNOLL_HEIGHT
-	var calm: float = smoothstep(HOME_CALM.x, HOME_CALM.y, Vector2(x, z).length())
-	return (0.3 + hill * HILL_HEIGHT + knolls) * calm
+	return (0.3 + hill * HILL_HEIGHT + knolls) * home_calm(x, z)
+
+
+# 0 over the buildable village box (the grid stays perfectly flat), rising to
+# 1 HOME_CALM.y metres past its fence: hills and knolls now start right where
+# building stops instead of a radial 62-100 m away, so the town sits in
+# rolling country rather than on a flat disc. Box distance, not radius, so
+# expansion-plot corners stay flat too.
+func home_calm(x: float, z: float) -> float:
+	var outside := Vector2(maxf(absf(x) - HOME_BOX.x, 0.0), maxf(absf(z) - HOME_BOX.y, 0.0))
+	return smoothstep(HOME_CALM.x, HOME_CALM.y, outside.length())
 
 
 # Woodland moisture in -1..1 (the same field that places the forests), for scenery placement.
@@ -1387,6 +1397,12 @@ func trees_in_chunk(chunk: Vector2i, density: float = 1.0) -> Array[Dictionary]:
 					result.append({"pos": Vector3(x, y, z), "scale": size * 0.8, "turn": turn, "round": false, "kind": 2, "tone": tone})
 				continue
 			var chance: float = {"forest": 0.7, "meadow": 0.05, "wheat": 0.02, "rocky": 0.08}.get(biome, 0.0) * density
+			# A wooded ring hugs the manor: just past the fence the woods are
+			# thick whatever the biome, thinning to the biome's own density
+			# further out, so town reads as carved from forest.
+			var ring: float = 1.0 - home_calm(x, z)
+			if biome in ["meadow", "wheat"]:
+				chance = maxf(chance, 0.5 * ring * density)
 			if roll >= chance:
 				if biome == "rocky" and roll < chance + 0.05 * density:
 					result.append({"pos": Vector3(x, y, z), "scale": size * 0.9, "turn": turn, "round": false, "kind": 3, "tone": tone})
