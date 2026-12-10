@@ -3996,6 +3996,11 @@ func _build_inspector() -> void:
 	var regen: Dictionary = sim.regen_state(b)
 	if str(regen["state"]) != "none":
 		ui.body(str(regen["label"]), ocol, 12)
+	var soil: Dictionary = sim.soil_state(b)
+	if str(soil["state"]) != "none":
+		ui.body(str(soil["label"]), ocol, 12)
+		var fallow_button: Button = ui.command_button("Work field again" if bool(b.get("fallow", false)) else "Rest field (fallow)", _toggle_fallow, ocol, 36.0)
+		fallow_button.tooltip_text = "A fallow field yields nothing while its soil recovers three times as fast" if not bool(b.get("fallow", false)) else "Put this field back to work"
 	var perk: String = sim.perks.describe(sim, b)
 	if not perk.is_empty():
 		ui.body(perk, ocol, 12)
@@ -4644,6 +4649,13 @@ func _cancel_placement() -> void:
 	placement_box.hide()
 	for child in ghost_layer.get_children():
 		child.queue_free()
+
+
+func _toggle_fallow() -> void:
+	var b: Dictionary = sim.get_building(selected_building)
+	if not b.is_empty() and sim.set_fallow(selected_building, not bool(b.get("fallow", false))):
+		_open_panel("building")
+		_refresh_hud()
 
 
 func _collect_selected() -> void:

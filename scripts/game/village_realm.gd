@@ -136,6 +136,7 @@ func _ready() -> void:
 	_realm_apron_sync()
 	_realm_build_outskirts()
 	_realm_build_river_works()
+	_realm_build_finds()
 	_realm_build_tree_meshes()
 	_realm_build_border_forest()
 	_realm_build_banners()
@@ -944,6 +945,8 @@ func _realm_build_chunk(chunk: Vector2i) -> Array:
 				tone = Color("6f7a3a").lerp(Color("8f7a45"), float(int(tree["tone"]) % 3) * 0.35)
 			elif shape == 5:
 				tone = Color("c9a02a").lerp(tone, 0.35)
+			elif shape == 6:
+				tone = Color("6e695c").lerp(Color("57524a"), float(int(tree["tone"]) % 3) * 0.4)
 			elif shape == 7:
 				tone = Color("8a6a48")
 			multimesh.set_instance_color(index, tone.darkened(0.12))
@@ -1418,6 +1421,31 @@ func _realm_build_river_works() -> void:
 		var jetty: MeshInstance3D = _realm_jetty(spot)
 		jetty.name = "Jetty_%d" % int(spot["id"])
 		_realm_root.add_child(jetty)
+
+
+# Shrines and ruined temples: weathered stone boxes, one draw call each, built once.
+# A gold cap marks a place of power from far off; temples stand taller than shrines.
+func _realm_build_finds() -> void:
+	for find: Dictionary in realm.finds:
+		var at: Vector2 = find["pos"]
+		var ground: float = realm_surface_y(at.x, at.y)
+		var temple: bool = str(find["kind"]) == "temple"
+		var parts: Array = []
+		var stone: Color = Color("6d6857")
+		var dark: Color = stone.darkened(0.25)
+		parts.append([Vector3(5.0, 0.5, 5.0), Transform3D(Basis.IDENTITY, Vector3(at.x, ground + 0.25, at.y)), dark])
+		var pillars: int = 4 if temple else 3
+		for index in pillars:
+			var angle: float = TAU * float(index) / float(pillars) + 0.4
+			var px: float = at.x + cos(angle) * 1.9
+			var pz: float = at.y + sin(angle) * 1.9
+			var height: float = (3.6 if temple else 2.4) - float(index % 2) * 0.9   # some fallen short: a ruin
+			parts.append([Vector3(0.55, height, 0.55), Transform3D(Basis(Vector3.UP, angle), Vector3(px, realm_surface_y(px, pz) + height * 0.5, pz)), stone])
+		parts.append([Vector3(1.6, 1.0, 1.1), Transform3D(Basis.IDENTITY, Vector3(at.x, ground + 1.0, at.y)), stone])
+		parts.append([Vector3(0.7, 0.35, 0.7), Transform3D(Basis(Vector3.UP, 0.4), Vector3(at.x, ground + 1.68, at.y)), Color("d4b275")])
+		var node: MeshInstance3D = _realm_props(parts)
+		node.name = "Find_" + str(find["id"])
+		_realm_root.add_child(node)
 
 
 func _realm_bridge(bridge: Dictionary) -> MeshInstance3D:

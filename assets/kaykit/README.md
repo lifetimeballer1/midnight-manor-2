@@ -4,11 +4,12 @@ Free-tier KayKit packs by Kay Lousberg, downloaded 2026-12-10 from the
 official itch.io pages. License: Creative Commons Zero (CC0) — see
 LICENSE.txt in each folder. Only models actually used are included.
 
-- forest/ — Forest Nature Pack 1.0 FREE (Tree_1/2, Rock_1, Bush_1 + atlas)
+- forest/ — Forest Nature Pack 1.0 FREE (Tree_2, Rock_1, Bush_1 + atlas)
   https://kaylousberg.itch.io/kaykit-forest
 - halloween/ — Halloween Bits 1.0 FREE (orange pine, dead tree + atlas)
   https://kaylousberg.itch.io/halloween-bits
-- adventurers/ — Adventurers 2.0 FREE (Rogue_Hooded, Mage + textures)
+- adventurers/ — Adventurers 2.0 FREE license only for now; character
+  models land with the character unification slice.
   https://kaylousberg.itch.io/kaykit-adventurers
 
 Customization: atlas colours are sampled and remapped to the moonlit
