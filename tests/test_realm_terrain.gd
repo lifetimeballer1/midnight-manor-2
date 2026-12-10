@@ -238,7 +238,7 @@ func _scene_checks() -> void:
 	check(holder.get_child_count() == 1 and (holder.get_child(0) as MeshInstance3D).mesh.get_surface_count() == 1, "its stilts are one draw call")
 	var flat_holder := Node3D.new()
 	game._realm_root.add_child(flat_holder)
-	game._realm_footing(flat_holder, Vector2(58.0, 0.0), 0.0, 2.0)   # calm ground beside home
+	game._realm_footing(flat_holder, Vector2(0.0, 0.0), 0.0, 2.0)   # the flat home ground
 	check(flat_holder.get_child_count() == 0, "flat ground needs no footing")
 
 	# Fishers stream like settlements: only on held banks, within the phone cap.

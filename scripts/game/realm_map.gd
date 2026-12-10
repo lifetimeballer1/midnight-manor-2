@@ -51,6 +51,8 @@ const BRIDGE_WIDTH: float = 2.4
 const FISH_MAX: int = 8
 const FISH_SECONDS: float = 60.0          # active seconds per catch
 const FISH_FOOD: int = 6                  # Food per catch from each spot on the manor's land
+const FISH_DRAIN: float = 0.04            # stock a catch takes from one spot (overfishing thins it)
+const FISH_RECOVER_SECONDS: float = 900.0 # a rested spot refills over this long
 const HOME_COLOR := Color("d4b275")
 const HOME_CLAIM_BASE: float = 52.0
 const HOME_CLAIM_PER_PLOT: float = 8.0
@@ -144,6 +146,7 @@ var events: Array[Dictionary] = []       # for the realm layer: take_events() dr
 var bridges: Array[Dictionary] = []      # {pos: Vector2, dir: Vector2, length: float}
 var fishing_spots: Array[Dictionary] = []  # {id, pos: Vector2 (bank end of the jetty), dir: Vector2 (toward the water)}
 var fish_clock: float = 0.0
+var fish_stock: Dictionary = {}         # spot id (String) -> 0..1 stock; additive save delta
 # v4: the season wheel rides the moon's phase counter. All values are active-time only.
 var season_cursor: int = 0
 var season_cycle: int = 0
@@ -173,6 +176,7 @@ func generate(new_seed: int) -> void:
 	events.clear()
 	_next_outpost = 1
 	fish_clock = 0.0
+	fish_stock.clear()
 	season_cursor = 0
 	season_cycle = 0
 	last_long_night_cycle = -1
@@ -531,6 +535,37 @@ func home_fishing_spots() -> int:
 		if _owner_from(all_claims, pos) == "home":
 			count += 1
 	return count
+
+# --- Regeneration trio: one honest resting/recovering language ----------------
+func fish_stock_of(id: int) -> float:
+	return clampf(float(fish_stock.get(str(id), 1.0)), 0.0, 1.0)
+
+
+func fish_factor(id: int) -> float:
+	return 0.5 + 0.5 * fish_stock_of(id)   # a thinned spot still feeds, just less
+
+
+func fish_state(id: int) -> Dictionary:
+	var stock: float = fish_stock_of(id)
+	if stock >= 0.66:
+		return {"state": "thriving", "label": "Thriving — the river is generous here.", "stock": stock}
+	if stock >= 0.33:
+		return {"state": "recovering", "label": "Recovering — catches are thinning; rest helps.", "stock": stock}
+	return {"state": "resting", "label": "Resting — overfished for now; let the spot recover.", "stock": stock}
+
+
+# Cleared ground: permanent inside the claim; outside it rests (stump), then
+# recovers (sapling), then the forest returns. Seconds left is honest.
+func forest_state(pos: Vector2) -> Dictionary:
+	if not is_cleared(pos):
+		return {"state": "standing", "label": "Standing forest.", "seconds_left": 0.0}
+	var age: float = elapsed - float(cleared[_tile_key(tile_of(pos))])
+	if owner_at(pos.x, pos.y) == "home":
+		return {"state": "cleared", "label": "Cleared for good — inside your claim.", "seconds_left": 0.0}
+	if age < STUMP_SECONDS:
+		return {"state": "resting", "label": "Resting — a stump remains; saplings in ~%d min." % int(ceil((STUMP_SECONDS - age) / 60.0)), "seconds_left": REGROW_SECONDS - age}
+	return {"state": "recovering", "label": "Recovering — saplings up; forest returns in ~%d min." % int(ceil((REGROW_SECONDS - age) / 60.0)), "seconds_left": REGROW_SECONDS - age}
+
 
 
 # Moves a point that ended up in the river (an old save's outpost) out to the nearest dry bank.
@@ -979,17 +1014,31 @@ func advance(seconds: float) -> bool:
 	for key: Variant in cleared.keys():
 		var tile: Vector2i = _tile_from_key(str(key))
 		var centre: Vector2 = tile_centre(tile)
-		if elapsed - float(cleared[key]) >= REGROW_SECONDS and owner_at(centre.x, centre.y) != "home":
+		var age: float = elapsed - float(cleared[key])
+		if age >= STUMP_SECONDS and age - seconds < STUMP_SECONDS and owner_at(centre.x, centre.y) != "home":
+			cleared_revision += 1   # stump -> sapling: rebuild chunks so recovery is visible
+		if age >= REGROW_SECONDS and owner_at(centre.x, centre.y) != "home":
 			cleared.erase(key)
 			cleared_revision += 1
 			events.append({"kind": "forest_regrown", "x": centre.x, "z": centre.y})
+	# Fish stock recovers while a spot rests; catches thin it (honest overfishing).
+	for id: Variant in fish_stock.keys():
+		fish_stock[id] = minf(1.0, float(fish_stock[id]) + seconds / FISH_RECOVER_SECONDS)
 	# Fishers on the manor's banks land a catch every FISH_SECONDS of active play.
 	fish_clock += seconds
 	if fish_clock >= FISH_SECONDS:
 		fish_clock -= FISH_SECONDS
-		var spots: int = home_fishing_spots()
+		var food: int = 0
+		var spots: int = 0
+		for spot: Dictionary in fishing_spots:
+			var at: Vector2 = spot["pos"]
+			if owner_at(at.x, at.y) != "home":
+				continue
+			spots += 1
+			food += maxi(1, int(round(float(FISH_FOOD) * fish_factor(int(spot["id"])))))
+			fish_stock[str(int(spot["id"]))] = maxf(0.0, fish_stock_of(int(spot["id"])) - FISH_DRAIN)
 		if spots > 0:
-			events.append({"kind": "catch", "spots": spots, "loot": {"food": spots * FISH_FOOD}})
+			events.append({"kind": "catch", "spots": spots, "loot": {"food": food}})
 	if not raid.is_empty():
 		raid["left"] = float(raid["left"]) - seconds
 		if float(raid["left"]) <= 0.0:
@@ -1510,8 +1559,12 @@ func trees_in_chunk(chunk: Vector2i, density: float = 1.0) -> Array[Dictionary]:
 				kind = 6
 			var key: String = _tile_key(tile_of(Vector2(x, z)))
 			if cleared.has(key):
-				if elapsed - float(cleared[key]) < STUMP_SECONDS:
+				var cleared_age: float = elapsed - float(cleared[key])
+				if cleared_age < STUMP_SECONDS:
 					result.append({"pos": Vector3(x, y, z), "scale": size, "turn": turn, "round": false, "kind": 7, "tone": tone})
+				elif owner_at(x, z) != "home":
+					# Sapling stage: recovery you can see (bush mesh, half size).
+					result.append({"pos": Vector3(x, y, z), "scale": size * 0.5, "turn": turn, "round": false, "kind": 4, "tone": tone})
 				continue
 			result.append({"pos": Vector3(x, y, z), "scale": size, "turn": turn, "round": kind == 1, "kind": kind, "tone": tone})
 	return result
@@ -1635,7 +1688,7 @@ func to_dict() -> Dictionary:
 	for deed: Vector2 in deeds:
 		bought.append({"x": deed.x, "z": deed.y})
 	return {"version": VERSION, "seed": seed_value, "elapsed": elapsed, "settlements": sites, "outposts": posts, "raid": march, "fish_clock": fish_clock,
-		"deeds": bought, "cleared": felled,
+		"deeds": bought, "cleared": felled, "fish_stock": fish_stock.duplicate(),
 		"season": {"cursor": season_cursor, "cycle": season_cycle, "last_long_night_cycle": last_long_night_cycle, "settled": long_night_settled},
 		"allegiance": allegiance.duplicate(true),
 		"raid_mission": raid_mission.duplicate(true),
@@ -1653,6 +1706,10 @@ func from_dict(data: Variant) -> bool:
 	generate(int(seed_read))
 	elapsed = maxf(0.0, float(data.get("elapsed", 0.0)))
 	fish_clock = clampf(float(data.get("fish_clock", 0.0)), 0.0, FISH_SECONDS)
+	var saved_stock: Variant = data.get("fish_stock", {})
+	if saved_stock is Dictionary:
+		for id: Variant in (saved_stock as Dictionary).keys():
+			fish_stock[str(id)] = clampf(float(saved_stock[id]), 0.0, 1.0)
 	_restore_season_state(data as Dictionary)
 	var saved: Variant = data.get("settlements", [])
 	if not saved is Array:
@@ -1671,11 +1728,11 @@ func from_dict(data: Variant) -> bool:
 		site["travel"] = clampf(float(entry.get("travel", 0.0)), 0.0, maxf(TRADER_SECONDS, SCOUT_SECONDS))
 		# v3 trade fields: v1/v2 saves get healthy defaults, never a failed restore.
 		var stock: Dictionary = site["stock"]
-		var saved_stock: Variant = entry.get("stock", {})
-		if saved_stock is Dictionary:
-			for resource: Variant in (saved_stock as Dictionary):
+		var saved_trade_stock: Variant = entry.get("stock", {})
+		if saved_trade_stock is Dictionary:
+			for resource: Variant in (saved_trade_stock as Dictionary):
 				if stock.has(str(resource)):
-					stock[str(resource)] = clampi(int(saved_stock[resource]), 0, TRADE_STOCK_TARGET * 2)
+					stock[str(resource)] = clampi(int(saved_trade_stock[resource]), 0, TRADE_STOCK_TARGET * 2)
 		site["traded"] = clampf(float(entry.get("traded", 0.0)), 0.0, float(TRADE_DAILY_CAP))
 		site["trade_day"] = maxi(0, int(entry.get("trade_day", 0)))
 		site["restock"] = clampf(float(entry.get("restock", 0.0)), 0.0, TRADE_RESTOCK_SECONDS)
@@ -1686,7 +1743,7 @@ func from_dict(data: Variant) -> bool:
 			var resource: String = str(order.get("resource", ""))
 			if mode in ["sell", "buy"] and stock.has(resource):
 				site["order"] = {"mode": mode, "resource": resource, "qty": clampi(int(order.get("qty", 0)), 0, TRADE_CAPACITY)}
-		if bool(site["vassal"]) and not (saved_stock is Dictionary):
+		if bool(site["vassal"]) and not (saved_trade_stock is Dictionary):
 			site["tithe"] = 0.0
 	var posts: Variant = data.get("outposts", [])
 	if posts is Array:

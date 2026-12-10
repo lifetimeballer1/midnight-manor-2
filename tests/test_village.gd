@@ -36,9 +36,9 @@ func _run() -> void:
 	sim.units.clear()
 	var before: float = float(sim.resources["food"])
 	step(sim, 5)
-	check(is_equal_approx(float(farm["reserve"]), 10), "farm produces two per second")
+	check(is_equal_approx(float(farm["reserve"]), 1.4), "unstaffed farm trickles at 0.35x two per second")
 	check(sim.resources["food"] == before, "passive output does not bank automatically")
-	farm["reserve"] = 499
+	farm["reserve"] = 499.9
 	step(sim, 1)
 	check(farm["reserve"] == 500, "on-site cap holds at500")
 	sim.paused = true
@@ -115,7 +115,7 @@ func _run() -> void:
 	sim = Sim.new()
 	check(sim.start_raid(), "test raid starts a real warning")
 	check(not sim.move_building(int(building(sim, "farm")["id"]), 1, 1), "warning prohibits relocation")
-	step(sim, 3.2)
+	step(sim, 4.5)
 	check(sim.raid_active and sim.enemies.size() == 2, "first wave spawns two perimeter raiders")
 	# Force enemies into range to exercise real unit/tower combat, not clearing them manually.
 	for enemy: Dictionary in sim.enemies:
@@ -135,9 +135,9 @@ func _run() -> void:
 	sim.units[0]["hp"] = 0
 	sim.tick(0.05)
 	check(sim.raid_active and sim.home_raid.stars() == 1, "hall destruction earns one star without ending the raid")
-	for enemy: Dictionary in sim.enemies:
+	for enemy: Dictionary in sim.enemies + sim.pending_spawns:
 		enemy["hp"] = 0
-	sim.tick(0.05)
+	step(sim, 3)  # staggered spawns arrive dead, then the raid resolves
 	check(not sim.raid_active and sim.enemies.is_empty(), "clearing attackers ends the one-star raid")
 	check(sim.home_raid.last["stars"] == 1 and not sim.home_raid.last["defense_won"], "one-star defense is recorded as breached")
 	check(sim.units[0]["hp"] > 0, "fallen defender revives after raid")

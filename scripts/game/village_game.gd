@@ -3812,6 +3812,11 @@ func _show_neighbour_raid(id: String, fighters: int, strength: int, battle: Dict
 	music.set_calm(false)
 
 
+# Overridden by the realm layer (village_realm.gd); the base game has no realm to save.
+func realm_save() -> bool:
+	return false
+
+
 func _save_neighbour_raid() -> void:
 	var r = get("realm")
 	if r == null or neighbour_raid_view == null or not is_instance_valid(neighbour_raid_view):
@@ -3981,6 +3986,9 @@ func _build_inspector() -> void:
 	inspect_reserve = ui.bar(0, 1, ocol)
 	if produced != null and sim.crew_of(b) == 0 and float(b["remaining"]) <= 0.0:
 		ui.body("No workers yet · a crew adds 25% output", ocol, 12)
+	var regen: Dictionary = sim.regen_state(b)
+	if str(regen["state"]) != "none":
+		ui.body(str(regen["label"]), ocol, 12)
 	var perk: String = sim.perks.describe(sim, b)
 	if not perk.is_empty():
 		ui.body(perk, ocol, 12)
@@ -5725,7 +5733,9 @@ func _update_raid_arrows() -> void:
 		hud_root.add_child(arrow)
 		raid_arrows.append(arrow)
 	var show: bool = sim.raid_warning
-	var sides: Array[int] = sim.raid_sides(sim.wave + 1) if show else []
+	var sides: Array[int] = []
+	if show:
+		sides = sim.raid_sides(sim.wave + 1)
 	var vp: Vector2 = get_viewport().get_visible_rect().size
 	var bounds: Rect2i = sim.world_bounds()
 	var pulse: float = 0.65 + 0.35 * sin(Time.get_ticks_msec() / 160.0)

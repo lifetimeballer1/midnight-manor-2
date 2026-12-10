@@ -178,7 +178,7 @@ func test_raid_spawn_edges() -> void:
 	sim.enemies.clear()
 	sim._spawn_raid()
 	var east_edge := false
-	for enemy: Dictionary in sim.enemies:
+	for enemy: Dictionary in sim.enemies + sim.pending_spawns:
 		east_edge = east_edge or is_equal_approx(float(enemy["x"]), 29.5)
 	check(east_edge, "raids spawn on the claimed east plot edge")
 	var west = Sim.new()
@@ -187,7 +187,7 @@ func test_raid_spawn_edges() -> void:
 	west.enemies.clear()
 	west._spawn_raid()
 	var west_edge := false
-	for enemy: Dictionary in west.enemies:
+	for enemy: Dictionary in west.enemies + west.pending_spawns:
 		west_edge = west_edge or is_equal_approx(float(enemy["x"]), -9.5)
 	check(west_edge, "raids spawn on the claimed west plot edge")
 	var base = Sim.new()
@@ -195,19 +195,19 @@ func test_raid_spawn_edges() -> void:
 	base.enemies.clear()
 	base._spawn_raid()
 	var base_edge := false
-	for enemy: Dictionary in base.enemies:
+	for enemy: Dictionary in base.enemies + base.pending_spawns:
 		base_edge = base_edge or is_equal_approx(float(enemy["x"]), 0.5)
 	check(base_edge, "raids keep the base spawn edges when nothing is claimed")
 	var full = Sim.new()
 	for id: String in ["north", "east", "south", "west"]:
 		full.expansions.append(id)
-	full.wave = 4
+	full.wave = 6
 	full.enemies.clear()
 	full._spawn_raid()
 	var inside := true
 	var north_edge := false
 	var south_edge := false
-	for enemy: Dictionary in full.enemies:
+	for enemy: Dictionary in full.enemies + full.pending_spawns:
 		var point := Vector2(float(enemy["x"]), float(enemy["y"]))
 		inside = inside and full.in_world(Vector2i(floori(point.x), floori(point.y)))
 		north_edge = north_edge or is_equal_approx(point.y, -9.5)

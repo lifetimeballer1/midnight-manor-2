@@ -172,10 +172,7 @@ static func _ballista_target(sim, origin: Vector2, reach: float) -> Dictionary:
 
 # Burning, marks and the warlord's rally. Runs once per raid tick before raiders act.
 static func tick_raiders(sim, dt: float) -> void:
-	var warlord: Dictionary = {}
-	for enemy: Dictionary in sim.enemies:
-		if _alive(enemy) and str(enemy.get("role", "")) == "warlord":
-			warlord = enemy
+	var warlord: Dictionary = warlord_of(sim)
 	for enemy: Dictionary in sim.enemies:
 		if not _alive(enemy):
 			continue
@@ -247,7 +244,7 @@ static func warlord_name(faction: Dictionary) -> String:
 
 # The living warlord of the current raid, or an empty dictionary.
 static func warlord_of(sim) -> Dictionary:
-	for enemy: Dictionary in sim.enemies:
+	for enemy: Dictionary in sim.enemies + sim.pending_spawns:
 		if float(enemy["hp"]) > 0.0 and str(enemy.get("role", "")) == "warlord":
 			return enemy
 	return {}
