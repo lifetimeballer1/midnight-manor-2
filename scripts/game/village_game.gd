@@ -2832,7 +2832,7 @@ func _open_panel(which: String) -> void:
 		"wall_row_upgrade":
 			ui.heading("UPGRADE WALL ROW", side_content)
 			ui.rule(side_content)
-			wall_row_details = ui.body("%d matching walls · Level %d to %d\nTotal: %s\n\nOnly connected walls of the same type and level are included. Every highlighted wall upgrades together, or none do." % [wall_row_preview["ids"].size(), wall_row_preview["tier"], int(wall_row_preview["tier"]) + 1, _cost_text(wall_row_preview["cost"])], side_content)
+			wall_row_details = ui.body(_wall_row_text(wall_row_preview["ids"]), side_content)
 			ui.body("Village paused while you decide.", side_content, 12)
 			wall_row_confirm_button = ui.gold_button("Confirm Row Upgrade", _confirm_wall_row_upgrade, side_content, 44.0)
 			wall_row_cancel_button = ui.command_button("Cancel", _open_panel.bind("building"), side_content, 44.0)
@@ -4371,27 +4371,79 @@ func _upgrade_wall_row() -> void:
 		_play_sfx("deny")
 		_refresh_hud()
 		return
-	var b: Dictionary = sim.get_building(selected_building)
 	var ids: Array[int] = sim.wall_row(selected_building)
-	wall_row_preview = {"id": selected_building, "ids": ids, "tier": int(b["tier"]), "cost": _cost_times(sim.building_cost(str(b["type"]), int(b["tier"]) + 1), ids.size())}
+	_show_wall_row_preview(ids, selected_building, -1)
+	_open_panel("wall_row_upgrade")
+	wall_row_cancel_button.grab_focus()
+
+
+# One preview for both ways into the row upgrade: the whole row from the button,
+# or the span the player dragged. The marker, the price and the panel follow it.
+func _show_wall_row_preview(ids: Array[int], anchor: int, end_id: int) -> void:
+	if ids.size() <= 1:
+		return
+	var b: Dictionary = sim.get_building(ids[0])
+	wall_row_preview = {"id": anchor, "end": end_id, "ids": ids, "tier": int(b["tier"]), "dragged": end_id >= 0,
+		"cost": _cost_times(sim.building_cost(str(b["type"]), int(b["tier"]) + 1), ids.size())}
 	wall_row_marker.multimesh.instance_count = ids.size()
 	for index: int in ids.size():
 		wall_row_marker.multimesh.set_instance_transform(index, Transform3D(Basis.IDENTITY, world_position(sim.center(sim.get_building(ids[index])), 0.035)))
-	_open_panel("wall_row_upgrade")
-	wall_row_cancel_button.grab_focus()
+	wall_row_marker.visible = true
+	if wall_row_details != null and is_instance_valid(wall_row_details):
+		wall_row_details.text = _wall_row_text(ids)
+
+
+func _wall_row_text(ids: Array[int]) -> String:
+	if ids.is_empty():
+		return ""
+	var b: Dictionary = sim.get_building(ids[0])
+	var tier: int = int(b.get("tier", 1))
+	var cost: Dictionary = _cost_times(sim.building_cost(str(b["type"]), tier + 1), ids.size())
+	return "%d matching walls · Level %d to %d\nTotal: %s\n\nOnly connected walls of the same type and level are included. Every highlighted wall upgrades together, or none do. Drag across the walls to choose a shorter run." % [ids.size(), tier, tier + 1, _cost_text(cost)]
+
+
+# The wall under a tile that matches the previewed wall's type and level.
+func _wall_id_at(tile: Vector2i, like_id: int) -> int:
+	var like: Dictionary = sim.get_building(like_id)
+	if like.is_empty():
+		return -1
+	for b: Dictionary in sim.buildings:
+		if int(b["x"]) != tile.x or int(b["y"]) != tile.y:
+			continue
+		if int(b["size"]) != 1 or str(b["type"]) != str(like["type"]) or int(b["tier"]) != int(like["tier"]):
+			continue
+		return int(b["id"])
+	return -1
+
+
+# Dragging across the walls while the row confirmation is open grows or shrinks the
+# highlighted span from the wall it started on. The drag is taken by the span, so it
+# never pans the camera mid-row; every step is preview-only and spends nothing.
+func _wall_span_drag(pointer: Vector2) -> bool:
+	if panel != "wall_row_upgrade" or wall_row_preview.is_empty():
+		return false
+	var anchor: int = int(wall_row_preview["id"])
+	var point: Vector2 = pick_ground(pointer)
+	var target: int = _wall_id_at(Vector2i(floori(point.x), floori(point.y)), anchor)
+	if target >= 0:
+		var ids: Array[int] = sim.wall_span(anchor, target)
+		if ids.size() > 1 and ids != wall_row_preview["ids"]:
+			_show_wall_row_preview(ids, anchor, target)
+	return true
 
 
 func _confirm_wall_row_upgrade() -> void:
 	if panel != "wall_row_upgrade" or wall_row_preview.is_empty():
 		return
 	var id: int = int(wall_row_preview["id"])
-	var ids: Array[int] = sim.wall_row(id)
+	var dragged: bool = bool(wall_row_preview.get("dragged", false))
+	var ids: Array[int] = sim.wall_span(id, int(wall_row_preview.get("end", id))) if dragged else sim.wall_row(id)
 	var b: Dictionary = sim.get_building(id)
 	# Never substitute a shorter row or a different price for the shown preview.
-	var unchanged: bool = ids == wall_row_preview["ids"] and int(b.get("tier", -1)) == int(wall_row_preview["tier"])
+	var unchanged: bool = not ids.is_empty() and ids == wall_row_preview["ids"] and int(b.get("tier", -1)) == int(wall_row_preview["tier"])
 	if unchanged:
 		unchanged = _cost_times(sim.building_cost(str(b["type"]), int(b["tier"]) + 1), ids.size()) == wall_row_preview["cost"]
-	if unchanged and sim.upgrade_wall_row(id):
+	if unchanged and sim.upgrade_wall_span(ids):
 		_play_sfx("upgrade")
 		_rebuild_buildings()
 	else:
@@ -5573,6 +5625,16 @@ func _map_click(screen: Vector2) -> void:
 			return
 	if not sim.in_world(tile):
 		return
+	# While the row confirmation is open a tap on a matching wall picks the span's
+	# other end, so pick-pick and drag both choose a run; nothing is spent here.
+	if panel == "wall_row_upgrade" and not wall_row_preview.is_empty():
+		var anchor_id: int = int(wall_row_preview["id"])
+		var span_end: int = _wall_id_at(tile, anchor_id)
+		if span_end >= 0:
+			var span: Array[int] = sim.wall_span(anchor_id, span_end)
+			if span.size() > 1:
+				_show_wall_row_preview(span, anchor_id, span_end)
+			return
 	if _placement_active():
 		preview_tile = tile
 		if _is_wall_row_mode():
@@ -5728,6 +5790,8 @@ func _drag_map(pointer: Vector2) -> void:
 			if pointer.distance_to(press_point) > _touch_slop():
 				left_dragged = true
 		_preview()
+	elif _wall_span_drag(pointer):
+		pass
 	elif pointer.distance_to(press_point) > _touch_slop() or left_dragged:
 		left_dragged = true
 		var movement: Vector2 = pick_ground(last_pointer) - pick_ground(pointer)

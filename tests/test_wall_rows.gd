@@ -63,6 +63,27 @@ func _run() -> void:
 		check(not sim.upgrade_wall_row(id), blocked + " rejects the whole-row command")
 		check(sim.export_state() == before, blocked + " leaves resources and every wall unchanged")
 
+	# A dragged span upgrades only the walls between the two dragged ends.
+	sim = fixture()
+	var span: Array[int] = sim.wall_span(int(sim.buildings[0]["id"]), int(sim.buildings[2]["id"]))
+	check(span.size() == 3 and int(span[0]) == int(sim.buildings[0]["id"]), "a dragged span covers the walls between its two ends")
+	check(sim.wall_span(int(sim.buildings[3]["id"]), int(sim.buildings[0]["id"])).size() == 4, "dragging from either end covers the whole row")
+	check(sim.wall_span(int(sim.buildings[0]["id"]), int(sim.buildings[0]["id"])).size() == 1, "a span of one wall is its own segment")
+	sim.buildings[1]["tier"] = 2
+	check(sim.wall_span(int(sim.buildings[0]["id"]), int(sim.buildings[2]["id"])).is_empty(), "a span across two levels is refused rather than shortened")
+	sim = fixture()
+	sim.buildings.remove_at(1)
+	check(sim.wall_span(int(sim.buildings[0]["id"]), int(sim.buildings[1]["id"])).is_empty(), "a gap between two dragged walls is refused")
+	sim = fixture()
+	var span_ids: Array[int] = sim.wall_span(int(sim.buildings[0]["id"]), int(sim.buildings[1]["id"]))
+	check(sim.upgrade_wall_span_reason(span_ids).is_empty(), "a matching span can upgrade")
+	var span_cost: int = int(sim.building_cost("wall", 2)["wood"])
+	var wood_before: float = float(sim.resources["wood"])
+	check(sim.upgrade_wall_span(span_ids), "the span upgrades as one command")
+	check(int(sim.buildings[0]["tier"]) == 2 and int(sim.buildings[1]["tier"]) == 2 and int(sim.buildings[2]["tier"]) == 1, "only the dragged span is upgraded")
+	check(is_equal_approx(float(sim.resources["wood"]), wood_before - float(span_cost) * 2.0), "the span is charged once for its two walls")
+	check(not sim.upgrade_wall_span(span_ids) and sim.upgrade_wall_span_reason(span_ids).begins_with("Finish or repair"), "a span already building is refused")
+
 	root.size = Vector2i(390, 844)
 	var game = load("res://scenes/game.tscn").instantiate()
 	game.no_save = true
@@ -133,6 +154,20 @@ func _run() -> void:
 		before = game.sim.export_state().duplicate(true)
 		game.wall_row_confirm_button.pressed.emit()
 		check(game.sim.export_state() == before, "a repeated confirmation cannot charge or upgrade twice")
+		# Dragging across the walls re-previews a shorter span and upgrades only it.
+		game.sim = fixture()
+		game.selected_building = int(game.sim.buildings[0]["id"])
+		game._rebuild_buildings()
+		game._upgrade_wall_row()
+		var span_end: int = int(game.sim.buildings[1]["id"])
+		var short_span: Array[int] = game.sim.wall_span(game.selected_building, span_end)
+		game._show_wall_row_preview(short_span, game.selected_building, span_end)
+		check(bool(game.wall_row_preview.get("dragged", false)) and game.wall_row_preview["ids"] == short_span, "a dragged span replaces the whole-row preview")
+		check(game.wall_row_marker.multimesh.instance_count == 2, "the highlight follows the dragged span")
+		check(game.wall_row_details.text.contains("2 matching walls"), "the panel describes the dragged span")
+		game.wall_row_confirm_button.pressed.emit()
+		check(int(game.sim.buildings[0]["tier"]) == 2 and int(game.sim.buildings[1]["tier"]) == 2, "confirming a dragged span upgrades its walls")
+		check(int(game.sim.buildings[2]["tier"]) == 1, "confirming a dragged span leaves the rest of the row alone")
 	# The West Reach has negative x; its tiles must place walls like any other owned land.
 	game._close_panel()
 	game.sim.expansions.append("west")
