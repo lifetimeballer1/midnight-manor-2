@@ -89,6 +89,7 @@ var _realm_tree_material: ShaderMaterial = null
 var _realm_water_material: ShaderMaterial = null
 var _last_season_look: String = ""
 var _realm_trees: Dictionary = {}          # Vector2i chunk -> Array[MultiMeshInstance3D]
+var _realm_cleared_revision: int = -1      # last cleared set the chunks were built from
 var _realm_grass: Dictionary = {}          # Vector2i chunk -> MultiMeshInstance3D
 var _realm_grass_job: Dictionary = {}      # the chunk being scattered a slice per frame, if any
 var _realm_grass_mesh: Mesh = null
@@ -242,6 +243,12 @@ func realm_stream(force: bool) -> void:
 		_realm_paint_ground()
 	var reach: float = realm_view_reach()
 	var focus := Vector2(target.x, target.z)
+	if realm.cleared_revision != _realm_cleared_revision:
+		_realm_cleared_revision = realm.cleared_revision
+		for chunk: Vector2i in _realm_trees.keys():
+			for node: Node in _realm_trees[chunk]:
+				node.queue_free()
+			_realm_trees.erase(chunk)
 	_realm_stream_trees(focus, reach, force)
 	_realm_stream_grass(focus, reach, force)
 	_realm_stream_sites(focus, reach + 10.0)
@@ -750,7 +757,16 @@ func _realm_build_tree_meshes() -> void:
 	var oak: Mesh = _realm_nature_mesh("gothic_oak.glb", 2.6, round_mesh)
 	var cypress: Mesh = _realm_nature_mesh("dark_cypress.glb", 3.2, poplar_mesh)
 	var dead: Mesh = _realm_nature_mesh("dead_tree.glb", 2.9, poplar_mesh)
-	_realm_tree_meshes = [pine.commit(), oak, reeds.commit(), rock.commit(), bush.commit(), cypress, dead]
+	var stump := SurfaceTool.new()
+	stump.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var stump_body := CylinderMesh.new()
+	stump_body.top_radius = 0.3
+	stump_body.bottom_radius = 0.38
+	stump_body.height = 0.45
+	stump_body.radial_segments = 7
+	stump_body.rings = 1
+	_realm_tree_part(stump, stump_body, Transform3D(Basis(), Vector3(0, 0.22, 0)), Color.WHITE, 0.0, 0.45)
+	_realm_tree_meshes = [pine.commit(), oak, reeds.commit(), rock.commit(), bush.commit(), cypress, dead, stump.commit()]
 	_realm_tree_material = ShaderMaterial.new()
 	_realm_tree_material.shader = preload("res://shaders/realm_trees.gdshader")
 
@@ -901,6 +917,8 @@ func _realm_build_chunk(chunk: Vector2i) -> Array:
 				tone = Color("c9a02a").lerp(tone, 0.35)
 			elif shape == 6:
 				tone = Color("6e695c").lerp(Color("57524a"), float(int(tree["tone"]) % 3) * 0.4)
+			elif shape == 7:
+				tone = Color("8a6a48")
 			multimesh.set_instance_color(index, tone.darkened(0.12))
 		var node := MultiMeshInstance3D.new()
 		node.multimesh = multimesh

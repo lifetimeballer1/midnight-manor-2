@@ -49,7 +49,7 @@ class CharacterPilotTests(unittest.TestCase):
         sites = {
             "scripts/game/village_realm.gd": 2,       # walkers + fisher
             "scripts/game/village_zoning.gd": 1,      # town walkers
-            "scripts/game/village_realm_life.gd": 1,  # travellers
+            "scripts/game/village_realm_life.gd": 2,  # travellers + clearing lumberjack
             "scripts/game/village_defenses.gd": 1,    # tower sentry
             "scripts/game/frontier_battle.gd": 1,     # army only
             "scripts/game/neighbour_raid.gd": 1,      # army only

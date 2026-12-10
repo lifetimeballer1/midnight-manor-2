@@ -77,6 +77,10 @@ const OUTPOST_SITE_CLEAR: float = 24.0    # never inside a settlement's own stre
 const OUTPOST_OVERRUN: float = 10.0       # a hostile claim this far past an outpost takes it
 const DEED_RADIUS: float = 14.0           # land bought for the town: this far around the spot
 const DEED_MAX: int = 40
+const CLEAR_WOOD: int = 18                # wood per cleared forest tile (tune in economy pass)
+const CLEAR_MAX: int = 512                # saved cleared-tile deltas cap
+const STUMP_SECONDS: float = 600.0        # stump shows this long after clearing
+const REGROW_SECONDS: float = 1800.0      # outside home claim, forest returns after this
 # Raids: the manor's fighters march out and fight a neighbour.
 const RAID_COST: Dictionary = {"food": 20, "gold": 10}
 const RAID_MIN_FIGHTERS: int = 2
@@ -133,6 +137,8 @@ var settlements: Array[Dictionary] = []  # {id, name, color, centre: Vector2, gr
                                           #  relation, vassal, cooldown, travel}
 var outposts: Array[Dictionary] = []     # {id, pos: Vector2}
 var deeds: Array[Vector2] = []           # land the manor bought outright (wild ground beside its own)
+var cleared: Dictionary = {}             # "tile_x,tile_y" (2 m tiles) -> elapsed when cleared; save delta
+var cleared_revision: int = 0            # bumps when cleared set changes (chunk rebuilds)
 var raid: Dictionary = {}                # {site, strength, left, total, start: Vector2} while marching
 var events: Array[Dictionary] = []       # for the realm layer: take_events() drains them
 var bridges: Array[Dictionary] = []      # {pos: Vector2, dir: Vector2, length: float}
@@ -161,6 +167,8 @@ func generate(new_seed: int) -> void:
 	settlements.clear()
 	outposts.clear()
 	deeds.clear()
+	cleared.clear()
+	cleared_revision += 1
 	raid = {}
 	events.clear()
 	_next_outpost = 1
@@ -967,6 +975,14 @@ func advance(seconds: float) -> bool:
 				outposts.remove_at(index)
 				moved = true
 				break
+	# Forest regrows outside the manor's claim; inside it clearing is permanent.
+	for key: Variant in cleared.keys():
+		var tile: Vector2i = _tile_from_key(str(key))
+		var centre: Vector2 = tile_centre(tile)
+		if elapsed - float(cleared[key]) >= REGROW_SECONDS and owner_at(centre.x, centre.y) != "home":
+			cleared.erase(key)
+			cleared_revision += 1
+			events.append({"kind": "forest_regrown", "x": centre.x, "z": centre.y})
 	# Fishers on the manor's banks land a catch every FISH_SECONDS of active play.
 	fish_clock += seconds
 	if fish_clock >= FISH_SECONDS:
@@ -1348,6 +1364,85 @@ func layout(site: Dictionary) -> Array[Dictionary]:
 	return result
 
 
+
+# --- Clearing forest ----------------------------------------------------------------------------
+# Deep-world slice 1: mark a ring tree, a lumberjack chops it, wood is banked by the
+# village layer, a stump remains, and the tile can then be claimed by deed. Clearing
+# inside home claim is permanent; outside it the forest regrows (see advance()).
+
+func tile_of(pos: Vector2) -> Vector2i:
+	return Vector2i(floori(pos.x / TILE), floori(pos.y / TILE))
+
+
+func tile_centre(tile: Vector2i) -> Vector2:
+	return Vector2((float(tile.x) + 0.5) * TILE, (float(tile.y) + 0.5) * TILE)
+
+
+func _tile_key(tile: Vector2i) -> String:
+	return "%d,%d" % [tile.x, tile.y]
+
+
+func _tile_from_key(key: String) -> Vector2i:
+	var parts: PackedStringArray = key.split(",")
+	return Vector2i(int(parts[0]), int(parts[1])) if parts.size() == 2 else Vector2i.ZERO
+
+
+func is_cleared(pos: Vector2) -> bool:
+	return cleared.has(_tile_key(tile_of(pos)))
+
+
+func cleared_count() -> int:
+	return cleared.size()
+
+
+# A standing, choppable tree on this tile, or {} (deterministic placement).
+func tree_at(pos: Vector2) -> Dictionary:
+	var tile: Vector2i = tile_of(pos)
+	for tree: Dictionary in trees_in_chunk(chunk_of(pos.x, pos.y)):
+		var at: Vector3 = tree["pos"]
+		if int(tree.get("kind", 0)) in [0, 1, 5, 6] and tile_of(Vector2(at.x, at.z)) == tile:
+			return tree
+	return {}
+
+
+func clear_reason(pos: Vector2) -> String:
+	if cleared.size() >= CLEAR_MAX:
+		return "The manor has cleared all the forest it can tend."
+	if absf(pos.x) < SCENERY_CLEAR.x and absf(pos.y) < SCENERY_CLEAR.y:
+		return "This ground is already clear."
+	if is_water(pos.x, pos.y) or river_distance(pos.x, pos.y) < RIVER_BANK:
+		return "Leave the river bank standing."
+	if _near_site(pos.x, pos.y, SITE_CORE):
+		return "That is a neighbour's own streets."
+	if is_cleared(pos):
+		return "Already cleared — a stump remains."
+	var owner: String = owner_at(pos.x, pos.y)
+	if owner != "" and owner != "home":
+		return "%s holds this land." % str(settlement(owner).get("name", "A neighbour"))
+	if owner != "home":
+		var near_home: bool = false
+		for claim: Dictionary in claims():
+			if claim["owner"] == "home" and (claim["centre"] as Vector2).distance_to(pos) <= float(claim["radius"]) + DEED_RADIUS:
+				near_home = true
+		if not near_home:
+			return "Too deep in the forest. Clear outward from the manor's land."
+	if tree_at(pos).is_empty():
+		return "No tree to clear here."
+	return ""
+
+
+# Records the cleared tile; the village layer banks CLEAR_WOOD and shows the chop.
+func clear_tile(pos: Vector2) -> bool:
+	if not clear_reason(pos).is_empty():
+		return false
+	cleared[_tile_key(tile_of(pos))] = elapsed
+	cleared_revision += 1
+	revision += 1
+	var centre: Vector2 = tile_centre(tile_of(pos))
+	events.append({"kind": "forest_cleared", "x": centre.x, "z": centre.y, "wood": CLEAR_WOOD})
+	return true
+
+
 # --- Trees --------------------------------------------------------------------------------------
 
 func chunk_count() -> int:
@@ -1413,6 +1508,11 @@ func trees_in_chunk(chunk: Vector2i, density: float = 1.0) -> Array[Dictionary]:
 			var kind: int = 1 if shape < 0.45 else (5 if shape < 0.55 else 0)
 			if biome == "rocky" and shape < 0.2:
 				kind = 6
+			var key: String = _tile_key(tile_of(Vector2(x, z)))
+			if cleared.has(key):
+				if elapsed - float(cleared[key]) < STUMP_SECONDS:
+					result.append({"pos": Vector3(x, y, z), "scale": size, "turn": turn, "round": false, "kind": 7, "tone": tone})
+				continue
 			result.append({"pos": Vector3(x, y, z), "scale": size, "turn": turn, "round": kind == 1, "kind": kind, "tone": tone})
 	return result
 
@@ -1528,10 +1628,14 @@ func to_dict() -> Dictionary:
 			"left": float(raid["left"]), "total": float(raid["total"]),
 			"x": (raid["start"] as Vector2).x, "z": (raid["start"] as Vector2).y}
 	var bought: Array = []
+	var felled: Array = []
+	for key: Variant in cleared:
+		var tile: Vector2i = _tile_from_key(str(key))
+		felled.append({"x": tile.x, "y": tile.y, "at": float(cleared[key])})
 	for deed: Vector2 in deeds:
 		bought.append({"x": deed.x, "z": deed.y})
 	return {"version": VERSION, "seed": seed_value, "elapsed": elapsed, "settlements": sites, "outposts": posts, "raid": march, "fish_clock": fish_clock,
-		"deeds": bought,
+		"deeds": bought, "cleared": felled,
 		"season": {"cursor": season_cursor, "cycle": season_cycle, "last_long_night_cycle": last_long_night_cycle, "settled": long_night_settled},
 		"allegiance": allegiance.duplicate(true),
 		"raid_mission": raid_mission.duplicate(true),
@@ -1601,6 +1705,15 @@ func from_dict(data: Variant) -> bool:
 				var spot := Vector2(float(entry.get("x", 0.0)), float(entry.get("z", 0.0)))
 				if is_finite(spot.x) and is_finite(spot.y) and absf(spot.x) <= HALF and absf(spot.y) <= HALF:
 					deeds.append(spot)
+	var felled: Variant = data.get("cleared", [])
+	if felled is Array:
+		for entry: Variant in felled:
+			if entry is Dictionary and cleared.size() < CLEAR_MAX:
+				var tile := Vector2i(int(entry.get("x", 0)), int(entry.get("y", 0)))
+				var centre: Vector2 = tile_centre(tile)
+				if absf(centre.x) <= HALF and absf(centre.y) <= HALF:
+					cleared[_tile_key(tile)] = clampf(float(entry.get("at", 0.0)), 0.0, elapsed)
+		cleared_revision += 1
 	var march: Variant = data.get("raid", {})
 	if march is Dictionary and not (march as Dictionary).is_empty() and not settlement(str(march.get("site", ""))).is_empty():
 		var total: float = maxf(float(march.get("total", 1.0)), 1.0)

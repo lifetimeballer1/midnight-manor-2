@@ -30,6 +30,8 @@ const REALM_TRAVEL_SPEED: float = 2.4
 const REALM_TAP_SITE: float = 18.0            # metres from a settlement centre that count as tapping it
 const REALM_TAP_OUTPOST: float = 7.0
 const REALM_TAP_FISH: float = 6.0
+const CLEAR_JOBS_MAX: int = 3               # concurrent clearing jobs (phone perf)
+const CLEAR_CHOP_SECONDS: float = 6.0
 const REALM_EDGE: float = 44.0                # where travellers stop, just past the village plots
 const REALM_FIGHTER_MODELS: Array[String] = ["char_warrior", "char_archer", "char_halberdier", "char_pikewoman"]
 const SeasonRules = preload("res://scripts/game/season_rules.gd")
@@ -41,6 +43,7 @@ var _realm_card_site: String = ""
 var _realm_card_point: Vector2 = Vector2.ZERO
 var _realm_card_outpost: int = -1
 var _realm_card_fish: int = -1
+var _clear_jobs: Array[Dictionary] = []     # {model, player, at: Vector2, phase, left, clip}
 var _last_sound_season: String = ""
 
 
@@ -106,6 +109,7 @@ func _process(delta: float) -> void:
 	_season_sound_tick()
 	var moving: float = delta if started and not sim.paused else 0.0
 	_realm_move_travellers(moving)
+	_realm_move_clearers(moving)
 	_realm_move_warband(moving)
 
 
@@ -194,6 +198,8 @@ func _realm_event(event: Dictionary) -> void:
 				if banked > 0:
 					gained.append("+%d %s" % [banked, resource.capitalize()])
 			sim.notice = "%s pays its tithe: %s." % [name, " ".join(PackedStringArray(gained))]
+		"forest_regrown":
+			sim.notice = "The forest has grown back over cleared ground outside your claim."
 		"catch":
 			var food: int = sim._bank("food", float(event["loot"]["food"]))
 			if food > 0:
@@ -518,6 +524,27 @@ func _realm_land_card() -> void:
 	var owner: String = realm.owner_at(at.x, at.y)
 	ui.heading("YOUR LAND" if owner == "home" else "WILD LAND", side_content)
 	ui.rule(side_content)
+	# Deep-world slice 1: clear forest, then claim the cleared ground by deed.
+	if realm.is_cleared(at):
+		ui.body("Cleared ground — a stump remains. Buy the deed to claim it for the manor; clearing inside your claim is permanent, outside it the forest regrows.", side_content)
+	elif not realm.tree_at(at).is_empty():
+		var clear_why: String = realm.clear_reason(at)
+		if clear_why.is_empty() and _clear_jobs.size() >= CLEAR_JOBS_MAX:
+			clear_why = "Your lumberjacks are already clearing %d spots." % CLEAR_JOBS_MAX
+		if clear_why.is_empty() and not _has_lumberjack():
+			clear_why = "No lumberjack in the village yet — build a lumber camp first."
+		var clear_button: Button = ui.gold_button("Clear Forest  ·  +%d Wood" % RealmMap.CLEAR_WOOD, _realm_clear_forest, side_content)
+		clear_button.disabled = not clear_why.is_empty()
+		clear_button.tooltip_text = clear_why
+		ui.body(clear_why if not clear_why.is_empty() else "A lumberjack walks out and chops this tree. Time is the only cost; a stump remains.", side_content, 12)
+	var deed_why: String = realm.deed_reason(at)
+	if deed_why.is_empty():
+		if not sim._affordable(realm.deed_cost()):
+			deed_why = "Not enough: " + _cost_text(realm.deed_cost())
+		var deed_button: Button = ui.command_button("Buy Deed  ·  " + _cost_text(realm.deed_cost()), _realm_buy_deed, side_content)
+		deed_button.disabled = not deed_why.is_empty()
+		deed_button.tooltip_text = deed_why
+		ui.body(deed_why if not deed_why.is_empty() else "Claims this ground for the manor and pushes the border out.", side_content, 12)
 	ui.body("An outpost here claims the land around it for the manor and pushes the border out.", side_content)
 	var reason: String = realm.outpost_reason(at)
 	if reason.is_empty() and not sim._affordable(RealmMap.OUTPOST_COST):
@@ -671,6 +698,102 @@ func _realm_playable_raid(id: String) -> void:
 	_close_panel()
 	_refresh_hud()
 	_show_neighbour_raid(id, int(fighters["count"]), int(fighters["strength"]), battle)
+
+
+
+func _has_lumberjack() -> bool:
+	for u: Dictionary in sim.units:
+		if str(u.get("type", "")) == "lumberjack" and float(u.get("hp", 1.0)) > 0.0:
+			return true
+	return false
+
+
+func _realm_buy_deed() -> void:
+	if not realm.deed_reason(_realm_card_point).is_empty() or not sim._spend(realm.deed_cost()):
+		return
+	realm.buy_deed(_realm_card_point)
+	sim.notice = "Deed bought. The manor's claim grows."
+	realm_save()
+	_realm_refresh_card()
+	_refresh_hud()
+
+
+# Mark a tree: a lumberjack model walks out, chops, wood is banked, stump remains.
+func _realm_clear_forest() -> void:
+	var at: Vector2 = realm.tile_centre(realm.tile_of(_realm_card_point))
+	if not realm.clear_reason(at).is_empty() or _clear_jobs.size() >= CLEAR_JOBS_MAX or not _has_lumberjack():
+		return
+	for job: Dictionary in _clear_jobs:
+		if (job["at"] as Vector2).distance_to(at) < 1.0:
+			return
+	var body: Node3D = null
+	var player: AnimationPlayer = null
+	if _asset_exists("char_lumberjack"):
+		body = _model("char_lumberjack")
+		_realm_root.add_child(body)
+		characters.dress(body, "lumberjack")
+		var start: Vector2 = at.normalized() * REALM_EDGE if at.length() > REALM_EDGE else at - Vector2(6.0, 0.0)
+		body.position = _realm_ground_point(start)
+		player = _find_player_cached("char_lumberjack", body)
+	_clear_jobs.append({"model": body, "player": player, "at": at, "phase": "walk", "left": CLEAR_CHOP_SECONDS, "clip": ""})
+	sim.notice = "A lumberjack heads out to clear forest."
+	_close_panel()
+
+
+func _realm_move_clearers(delta: float) -> void:
+	for index in range(_clear_jobs.size() - 1, -1, -1):
+		var job: Dictionary = _clear_jobs[index]
+		var body: Node3D = job["model"]
+		var player: AnimationPlayer = job["player"]
+		var at: Vector2 = job["at"]
+		if delta <= 0.0:
+			continue
+		if str(job["phase"]) == "walk":
+			_play_clear_clip(job, player, "walk")
+			if body == null or Vector2(body.position.x, body.position.z).distance_to(at) < 1.2:
+				job["phase"] = "chop"
+			else:
+				var travel := Vector3(at.x - body.position.x, 0, at.y - body.position.z)
+				body.position += travel.limit_length(REALM_TRAVEL_SPEED * delta)
+				body.position.y = realm_walk_y(body.position.x, body.position.z)
+				body.rotation.y = rotate_toward(body.rotation.y, atan2(travel.x, travel.z), 8.0 * delta)
+		elif str(job["phase"]) == "chop":
+			_play_clear_clip(job, player, "work")
+			job["left"] = float(job["left"]) - delta
+			if float(job["left"]) <= 0.0:
+				if realm.clear_tile(at):
+					var banked: int = sim._bank("wood", float(RealmMap.CLEAR_WOOD))
+					sim.notice = "Forest cleared: +%d Wood. A stump remains; buy the deed to claim the ground." % banked if banked > 0 else "Forest cleared, but the wood store is full."
+					realm_save()
+					_refresh_hud()
+				job["phase"] = "return"
+		else:
+			_play_clear_clip(job, player, "walk")
+			var home: Vector2 = at.normalized() * REALM_EDGE if at.length() > REALM_EDGE else at - Vector2(6.0, 0.0)
+			if body == null or Vector2(body.position.x, body.position.z).distance_to(home) < 0.5:
+				if body != null:
+					body.queue_free()
+				_clear_jobs.remove_at(index)
+			else:
+				var travel := Vector3(home.x - body.position.x, 0, home.y - body.position.z)
+				body.position += travel.limit_length(REALM_TRAVEL_SPEED * delta)
+				body.position.y = realm_walk_y(body.position.x, body.position.z)
+				body.rotation.y = rotate_toward(body.rotation.y, atan2(travel.x, travel.z), 8.0 * delta)
+
+
+func _play_clear_clip(job: Dictionary, player: AnimationPlayer, clip: String) -> void:
+	if player == null or str(job["clip"]) == clip:
+		return
+	var name: String = clip if player.has_animation(clip) else ("walk" if player.has_animation("walk") else "")
+	if name.is_empty():
+		return
+	player.get_animation(name).loop_mode = Animation.LOOP_LINEAR
+	player.play(name, 0.15)
+	job["clip"] = clip
+
+
+func realm_clear_jobs() -> int:
+	return _clear_jobs.size()
 
 
 func _realm_found_outpost() -> void:

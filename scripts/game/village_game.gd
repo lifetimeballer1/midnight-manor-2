@@ -504,6 +504,8 @@ func _save_settings() -> void:
 
 func _apply_power_settings() -> void:
 	Engine.max_fps = 30 if battery_saver else 0
+	# Re-gate glow/vignette with quality/battery (single grade owner).
+	Atmosphere.apply(self, environment)
 	sun.shadow_enabled = shadows_on
 	get_viewport().scaling_3d_scale = 0.75 if quality_level() == "low" else 1.0
 	# MSAA 2x on Medium/High only; Low (and battery phones) keep it off.

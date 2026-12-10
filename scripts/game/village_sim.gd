@@ -2409,12 +2409,15 @@ func _pending_strikes_tick(dt: float) -> void:
 			var from := Vector2(float(strike["from_x"]), float(strike["from_y"]))
 			_shot(from, position_of(target))
 			strike["stage"] = "flight"
-			strike["t"] = maxf(0.03, from.distance_to(position_of(target)) / PROJECTILE_SPEED)
-			continue
+			# Carry leftover tick time into the flight: a coarse tick (tests,
+			# hitches) must not swallow the projectile's travel time.
+			strike["t"] = maxf(0.03, from.distance_to(position_of(target)) / PROJECTILE_SPEED) + float(strike["t"])
+			if float(strike["t"]) > 0.0:
+				continue
 		pending_strikes.remove_at(i)
 		if bool(strike["friendly_target"]):
 			target["hp"] = maxf(0.0, float(target["hp"]) - float(strike["damage"]))
-			events.append({"kind": "hit", "x": float(target["x"]), "y": float(target["y"]), "amount": float(strike["damage"]), "friendly": true})
+			events.append({"kind": "hit", "x": float(target["x"]), "y": float(target["y"]), "amount": float(strike["damage"]), "friendly": true, "weapon": "arrow" if bool(strike["ranged"]) else "sword"})
 			if float(target["hp"]) <= 0.0:
 				raid_stats["defenders_lost"] += 1
 				_fall(position_of(target), "home")
@@ -2423,7 +2426,7 @@ func _pending_strikes_tick(dt: float) -> void:
 			var attacker: Dictionary = _find_body(int(strike["attacker"]), true)
 			if float(target["hp"]) <= 0.0 and not attacker.is_empty():
 				WarRules.credit_kill(self, attacker, target)
-			events.append({"kind": "hit", "x": float(target["x"]), "y": float(target["y"]), "amount": dealt, "friendly": false})
+			events.append({"kind": "hit", "x": float(target["x"]), "y": float(target["y"]), "amount": dealt, "friendly": false, "weapon": "arrow" if bool(strike["ranged"]) else "sword"})
 
 
 func _fighter(u: Dictionary, dt: float) -> void:
