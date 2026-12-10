@@ -114,6 +114,39 @@ const TRADE_WARES: Dictionary = {
 	"thorn": {"sells": ["food", "rations"], "wants": "wood"},
 }
 
+# Exploration finds (slice 7): handcrafted-feeling shrines and ruined temples seeded into the
+# realm. Tap one, leave an offering, and a blessing bends an existing system for a while;
+# temples give a relic, a permanent village-wide keepsake. One blessing per shrine type;
+# re-offering renews it. Discoveries persist as an additive save delta.
+const BLESSING_SECONDS: float = 1200.0   # 20 active minutes per offering
+const FIND_TAP_RADIUS: float = 7.0
+const FINDS: Array = [
+	{"id": "hearth_shrine", "kind": "shrine", "name": "Shrine of the Hearth", "blessing": "hearth",
+		"offering": {"food": 20}, "distance": 78.0,
+		"effect": "Hearth blessing: food workplaces yield 15% more for 20 minutes.",
+		"lore": "A stone hearth in a ring of ash-blackened bricks, still warm. Someone tends this fire, or something does."},
+	{"id": "grove_shrine", "kind": "shrine", "name": "Shrine of the Grove", "blessing": "grove",
+		"offering": {"wood": 20}, "distance": 96.0,
+		"effect": "Grove blessing: cleared forest outside your claim regrows twice as fast for 20 minutes.",
+		"lore": "Standing stones grown through with roots. The carvings are leaves, and the leaves are moving."},
+	{"id": "stone_shrine", "kind": "shrine", "name": "Shrine of the Stone", "blessing": "stone",
+		"offering": {"stone": 15}, "distance": 118.0,
+		"effect": "Stone blessing: mines and quarries yield 15% more for 20 minutes.",
+		"lore": "A pick left point-down in the rock, rustless after who knows how long. The hill hums, faintly, in tune."},
+	{"id": "tide_shrine", "kind": "shrine", "name": "Shrine of the Tide", "blessing": "tide",
+		"offering": {"food": 15}, "distance": 140.0,
+		"effect": "Tide blessing: fishing spots recover twice as fast for 20 minutes.",
+		"lore": "A drowned statue on the bank, one hand raised. The river slows as it passes, out of respect or fear."},
+	{"id": "ember_temple", "kind": "temple", "name": "Ruined Temple of Embers", "relic": "ember_relic",
+		"offering": {"gold": 40}, "distance": 168.0,
+		"effect": "Relic: the Ember Relic. Every workplace yields 5% more, for good.",
+		"lore": "Roof gone, altar intact, coals that have never gone out. Take the ember; it wants a hearth, not a ruin."},
+	{"id": "moonwater_temple", "kind": "temple", "name": "Ruined Temple of Moonwater", "relic": "moonwater_phial",
+		"offering": {"gold": 40}, "distance": 196.0,
+		"effect": "Relic: the Moonwater Phial. Every fishing catch lands 2 more Food, for good.",
+		"lore": "A basin of black water reflecting a moon that is not in the sky. The phial fills itself. Do not ask how."},
+]
+
 const FACTIONS: Array = [
 	{"id": "ashfen", "name": "Ashfen Hollow", "color": "b0543a"},
 	{"id": "briar", "name": "Briarwatch", "color": "7c9a3c"},
@@ -154,6 +187,10 @@ var last_long_night_cycle: int = -1        # -1 means no Long Night has fired ye
 var long_night_settled: bool = false
 var allegiance: Dictionary = {}            # {offices, decrees, cooldowns, loyalty}
 var raid_mission: Dictionary = {}          # a playable neighbour raid, while one is in flight
+var finds: Array[Dictionary] = []          # seeded shrines/temples {id, kind, name, pos, ...} from FINDS
+var finds_found: Dictionary = {}           # find id -> elapsed when first offered at; additive save delta
+var blessings: Dictionary = {}             # blessing id -> elapsed when it fades; additive save delta
+var relics: Array[String] = []             # relic ids kept at the manor; additive save delta
 var long_night: Dictionary = {}            # {cycle, wave, start_elapsed, next_at, active}
 var _next_outpost: int = 1
 var _elev := FastNoiseLite.new()
@@ -183,6 +220,10 @@ func generate(new_seed: int) -> void:
 	long_night_settled = false
 	raid_mission = {}
 	long_night = {}
+	finds.clear()
+	finds_found.clear()
+	blessings.clear()
+	relics.clear()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = new_seed * 7919 + 13
 	_setup_river(rng)
@@ -204,6 +245,7 @@ func generate(new_seed: int) -> void:
 		})
 	_place_bridges()
 	_place_fishing_spots()
+	_place_finds()
 	allegiance = _fresh_allegiance()
 	revision += 1
 
@@ -563,8 +605,8 @@ func forest_state(pos: Vector2) -> Dictionary:
 	if owner_at(pos.x, pos.y) == "home":
 		return {"state": "cleared", "label": "Cleared for good — inside your claim.", "seconds_left": 0.0}
 	if age < STUMP_SECONDS:
-		return {"state": "resting", "label": "Resting — a stump remains; saplings in ~%d min." % int(ceil((STUMP_SECONDS - age) / 60.0)), "seconds_left": REGROW_SECONDS - age}
-	return {"state": "recovering", "label": "Recovering — saplings up; forest returns in ~%d min." % int(ceil((REGROW_SECONDS - age) / 60.0)), "seconds_left": REGROW_SECONDS - age}
+		return {"state": "resting", "label": "Resting — a stump remains; saplings in ~%d min." % int(ceil((STUMP_SECONDS - age) / 60.0)), "seconds_left": regrow_seconds() - age}
+	return {"state": "recovering", "label": "Recovering — saplings up; forest returns in ~%d min." % int(ceil((regrow_seconds() - age) / 60.0)), "seconds_left": regrow_seconds() - age}
 
 
 
@@ -1017,13 +1059,13 @@ func advance(seconds: float) -> bool:
 		var age: float = elapsed - float(cleared[key])
 		if age >= STUMP_SECONDS and age - seconds < STUMP_SECONDS and owner_at(centre.x, centre.y) != "home":
 			cleared_revision += 1   # stump -> sapling: rebuild chunks so recovery is visible
-		if age >= REGROW_SECONDS and owner_at(centre.x, centre.y) != "home":
+		if age >= regrow_seconds() and owner_at(centre.x, centre.y) != "home":
 			cleared.erase(key)
 			cleared_revision += 1
 			events.append({"kind": "forest_regrown", "x": centre.x, "z": centre.y})
 	# Fish stock recovers while a spot rests; catches thin it (honest overfishing).
 	for id: Variant in fish_stock.keys():
-		fish_stock[id] = minf(1.0, float(fish_stock[id]) + seconds / FISH_RECOVER_SECONDS)
+		fish_stock[id] = minf(1.0, float(fish_stock[id]) + seconds / fish_recover_seconds())
 	# Fishers on the manor's banks land a catch every FISH_SECONDS of active play.
 	fish_clock += seconds
 	if fish_clock >= FISH_SECONDS:
@@ -1035,7 +1077,7 @@ func advance(seconds: float) -> bool:
 			if owner_at(at.x, at.y) != "home":
 				continue
 			spots += 1
-			food += maxi(1, int(round(float(FISH_FOOD) * fish_factor(int(spot["id"])))))
+			food += maxi(1, int(round(float(FISH_FOOD) * fish_factor(int(spot["id"])))) + (2 if has_relic("moonwater_phial") else 0))
 			fish_stock[str(int(spot["id"]))] = maxf(0.0, fish_stock_of(int(spot["id"])) - FISH_DRAIN)
 		if spots > 0:
 			events.append({"kind": "catch", "spots": spots, "loot": {"food": food}})
@@ -1492,6 +1534,124 @@ func clear_tile(pos: Vector2) -> bool:
 	return true
 
 
+# --- Exploration finds --------------------------------------------------------------------------
+# Seeded placement: each find on dry ground at its ring distance, clear of settlements and the
+# river. Deterministic from the realm seed, so saves only store what was discovered.
+func _place_finds() -> void:
+	finds.clear()
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value * 104729 + 7
+	var turn: float = rng.randf_range(0.0, TAU)
+	for index in FINDS.size():
+		var spec: Dictionary = FINDS[index]
+		var angle: float = turn + TAU * float(index) / float(FINDS.size()) + rng.randf_range(-0.3, 0.3)
+		var pos: Vector2 = _dry_spot(angle, float(spec["distance"]))
+		var entry: Dictionary = (spec as Dictionary).duplicate(true)
+		entry["pos"] = pos
+		finds.append(entry)
+
+
+func _near_find(x: float, z: float, reach: float) -> bool:
+	for find: Dictionary in finds:
+		if (find["pos"] as Vector2).distance_to(Vector2(x, z)) < reach:
+			return true
+	return false
+
+
+func find_at(at: Vector2) -> Dictionary:
+	for find: Dictionary in finds:
+		if (find["pos"] as Vector2).distance_to(at) <= FIND_TAP_RADIUS:
+			return find
+	return {}
+
+
+func find_by_id(id: String) -> Dictionary:
+	for find: Dictionary in finds:
+		if str(find["id"]) == id:
+			return find
+	return {}
+
+
+func blessing_active(blessing: String) -> bool:
+	return float(blessings.get(blessing, 0.0)) > elapsed
+
+
+func blessing_left(blessing: String) -> float:
+	return maxf(0.0, float(blessings.get(blessing, 0.0)) - elapsed)
+
+
+func has_relic(relic: String) -> bool:
+	return relic in relics
+
+
+# Honest state for the card: undiscovered, blessing running (with minutes left), or quiet again.
+func find_state(id: String) -> Dictionary:
+	var find: Dictionary = find_by_id(id)
+	if find.is_empty():
+		return {}
+	var found: bool = finds_found.has(id)
+	var state: String = "undiscovered" if not found else "quiet"
+	var label: String = "Undiscovered — no offering has been left here yet."
+	if str(find["kind"]) == "temple" and has_relic(str(find.get("relic", ""))):
+		state = "relic_kept"
+		label = "The relic rests at the manor now. The ruin keeps its silence."
+	elif found and blessing_active(str(find.get("blessing", ""))):
+		state = "blessed"
+		label = "Blessing holds for ~%d more minutes. Re-offering renews it." % int(ceil(blessing_left(str(find["blessing"])) / 60.0))
+	elif found:
+		label = "Known to the manor. The blessing has faded; an offering renews it."
+	return {"state": state, "label": label, "found": found}
+
+
+# Leave an offering (the caller spends it). Shrines grant/renew their blessing; temples give
+# their relic once. Returns what changed, or {} for an unknown find / relic already kept.
+func offer_find(id: String) -> Dictionary:
+	var find: Dictionary = find_by_id(id)
+	if find.is_empty():
+		return {}
+	if str(find["kind"]) == "temple":
+		var relic: String = str(find.get("relic", ""))
+		if has_relic(relic):
+			return {}
+		relics.append(relic)
+		finds_found[id] = elapsed
+		revision += 1
+		events.append({"kind": "relic_found", "find": id, "relic": relic})
+		return {"relic": relic, "name": find["name"], "effect": find["effect"]}
+	var blessing: String = str(find.get("blessing", ""))
+	blessings[blessing] = elapsed + BLESSING_SECONDS
+	finds_found[id] = elapsed
+	revision += 1
+	events.append({"kind": "blessing", "find": id, "blessing": blessing})
+	return {"blessing": blessing, "name": find["name"], "effect": find["effect"]}
+
+
+# Blessing/relic factors the rest of the game reads. 1.0 means no blessing.
+func regrow_seconds() -> float:
+	return REGROW_SECONDS * 0.5 if blessing_active("grove") else REGROW_SECONDS
+
+
+func fish_recover_seconds() -> float:
+	return FISH_RECOVER_SECONDS * 0.5 if blessing_active("tide") else FISH_RECOVER_SECONDS
+
+
+func blessing_factor(blessing: String) -> float:
+	return 1.15 if blessing_active(blessing) else 1.0
+
+
+func relic_factor() -> float:
+	return 1.05 if has_relic("ember_relic") else 1.0
+
+
+# Found/unfound readout for the land card: never reveals where the unfound ones are.
+func finds_readout() -> Dictionary:
+	var active: Array[String] = []
+	for blessing: Variant in blessings:
+		if blessing_active(str(blessing)):
+			active.append("%s (~%d min)" % [str(blessing).capitalize(), int(ceil(blessing_left(str(blessing)) / 60.0))])
+	return {"found": finds_found.size(), "total": finds.size(), "blessings": active, "relics": relics.duplicate()}
+
+
 # --- Trees --------------------------------------------------------------------------------------
 
 func chunk_count() -> int:
@@ -1530,6 +1690,8 @@ func trees_in_chunk(chunk: Vector2i, density: float = 1.0) -> Array[Dictionary]:
 			if absf(x) < SCENERY_CLEAR.x and absf(z) < SCENERY_CLEAR.y:
 				continue
 			if _near_site(x, z, SITE_CORE + 4.0):
+				continue
+			if _near_find(x, z, 6.0):
 				continue
 			var y: float = height_at(x, z)
 			var biome: String = _biome_for(x, z, y)
@@ -1692,7 +1854,8 @@ func to_dict() -> Dictionary:
 		"season": {"cursor": season_cursor, "cycle": season_cycle, "last_long_night_cycle": last_long_night_cycle, "settled": long_night_settled},
 		"allegiance": allegiance.duplicate(true),
 		"raid_mission": raid_mission.duplicate(true),
-		"long_night": long_night.duplicate(true)}
+		"long_night": long_night.duplicate(true),
+		"finds": {"found": finds_found.duplicate(), "blessings": blessings.duplicate(), "relics": relics.duplicate()}}
 
 
 # Regenerates the world from its seed, then restores each settlement's growth. Returns false and
@@ -1777,5 +1940,23 @@ func from_dict(data: Variant) -> bool:
 		raid = {"site": str(march["site"]), "strength": maxi(0, int(march.get("strength", 0))), "fighters": maxi(0, int(march.get("fighters", 0))),
 			"left": clampf(float(march.get("left", 0.0)), 0.0, total), "total": total,
 			"start": Vector2(float(march.get("x", 0.0)), float(march.get("z", 0.0)))}
+	# Exploration finds: additive; old saves simply have none discovered yet.
+	var saved_finds: Variant = data.get("finds", {})
+	if saved_finds is Dictionary:
+		var found_read: Variant = (saved_finds as Dictionary).get("found", {})
+		if found_read is Dictionary:
+			for id: Variant in (found_read as Dictionary):
+				if not find_by_id(str(id)).is_empty():
+					finds_found[str(id)] = clampf(float(found_read[id]), 0.0, elapsed)
+		var blessing_read: Variant = (saved_finds as Dictionary).get("blessings", {})
+		if blessing_read is Dictionary:
+			for blessing: Variant in (blessing_read as Dictionary):
+				blessings[str(blessing)] = clampf(float(blessing_read[blessing]), 0.0, elapsed + BLESSING_SECONDS)
+		var relic_read: Variant = (saved_finds as Dictionary).get("relics", [])
+		if relic_read is Array:
+			for relic: Variant in (relic_read as Array):
+				for find: Dictionary in finds:
+					if str(find.get("relic", "")) == str(relic) and not has_relic(str(relic)):
+						relics.append(str(relic))
 	revision += 1
 	return true
