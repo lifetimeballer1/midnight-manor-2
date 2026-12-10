@@ -110,6 +110,10 @@ var region_progress: Dictionary = {}
 var next_id: int = 1
 var birth_timer: float = 0
 var paths: Dictionary = {}
+var motion_state: Dictionary = {}   # id -> {speed_factor} transient, never saved
+var pending_strikes: Array[Dictionary] = []   # windup/projectile strikes, never saved
+var pending_spawns: Array[Dictionary] = []    # staggered raid spawns, never saved
+var spawn_clock: float = 0.0
 var route_cache: Dictionary = {}
 var job_timer: float = 0
 var workplace_specs: Dictionary = {}
@@ -1619,6 +1623,18 @@ func _path_reachable(u: Dictionary, target: Vector2, enemy: bool) -> bool:
 	return not _cached_route(start, goal, enemy).is_empty()
 
 
+# Straight segment stays on walkable tiles (sampled every 0.25 tile)?
+func _segment_clear(from: Vector2, to: Vector2, enemy: bool) -> bool:
+	var dist: float = from.distance_to(to)
+	var samples: int = maxi(1, int(ceil(dist / 0.25)))
+	for i in range(1, samples + 1):
+		var at: Vector2 = from.lerp(to, float(i) / float(samples))
+		var tile := Vector2i(floori(at.x), floori(at.y))
+		if not in_world(tile) or _blocked(tile, enemy):
+			return false
+	return true
+
+
 func _walk(u: Dictionary, target: Vector2, dt: float, enemy: bool = false) -> bool:
 	if not in_world(Vector2i(floori(target.x), floori(target.y))):
 		return false
@@ -1627,7 +1643,6 @@ func _walk(u: Dictionary, target: Vector2, dt: float, enemy: bool = false) -> bo
 	var goal := Vector2i(floori(target.x), floori(target.y))
 	var cached: Dictionary = paths.get(id, {})
 	if cached.is_empty() or cached.get("goal") != goal or cached.get("revision") != path_revision:
-		# Duplicate: the shared array must never be mutated by per-unit stepping.
 		var fresh: Array = Array(_cached_route(start, goal, enemy)).duplicate()
 		if fresh.is_empty():
 			return false
@@ -1635,22 +1650,102 @@ func _walk(u: Dictionary, target: Vector2, dt: float, enemy: bool = false) -> bo
 		cached = {"goal": goal, "revision": path_revision, "steps": fresh}
 		paths[id] = cached
 	var steps: Array = cached["steps"]
-	var waypoint: Vector2 = Vector2(steps[0]) + Vector2.ONE * 0.5 if not steps.is_empty() else target
 	var before: Vector2 = position_of(u)
-	var speed: float = (1.2 * float(_role_stats(str(u.get("role", ""))).get("speed", 1.0)) * (1.6 if u.has("routed") else 1.0) if enemy else _stat(u, "speed") * living.speed_at(before)) * dt
+	# String-pulling: aim at the farthest path step with a clear straight
+	# segment (or the target itself), killing the tile-centre staircase.
+	# Corner rounding: when the aim point is a corner step, aim 0.35 tiles
+	# short of it so turns arc instead of snapping.
+	var waypoint: Vector2 = target
+	var aim_index: int = -1
+	if _segment_clear(before, target, enemy):
+		waypoint = target
+	else:
+		for i in range(steps.size() - 1, -1, -1):
+			var cand: Vector2 = Vector2(steps[i]) + Vector2.ONE * 0.5
+			if _segment_clear(before, cand, enemy):
+				waypoint = cand
+				aim_index = i
+				break
+		if aim_index < 0 and not steps.is_empty():
+			waypoint = Vector2(steps[0]) + Vector2.ONE * 0.5
+			aim_index = 0
+		elif aim_index >= 0 and aim_index < steps.size() - 1:
+			var to_corner: Vector2 = waypoint - before
+			if to_corner.length() > 0.35:
+				waypoint = before + to_corner.normalized() * (to_corner.length() - 0.35)
+	var base_speed: float = 1.2 * float(_role_stats(str(u.get("role", ""))).get("speed", 1.0)) * (1.6 if u.has("routed") else 1.0) if enemy else _stat(u, "speed") * living.speed_at(before)
+	# Acceleration ramp 0.25 s; ease-out over the last 0.6 tiles to 40%.
+	var state: Dictionary = motion_state.get(id, {"factor": 0.0})
+	var factor: float = minf(1.0, float(state.get("factor", 0.0)) + dt / 0.25)
+	state["factor"] = factor
+	motion_state[id] = state
+	var remaining: float = before.distance_to(target)
+	var ease: float = 1.0
+	if remaining < 0.6:
+		ease = lerpf(0.4, 1.0, remaining / 0.6)
+	var speed: float = base_speed * factor * ease * dt
 	var point: Vector2 = before.move_toward(waypoint, speed)
 	if not enemy:
 		living.walked(before, point, elapsed)
 	u["x"] = point.x
 	u["y"] = point.y
 	var arrived: bool = point.distance_to(target) < 0.05
-	# Someone already standing at the goal (workers sheltering by the Hall in a raid) stands
-	# still instead of walking on the spot.
+	if arrived:
+		state["factor"] = 0.0
 	if not arrived or not point.is_equal_approx(before):
 		u["phase"] = "walk"
-	if not steps.is_empty() and point.distance_to(waypoint) < 0.01:
+	# Drop path steps we have passed or can now skip.
+	while not steps.is_empty() and point.distance_to(Vector2(steps[0]) + Vector2.ONE * 0.5) < 0.35:
 		steps.pop_front()
 	return arrived
+
+
+# Separation: overlapping bodies push apart (0.42 tiles, 1.2 tiles/s cap).
+# Spatial hash, skipped entirely past 60 actors, never into a blocked tile,
+# derived from positions only (nothing saved).
+func _separation_tick(dt: float) -> void:
+	var bodies: Array = []
+	for u: Dictionary in units:
+		if float(u["hp"]) > 0.0:
+			bodies.append([u, false])
+	for e: Dictionary in enemies:
+		if float(e["hp"]) > 0.0:
+			bodies.append([e, true])
+	if bodies.size() < 2 or bodies.size() > 60:
+		return
+	var sep_hash: Dictionary = {}
+	for entry: Array in bodies:
+		var pos: Vector2 = position_of(entry[0])
+		var key := Vector2i(floori(pos.x), floori(pos.y))
+		if not sep_hash.has(key):
+			sep_hash[key] = []
+		(sep_hash[key] as Array).append(entry)
+	for entry: Array in bodies:
+		var u: Dictionary = entry[0]
+		var enemy: bool = bool(entry[1])
+		var pos: Vector2 = position_of(u)
+		var push := Vector2.ZERO
+		var cell := Vector2i(floori(pos.x), floori(pos.y))
+		for dx in range(-1, 2):
+			for dy in range(-1, 2):
+				for other: Array in sep_hash.get(cell + Vector2i(dx, dy), []):
+					if int(other[0]["id"]) == int(u["id"]):
+						continue
+					var away: Vector2 = pos - position_of(other[0])
+					var dist: float = away.length()
+					if dist > 0.001 and dist < 0.42:
+						push += away.normalized() * (0.42 - dist) / 0.42
+					elif dist <= 0.001:
+						var angle: float = float(posmod(int(u["id"]), 8)) * TAU / 8.0
+						push += Vector2(cos(angle), sin(angle)) * 0.5
+		if push == Vector2.ZERO:
+			continue
+		var step: Vector2 = push.normalized() * minf(push.length(), 1.0) * 1.2 * dt
+		var next: Vector2 = pos + step
+		var tile := Vector2i(floori(next.x), floori(next.y))
+		if in_world(tile) and not _blocked(tile, enemy):
+			u["x"] = next.x
+			u["y"] = next.y
 
 
 func _hall() -> Dictionary:
@@ -1709,6 +1804,8 @@ func tick(dt: float) -> void:
 			u["hp"] = minf(float(u["max_hp"]), float(u["hp"]) + float(u["max_hp"]) * 0.012 * (1.0 + chronicle.bonus("heal") + needs.fed_bonus(self, "heal")) * perks.heal_at(self, position_of(u)) * dt)
 		_unit_tick(u, dt)
 	_raid_tick(dt)
+	_separation_tick(dt)
+	_pending_strikes_tick(dt)
 	_automation_tick(dt)
 	stewards.tick(self, dt)
 	living.tick(self, dt)
@@ -2276,6 +2373,59 @@ func _ruin(at: Vector2) -> void:
 	events.append({"kind": "destroyed", "x": at.x, "y": at.y})
 
 
+const ATTACK_WINDUP: float = 0.25
+const PROJECTILE_SPEED: float = 14.0   # tiles per second
+const FIGHTER_COOLDOWNS: Dictionary = {"warrior": 1.0, "archer": 1.4, "ranger": 1.2, "warden": 1.3, "oathsworn": 1.3}
+const RAIDER_COOLDOWNS: Dictionary = {"raider": 1.1, "scout": 0.8}
+
+
+# Windup, then strike: melee lands at 0.25 s, projectiles fly at 14 tiles/s
+# and damage applies on arrival. Pending strikes are transient (never saved);
+# a strike whose target fell meanwhile fizzles.
+func _schedule_strike(attacker_id: int, target_id: int, damage: float, ranged: bool, from: Vector2, friendly_target: bool) -> void:
+	pending_strikes.append({"t": ATTACK_WINDUP, "stage": "windup", "attacker": attacker_id,
+		"target": target_id, "damage": damage, "ranged": ranged,
+		"from_x": from.x, "from_y": from.y, "friendly_target": friendly_target})
+
+
+func _find_body(id: int, friendly: bool) -> Dictionary:
+	for body: Dictionary in (units if friendly else enemies):
+		if int(body["id"]) == id:
+			return body
+	return {}
+
+
+func _pending_strikes_tick(dt: float) -> void:
+	for i in range(pending_strikes.size() - 1, -1, -1):
+		var strike: Dictionary = pending_strikes[i]
+		strike["t"] = float(strike["t"]) - dt
+		if float(strike["t"]) > 0.0:
+			continue
+		var target: Dictionary = _find_body(int(strike["target"]), bool(strike["friendly_target"]))
+		if target.is_empty() or float(target["hp"]) <= 0.0:
+			pending_strikes.remove_at(i)
+			continue
+		if str(strike["stage"]) == "windup" and bool(strike["ranged"]):
+			var from := Vector2(float(strike["from_x"]), float(strike["from_y"]))
+			_shot(from, position_of(target))
+			strike["stage"] = "flight"
+			strike["t"] = maxf(0.03, from.distance_to(position_of(target)) / PROJECTILE_SPEED)
+			continue
+		pending_strikes.remove_at(i)
+		if bool(strike["friendly_target"]):
+			target["hp"] = maxf(0.0, float(target["hp"]) - float(strike["damage"]))
+			events.append({"kind": "hit", "x": float(target["x"]), "y": float(target["y"]), "amount": float(strike["damage"]), "friendly": true})
+			if float(target["hp"]) <= 0.0:
+				raid_stats["defenders_lost"] += 1
+				_fall(position_of(target), "home")
+		else:
+			var dealt: float = WarRules.harm(self, target, float(strike["damage"]), "")
+			var attacker: Dictionary = _find_body(int(strike["attacker"]), true)
+			if float(target["hp"]) <= 0.0 and not attacker.is_empty():
+				WarRules.credit_kill(self, attacker, target)
+			events.append({"kind": "hit", "x": float(target["x"]), "y": float(target["y"]), "amount": dealt, "friendly": false})
+
+
 func _fighter(u: Dictionary, dt: float) -> void:
 	var enemy: Dictionary = _threat_enemy(u)
 	if enemy.is_empty():
@@ -2298,19 +2448,24 @@ func _fighter(u: Dictionary, dt: float) -> void:
 	if gap <= _stat(u, "range"):
 		u["phase"] = "attack"
 		if u["cooldown"] <= 0:
-			var damage: float = WarRules.harm(self, enemy, _stat(u, "damage"), str(u["type"]))
-			if float(enemy["hp"]) <= 0.0:
-				WarRules.credit_kill(self, u, enemy)
-			events.append({"kind": "hit", "x": float(enemy["x"]), "y": float(enemy["y"]), "amount": damage, "friendly": false})
-			u["cooldown"] = 1.0
-			if u["type"] == "archer":
-				_shot(here, position_of(enemy))
-			else:
+			var ranged: bool = _stat(u, "range") > 1.5
+			_schedule_strike(int(u["id"]), int(enemy["id"]), _stat(u, "damage"), ranged, here, false)
+			u["cooldown"] = float(FIGHTER_COOLDOWNS.get(str(u["type"]), 1.0))
+			if not ranged:
 				_hit(position_of(enemy), "home")
 		return
 	if u["hold"]:
 		return
-	if _walk(u, position_of(enemy), dt) or u["phase"] == "walk":
+	# Melee fighters claim a slot on a 0.9-tile ring around their target
+	# (8 slots by unit id) instead of all walking to the same point.
+	var goal_point: Vector2 = position_of(enemy)
+	if _stat(u, "range") <= 1.5:
+		var slot_angle: float = float(posmod(int(u["id"]), 8)) * TAU / 8.0
+		var slot: Vector2 = position_of(enemy) + Vector2(cos(slot_angle), sin(slot_angle)) * 0.9
+		var slot_tile := Vector2i(floori(slot.x), floori(slot.y))
+		if in_world(slot_tile) and not _blocked(slot_tile, false):
+			goal_point = slot
+	if _walk(u, goal_point, dt) or u["phase"] == "walk":
 		return
 	# No way through to this raider (a wall between): stand at the nearest open ground instead
 	# of freezing where they are. Re-chosen every so often as the raider moves.
@@ -2371,12 +2526,24 @@ func raid_faction_name() -> String:
 	return str(next_faction.get("name", "Raiders"))
 
 
+# Spawn sides for a wave: one side early, all four from wave 5.
+func raid_sides(wave_number: int) -> Array[int]:
+	var sides: int = mini(4, 1 + wave_number / 2)
+	var out: Array[int] = []
+	for i in sides:
+		out.append((wave_number - 1 + i) % 4)
+	return out
+
+
 func raid_direction() -> String:
 	var wave_number: int = wave if raid_active else wave + 1
-	var count: int = mini(int(world_specs["homeRaids"].get("maxCount", 8)), wave_number + 1)
-	if count >= 4:
+	var sides: Array[int] = raid_sides(wave_number)
+	if sides.size() >= 4:
 		return "ALL SIDES"
-	return ["WEST", "EAST", "NORTH", "SOUTH"][(wave_number - 1) % 4]
+	var names: Array[String] = []
+	for side in sides:
+		names.append(["WEST", "EAST", "NORTH", "SOUTH"][side])
+	return " + ".join(names)
 
 
 func _role_stats(role: String) -> Dictionary:
@@ -2395,8 +2562,11 @@ func _spawn_raid() -> void:
 	count = maxi(1, roundi(float(count) * MoonRules.enemy_multiplier(moon_phase)))
 	var base: float = 70.0 + mini(wave, 30) * 10.0
 	var bounds: Rect2i = world_bounds()
+	var sides: Array[int] = raid_sides(wave)
+	pending_spawns.clear()
+	spawn_clock = 0.0
 	for index in count:
-		var side: int = index % 4 if count >= 4 else (wave - 1) % 4
+		var side: int = sides[index % sides.size()]
 		var point := Vector2(bounds.position.x + 0.5, 3.5 + index * 1.1)
 		match side:
 			1: point = Vector2(bounds.end.x - 0.5, 4.5 + index)
@@ -2407,7 +2577,7 @@ func _spawn_raid() -> void:
 		var role: String = str(roles[index % roles.size()])
 		var stats: Dictionary = _role_stats(role)
 		var hp: float = base * float(stats.get("hp", 1.0))
-		enemies.append({"id": _id(), "type": "raider", "role": role, "raids_resources": role == "scout" or (role == "raider" and index % 2 == 1), "faction": str(faction.get("id", "thornband")),
+		pending_spawns.append({"id": _id(), "type": "raider", "role": role, "raids_resources": role == "scout" or (role == "raider" and index % 2 == 1), "faction": str(faction.get("id", "thornband")),
 			"x": point.x, "y": point.y, "hp": hp, "max_hp": hp, "phase": "walk", "cooldown": 0.0})
 	war_log = WarRules.new_log()
 	war_log["base"] = raid_stats.duplicate(true)
@@ -2419,16 +2589,20 @@ func _spawn_raid() -> void:
 	notice = "Wave %d / %s / hold the Manor!" % [wave, str(faction.get("name", "Raiders"))]
 	if WarRules.warlord_wave(wave):
 		# The warlord rides in behind the first raider, from the same side.
-		var lead: Vector2 = position_of(enemies[0]) if not enemies.is_empty() else _entry_point(Vector2(bounds.position.x + 0.5, 8.0))
+		var lead: Vector2 = position_of(pending_spawns[0]) if not pending_spawns.is_empty() else _entry_point(Vector2(bounds.position.x + 0.5, 8.0))
 		var stats: Dictionary = _role_stats("warlord")
 		var hp: float = base * float(stats.get("hp", 4.5))
-		enemies.append({"id": _id(), "type": "raider", "role": "warlord", "raids_resources": false, "faction": str(faction.get("id", "thornband")),
+		pending_spawns.append({"id": _id(), "type": "raider", "role": "warlord", "raids_resources": false, "faction": str(faction.get("id", "thornband")),
 			"x": lead.x, "y": lead.y, "hp": hp, "max_hp": hp, "phase": "walk", "cooldown": 0.0})
 		war_log["warlord"] = WarRules.warlord_name(faction)
 		events.append({"kind": "warlord", "name": war_log["warlord"], "faction": str(faction.get("name", "Raiders"))})
 		notice = "Wave %d / %s rides with the %s. Bring the warlord down and the band will break!" % [wave, str(war_log["warlord"]), str(faction.get("name", "Raiders"))]
 	# Raid strength follows defence strength; story raids keep their size.
 	war_log["share"] = 1.0 if not scripted_raid.is_empty() else Threat.ease_raid(self)
+	# Spawn stagger: first raider now, the rest one every 1.2 s.
+	if not pending_spawns.is_empty():
+		enemies.append(pending_spawns.pop_front())
+		spawn_clock = 1.2
 
 
 # Where a raider steps onto the land. The spawn lines follow the claimed land's bounding box,
@@ -2508,6 +2682,11 @@ func _raid_tick(dt: float) -> void:
 		if raid_warning and elapsed >= next_raid_at:
 			_spawn_raid()
 		return
+	if not pending_spawns.is_empty():
+		spawn_clock -= dt
+		if spawn_clock <= 0.0:
+			enemies.append(pending_spawns.pop_front())
+			spawn_clock = 1.2
 	if home_raid.active.is_empty(): home_raid.begin(self)
 	for b in buildings:
 		var target: Dictionary = home_raid.active["targets"].get(str(int(b["id"])), {})
@@ -2552,14 +2731,9 @@ func _raid_tick(dt: float) -> void:
 			enemy["fy"] = float(opponent["y"])
 			if enemy["cooldown"] <= 0:
 				var damage: float = WarRules.raider_damage(enemy, (8 + wave * 2) * float(_role_stats(str(enemy.get("role", "raider"))).get("damage", 1.0)))
-				opponent["hp"] = maxf(0, float(opponent["hp"]) - damage)
-				events.append({"kind": "hit", "x": float(opponent["x"]), "y": float(opponent["y"]), "amount": damage, "friendly": true})
-				if reach > 1.5: _shot(position_of(enemy), position_of(opponent))
-				else: _hit(position_of(opponent), "foe")
-				if opponent["hp"] <= 0.0:
-					raid_stats["defenders_lost"] += 1
-					_fall(position_of(opponent), "home")
-				enemy["cooldown"] = 1
+				_schedule_strike(int(enemy["id"]), int(opponent["id"]), damage, reach > 1.5, position_of(enemy), true)
+				if reach <= 1.5: _hit(position_of(opponent), "foe")
+				enemy["cooldown"] = float(RAIDER_COOLDOWNS.get(str(enemy.get("role", "raider")), 1.0))
 			continue
 		var role_name: String = str(enemy.get("role", "raider"))
 		if role_name == "bombard":
@@ -2630,7 +2804,7 @@ func _raid_tick(dt: float) -> void:
 			enemies.remove_at(index)
 	if has_point(warlord_down):
 		WarRules.rout(self, warlord_down, warlord_faction)
-	if enemies.is_empty() or home_raid.stars() == 3 or home_raid.active["seconds"] >= HomeRaid.MAX_SECONDS:
+	if (enemies.is_empty() and pending_spawns.is_empty()) or home_raid.stars() == 3 or home_raid.active["seconds"] >= HomeRaid.MAX_SECONDS:
 		_finish_raid(home_raid.stars() == 0)
 
 
@@ -2669,6 +2843,8 @@ func _finish_raid(victory: bool) -> void:
 	raid_warning = false
 	rally_time = 0.0
 	enemies.clear()
+	pending_spawns.clear()
+	pending_strikes.clear()
 	_invalidate()
 	scripted_raid = ""
 	raid_span = (240.0 if victory else 360.0) * daily.span_scale()

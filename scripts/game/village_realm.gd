@@ -149,7 +149,8 @@ func _ready() -> void:
 				zoom = clampf(float(parts[2]), 12.0, zoom_max)
 				if parts.size() == 5:   # optional yaw,tilt in degrees, within the player's own limits
 					yaw = deg_to_rad(float(parts[3]))
-					tilt = clampf(deg_to_rad(float(parts[4])), 0.3, 1.25)
+					tilt = clampf(deg_to_rad(float(parts[4])), 0.42, 1.25)
+				_sync_desired_camera()
 				_camera_update()
 	realm_stream(true)
 
@@ -572,6 +573,10 @@ func _realm_haunt_now() -> Color:
 
 # Ground Y of the drawn terrain at (x, z): the same triangles as the mesh, so anything set on the
 # ground (buildings, stilts, trees, people) meets it exactly rather than the smoother true height.
+func _surface_y(x: float, z: float) -> float:
+	return realm_surface_y(x, z)
+
+
 func realm_surface_y(x: float, z: float) -> float:
 	if _realm_heights.is_empty():
 		return realm.height_at(x, z)
