@@ -8,8 +8,11 @@ LICENSE.txt in each folder. Only models actually used are included.
   https://kaylousberg.itch.io/kaykit-forest
 - halloween/ — Halloween Bits 1.0 FREE (orange pine, dead tree + atlas)
   https://kaylousberg.itch.io/halloween-bits
-- adventurers/ — Adventurers 2.0 FREE license only for now; character
-  models land with the character unification slice.
+- adventurers/ — Adventurers 2.0 FREE (Barbarian, Knight, Mage, Ranger,
+  Rogue, Rogue_Hooded + Rig_Medium animation libraries). All 37
+  professions map onto these six models in village_characters.gd:
+  per-profession moonlit tint, back prop and build; hoods only on
+  ranger/scout/woodward/forager.
   https://kaylousberg.itch.io/kaykit-adventurers
 
 Customization: atlas colours are sampled and remapped to the moonlit

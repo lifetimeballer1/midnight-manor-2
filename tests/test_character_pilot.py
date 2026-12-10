@@ -61,11 +61,28 @@ class CharacterPilotTests(unittest.TestCase):
         defenses = (ROOT / "scripts/game/village_defenses.gd").read_text()
         self.assertIn('characters.dress(sentry, "archer", DEF_SENTRY_SCALE)', defenses)
 
-    def test_pilot_does_not_touch_glbs_or_clips(self):
-        # Runtime dress layer only: no asset paths, no animation control.
-        self.assertNotIn(".glb", self.module)
-        self.assertNotIn("AnimationPlayer", self.module)
+    def test_kaykit_models_and_clips_wired(self):
+        # KayKit unification: models + Rig_Medium clips, back props kept,
+        # bolted-on hood/cloak dress layer retired.
+        self.assertIn("assets/kaykit/adventurers/", self.module)
+        self.assertIn("AnimationPlayer", self.module)
         self.assertIn("BoneAttachment3D", self.module)
+        self.assertNotIn("hybrid_dressed", self.module)
+        self.assertIn("characters.spawn", self.game)
+
+    def test_not_everybody_hooded(self):
+        import re as _re
+        hooded = _re.findall(r'"(\w+)": \{[^}]*"model": "Rogue_Hooded"', self.module)
+        self.assertLessEqual(len(hooded), 6, hooded)
+        for profession in ("ranger", "scout", "woodward"):
+            self.assertIn(profession, hooded)
+
+    def test_every_profession_has_a_model(self):
+        import re as _re
+        models = _re.findall(r'"model": "(\w+)"', self.module)
+        self.assertEqual(len(models), len(self.professions))
+        self.assertLessEqual(set(models),
+            {"Barbarian", "Knight", "Mage", "Ranger", "Rogue", "Rogue_Hooded"})
 
 
 class TerrainLooksTests(unittest.TestCase):

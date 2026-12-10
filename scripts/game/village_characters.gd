@@ -1,67 +1,67 @@
 extends RefCounted
 
-# Character hybrid pilot (2026-12-10): reference B's hoods, cloaks, layered
-# gothic outfits and gold trim at reference A's little caricature proportions.
-# See docs/character-art-bible.md.
-#
-# The delivered GLBs come from the user's Game Assets.blend (never overwritten;
-# no Blender in the build environment), so the pilot is a runtime dress layer
-# over the untouched skinned models: a chibi reproportion scale plus hood,
-# cloak, trim and an oversized back prop attached to the existing head/chest
-# bones. Animation clips, catalog entries and saves are unchanged. A Blender
-# pass can later bake this silhouette into the meshes using the art bible.
-#
-# Attachment transforms are solved from the skeleton rest pose at spawn, so
-# they are correct whatever scale the importer baked into the rig, and the
-# pieces then follow the animated bones rigidly.
+# KayKit characters (2026-12-10): all 37 professions on the KayKit
+# Adventurers models (CC0), customized to the moonlit gothic palette —
+# per-profession tint, back prop and build — so characters match the
+# KayKit environment instead of the old bolted-on hood/cloak dress layer,
+# which is retired. Hoods only where they fit the character (ranger,
+# scout, woodward, forager wear the hooded rogue); everyone else keeps
+# their model's own silhouette: knight helmet, mage hat, barbarian hair,
+# ranger hair+cape, rogue hair. Women are built thick (wide build scale).
+# Animations come from the pack's Rig_Medium libraries, renamed to the
+# game's clip contract (idle/walk/work/gather/attack/death).
 
-# Little-caricature reproportion: wider and shorter, feet stay planted because
-# the model pivot is base_center.
-const CHIBI_SCALE := Vector3(1.05, 0.82, 1.05)  # ~1.4 m: small against 3.4 m cottages
+# KayKit models stand ~2.2 m; 0.60 puts villagers at ~1.35 m, small
+# against the 1.25x taller roofed buildings, trees above rooflines.
+const KAYKIT_SCALE := 0.60
+const WOMAN_BUILD := 1.38  # thick build: wider x/z, same height
+const MODEL_DIR := "res://assets/kaykit/adventurers/"
+# Game clip -> KayKit Rig_Medium clip.
+const CLIPS: Dictionary = {
+	"idle": "Idle_A", "walk": "Walking_A", "run": "Running_A",
+	"work": "Interact", "gather": "PickUp", "attack": "Throw",
+	"death": "Death_A", "hit": "Hit_A",
+}
+const RIG_FILES: Array[String] = ["Rig_Medium_General.glb", "Rig_Medium_MovementBasic.glb"]
 
-# All 37 professions (looks pass 2 rollout). Hood/cloak colour is the
-# profession read at phone size, backed by the held prop already in the GLB
-# and the oversized back prop added here. Hood colours are unique per
-# profession; back props repeat by family. Colours stay inside the shared
-# autumn palette family (russet, moss, gold, moonlit navy, warm stone).
 const SPECS: Dictionary = {
-	"builder": {"hood": Color("7a4a2b"), "trim": Color("d4b275"), "prop": "planks"},
-	"farmer": {"hood": Color("b08a4f"), "trim": Color("e3c98a"), "prop": "wheat"},
-	"lumberjack": {"hood": Color("5d3d26"), "trim": Color("c9a06b"), "prop": "log"},
-	"archer": {"hood": Color("44583a"), "trim": Color("d4b275"), "prop": "quiver"},
-	"warrior": {"hood": Color("2c3a55"), "trim": Color("d4b275"), "prop": "plume"},
-	"mason": {"hood": Color("6b6259"), "trim": Color("cbb79b"), "prop": "stone"},
-	"apprentice": {"hood": Color("8a6d4f"), "trim": Color("d4b275"), "prop": "book"},
-	"armorer": {"hood": Color("4a4f5a"), "trim": Color("cbb79b"), "prop": "shield"},
-	"butcher": {"hood": Color("7a3b34"), "trim": Color("e3c98a"), "prop": "sack"},
-	"chorister": {"hood": Color("5a4a6b"), "trim": Color("d4b275"), "prop": "bell"},
-	"diver": {"hood": Color("2e5a66"), "trim": Color("c9a06b"), "prop": "basket"},
-	"fisherman": {"hood": Color("3d6b6e"), "trim": Color("e3c98a"), "prop": "fish"},
-	"forager": {"hood": Color("5f6b35"), "trim": Color("d4b275"), "prop": "basket"},
-	"haggler": {"hood": Color("8a5a2e"), "trim": Color("e8c87a"), "prop": "sack"},
-	"halberdier": {"hood": Color("3a4458"), "trim": Color("d4b275"), "prop": "polearm"},
-	"healer": {"hood": Color("7d8a6a"), "trim": Color("e8ddc4"), "prop": "lantern"},
-	"heartwarden": {"hood": Color("6b3a4a"), "trim": Color("e3c98a"), "prop": "lantern"},
-	"leatherworker": {"hood": Color("6e4a33"), "trim": Color("c9a06b"), "prop": "hide"},
-	"longbowman": {"hood": Color("3d5230"), "trim": Color("cbb79b"), "prop": "quiver"},
-	"miller": {"hood": Color("c9b98f"), "trim": Color("8a6d4f"), "prop": "sack"},
-	"miner": {"hood": Color("4f4238"), "trim": Color("c9a06b"), "prop": "pick"},
-	"mudlark": {"hood": Color("5a5f4a"), "trim": Color("cbb79b"), "prop": "basket"},
-	"oathsworn": {"hood": Color("232c42"), "trim": Color("e8ddc4"), "prop": "plume"},
-	"pikewoman": {"hood": Color("54455e"), "trim": Color("d4b275"), "prop": "polearm"},
-	"ranger": {"hood": Color("33482e"), "trim": Color("c9a06b"), "prop": "quiver"},
-	"sapper": {"hood": Color("6b5636"), "trim": Color("d4b275"), "prop": "barrel"},
-	"sawyer": {"hood": Color("7a5c38"), "trim": Color("e3c98a"), "prop": "planks"},
-	"scholar": {"hood": Color("4a3d5c"), "trim": Color("d4b275"), "prop": "book"},
-	"scout": {"hood": Color("55663f"), "trim": Color("cbb79b"), "prop": "scroll"},
-	"shepherd": {"hood": Color("8a7a5a"), "trim": Color("e3c98a"), "prop": "crook"},
-	"smelter": {"hood": Color("5c3a2e"), "trim": Color("e8a87a"), "prop": "ingot"},
-	"squire": {"hood": Color("6a6f7a"), "trim": Color("d4b275"), "prop": "shield"},
-	"tidecaller": {"hood": Color("2c4a6b"), "trim": Color("cbb79b"), "prop": "lantern"},
-	"toolsmith": {"hood": Color("63584a"), "trim": Color("e3c98a"), "prop": "pick"},
-	"warden": {"hood": Color("3f4a3a"), "trim": Color("d4b275"), "prop": "polearm"},
-	"weaponsmith": {"hood": Color("4e3a30"), "trim": Color("e8c87a"), "prop": "ingot"},
-	"woodward": {"hood": Color("2f4a2c"), "trim": Color("c9a06b"), "prop": "log"},
+	"builder": {"hood": Color("7a4a2b"), "trim": Color("d4b275"), "prop": "planks", "model": "Rogue", "woman": false},
+	"farmer": {"hood": Color("b08a4f"), "trim": Color("e3c98a"), "prop": "wheat", "model": "Rogue", "woman": true},
+	"lumberjack": {"hood": Color("5d3d26"), "trim": Color("c9a06b"), "prop": "log", "model": "Barbarian", "woman": false},
+	"archer": {"hood": Color("44583a"), "trim": Color("d4b275"), "prop": "quiver", "model": "Ranger", "woman": false},
+	"warrior": {"hood": Color("2c3a55"), "trim": Color("d4b275"), "prop": "plume", "model": "Knight", "woman": false},
+	"mason": {"hood": Color("6b6259"), "trim": Color("cbb79b"), "prop": "stone", "model": "Barbarian", "woman": false},
+	"apprentice": {"hood": Color("8a6d4f"), "trim": Color("d4b275"), "prop": "book", "model": "Mage", "woman": false},
+	"armorer": {"hood": Color("4a4f5a"), "trim": Color("cbb79b"), "prop": "shield", "model": "Knight", "woman": false},
+	"butcher": {"hood": Color("7a3b34"), "trim": Color("e3c98a"), "prop": "sack", "model": "Barbarian", "woman": true},
+	"chorister": {"hood": Color("5a4a6b"), "trim": Color("d4b275"), "prop": "bell", "model": "Mage", "woman": true},
+	"diver": {"hood": Color("2e5a66"), "trim": Color("c9a06b"), "prop": "basket", "model": "Rogue", "woman": false},
+	"fisherman": {"hood": Color("3d6b6e"), "trim": Color("e3c98a"), "prop": "fish", "model": "Ranger", "woman": false},
+	"forager": {"hood": Color("5f6b35"), "trim": Color("d4b275"), "prop": "basket", "model": "Rogue_Hooded", "woman": true},
+	"haggler": {"hood": Color("8a5a2e"), "trim": Color("e8c87a"), "prop": "sack", "model": "Rogue", "woman": true},
+	"halberdier": {"hood": Color("3a4458"), "trim": Color("d4b275"), "prop": "polearm", "model": "Knight", "woman": false},
+	"healer": {"hood": Color("7d8a6a"), "trim": Color("e8ddc4"), "prop": "lantern", "model": "Mage", "woman": true},
+	"heartwarden": {"hood": Color("6b3a4a"), "trim": Color("e3c98a"), "prop": "lantern", "model": "Mage", "woman": true},
+	"leatherworker": {"hood": Color("6e4a33"), "trim": Color("c9a06b"), "prop": "hide", "model": "Rogue", "woman": false},
+	"longbowman": {"hood": Color("3d5230"), "trim": Color("cbb79b"), "prop": "quiver", "model": "Ranger", "woman": false},
+	"miller": {"hood": Color("c9b98f"), "trim": Color("8a6d4f"), "prop": "sack", "model": "Rogue", "woman": true},
+	"miner": {"hood": Color("4f4238"), "trim": Color("c9a06b"), "prop": "pick", "model": "Barbarian", "woman": false},
+	"mudlark": {"hood": Color("5a5f4a"), "trim": Color("cbb79b"), "prop": "basket", "model": "Rogue", "woman": false},
+	"oathsworn": {"hood": Color("232c42"), "trim": Color("e8ddc4"), "prop": "plume", "model": "Knight", "woman": false},
+	"pikewoman": {"hood": Color("54455e"), "trim": Color("d4b275"), "prop": "polearm", "model": "Knight", "woman": true},
+	"ranger": {"hood": Color("33482e"), "trim": Color("c9a06b"), "prop": "quiver", "model": "Rogue_Hooded", "woman": false},
+	"sapper": {"hood": Color("6b5636"), "trim": Color("d4b275"), "prop": "barrel", "model": "Barbarian", "woman": false},
+	"sawyer": {"hood": Color("7a5c38"), "trim": Color("e3c98a"), "prop": "planks", "model": "Barbarian", "woman": false},
+	"scholar": {"hood": Color("4a3d5c"), "trim": Color("d4b275"), "prop": "book", "model": "Mage", "woman": false},
+	"scout": {"hood": Color("55663f"), "trim": Color("cbb79b"), "prop": "scroll", "model": "Rogue_Hooded", "woman": false},
+	"shepherd": {"hood": Color("8a7a5a"), "trim": Color("e3c98a"), "prop": "crook", "model": "Ranger", "woman": true},
+	"smelter": {"hood": Color("5c3a2e"), "trim": Color("e8a87a"), "prop": "ingot", "model": "Barbarian", "woman": false},
+	"squire": {"hood": Color("6a6f7a"), "trim": Color("d4b275"), "prop": "shield", "model": "Knight", "woman": false},
+	"tidecaller": {"hood": Color("2c4a6b"), "trim": Color("cbb79b"), "prop": "lantern", "model": "Mage", "woman": true},
+	"toolsmith": {"hood": Color("63584a"), "trim": Color("e3c98a"), "prop": "pick", "model": "Barbarian", "woman": false},
+	"warden": {"hood": Color("3f4a3a"), "trim": Color("d4b275"), "prop": "polearm", "model": "Knight", "woman": false},
+	"weaponsmith": {"hood": Color("4e3a30"), "trim": Color("e8c87a"), "prop": "ingot", "model": "Barbarian", "woman": true},
+	"woodward": {"hood": Color("2f4a2c"), "trim": Color("c9a06b"), "prop": "log", "model": "Rogue_Hooded", "woman": false},
 }
 
 var _materials: Dictionary = {}
@@ -75,36 +75,90 @@ func has_spec(profession: String) -> bool:
 # (global transforms must be valid) and before it is moved/rotated.
 # base_scale carries a spawn-site scale the dress must preserve (tower
 # sentries stand at 0.42); the reproportion multiplies it, never replaces it.
+# Spawn a KayKit character for a profession, with the game's animation
+# clips attached. Returns an empty Node3D for unknown professions so
+# callers keep their old fallback behaviour.
+static var _scenes: Dictionary = {}
+static var _library: AnimationLibrary = null
+
+
+func spawn(profession: String) -> Node3D:
+	if not SPECS.has(profession):
+		return Node3D.new()
+	var model_name: String = str(SPECS[profession]["model"])
+	if not _scenes.has(model_name):
+		_scenes[model_name] = load(MODEL_DIR + model_name + ".glb")
+	var scene: Variant = _scenes[model_name]
+	if not scene is PackedScene:
+		return Node3D.new()
+	var model := (scene as PackedScene).instantiate() as Node3D
+	model.set_meta("kaykit_profession", profession)
+	_apply_build(model, profession, 1.0)
+	var player := AnimationPlayer.new()
+	player.name = "AnimationPlayer"
+	model.add_child(player)
+	player.add_animation_library("", _animation_library())
+	return model
+
+
+func _animation_library() -> AnimationLibrary:
+	if _library != null:
+		return _library
+	_library = AnimationLibrary.new()
+	var by_name: Dictionary = {}
+	for file in RIG_FILES:
+		var rig := (load(MODEL_DIR + file) as PackedScene).instantiate()
+		var rig_player := rig.find_child("AnimationPlayer", true, false) as AnimationPlayer
+		if rig_player != null:
+			for clip in rig_player.get_animation_list():
+				by_name[clip] = rig_player.get_animation(clip)
+		rig.free()
+	for game_clip in CLIPS:
+		var source: Variant = by_name.get(CLIPS[game_clip])
+		if source is Animation:
+			_library.add_animation(game_clip, source)
+	return _library
+
+
+func _apply_build(model: Node3D, profession: String, base_scale: float) -> void:
+	var build: float = WOMAN_BUILD if bool(SPECS[profession].get("woman", false)) else 1.0
+	model.scale = Vector3(build, 1.0, build) * KAYKIT_SCALE * base_scale
+
+
+# Dress a freshly spawned KayKit actor: moonlit profession tint plus the
+# oversized back prop that reads at phone size. No hood/cloak layer —
+# the model's own silhouette carries it. Call after the model is inside
+# the tree; base_scale carries a spawn-site scale (tower sentries 0.42).
 func dress(model: Node3D, profession: String, base_scale: float = 1.0) -> void:
-	if not SPECS.has(profession) or model.has_meta("hybrid_dressed"):
+	if not SPECS.has(profession) or model.has_meta("kaykit_dressed"):
 		return
-	model.set_meta("hybrid_dressed", true)
-	model.scale = CHIBI_SCALE * base_scale
+	model.set_meta("kaykit_dressed", true)
+	_apply_build(model, profession, base_scale)
 	var spec: Dictionary = SPECS[profession]
+	_tint(model, spec["hood"])
 	var skeleton := _find_skeleton(model)
 	if skeleton == null:
 		return
-	var hood_color: Color = spec["hood"]
-	var trim_color: Color = spec["trim"]
-	# Hood: hemisphere shell over the head, pushed back so the face stays open,
-	# with a gold-trim torus rim framing the face (reference B's hood + trim).
-	var hood := _mesh(_sphere(0.37, true), hood_color)
-	_attach(model, skeleton, "head", hood, Vector3(0.0, 1.40, -0.07), Vector3(1.0, 1.08, 1.05))
-	var rim := _mesh(_torus(0.27, 0.335), trim_color)
-	rim.rotation_degrees = Vector3(78.0, 0.0, 0.0)
-	_attach(model, skeleton, "head", rim, Vector3(0.0, 1.40, 0.10), Vector3.ONE)
-	# Cloak: flattened tapered cone down the back (-Z is the model's back;
-	# the carry sack already sits there), gold clasp at the chest.
-	var cloak_mesh := CylinderMesh.new()
-	cloak_mesh.top_radius = 0.30
-	cloak_mesh.bottom_radius = 0.47
-	cloak_mesh.height = 0.98
-	cloak_mesh.radial_segments = 10
-	var cloak := _mesh(cloak_mesh, hood_color.darkened(0.18))
-	_attach(model, skeleton, "chest", cloak, Vector3(0.0, 0.76, -0.20), Vector3(1.0, 1.0, 0.48))
-	var clasp := _mesh(_sphere(0.055, false), trim_color)
-	_attach(model, skeleton, "chest", clasp, Vector3(0.0, 1.10, 0.25), Vector3.ONE)
-	_add_back_prop(model, skeleton, str(spec["prop"]), trim_color)
+	_add_back_prop(model, skeleton, str(spec["prop"]), spec["trim"])
+
+
+# Moonlit recolour: multiply the atlas material by the profession colour
+# lifted toward moonlight, so stock KayKit brights sit in the gothic
+# palette while each profession keeps a unique read.
+func _tint(node: Node, colour: Color) -> void:
+	if node is MeshInstance3D:
+		var part := node as MeshInstance3D
+		if part.mesh != null:
+			for surface in part.mesh.get_surface_count():
+				var base := part.mesh.surface_get_material(surface) as StandardMaterial3D
+				if base == null:
+					continue
+				var tinted := base.duplicate() as StandardMaterial3D
+				tinted.albedo_color = colour.lerp(Color("cfd8ee"), 0.55)
+				tinted.roughness = 0.92
+				part.set_surface_override_material(surface, tinted)
+	for child in node.get_children():
+		_tint(child, colour)
 
 
 func _add_back_prop(model: Node3D, skeleton: Skeleton3D, prop: String, trim_color: Color) -> void:

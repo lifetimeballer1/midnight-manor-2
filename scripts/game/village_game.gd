@@ -1547,6 +1547,10 @@ func thumbnail_asset(type_name: String) -> String:
 
 
 func _model(asset_name: String) -> Node3D:
+	# Characters are KayKit models now (village_characters.gd); the old
+	# char_* GLBs stay in art/ as catalogue/thumbnail references only.
+	if asset_name.begins_with("char_") and characters.has_spec(asset_name.trim_prefix("char_")):
+		return characters.spawn(asset_name.trim_prefix("char_"))
 	if not models.has(asset_name):
 		if models.size() >= MODEL_LIMIT:
 			models.clear()
@@ -1562,7 +1566,7 @@ func _model_factory(asset_key: String) -> Node3D:
 	var holder := Node3D.new()
 	var model: Node3D = _model(asset_key)
 	holder.add_child(model)
-	if catalog.has(asset_key):
+	if catalog.has(asset_key) and not asset_key.begins_with("char_"):
 		var dims: Array = catalog[asset_key]["dimensions_m"]
 		var extent: float = maxf(float(dims[0]), float(dims[2]))
 		if extent > 0.001:
@@ -1889,10 +1893,10 @@ func _update_actors(delta: float) -> void:
 				actor_layer.add_child(spawned)
 				if enemy_group:
 					_tint_enemy(spawned, sim.faction_color(str(u.get("faction", "thornband"))))
-					spawned.scale = Vector3.ONE * _enemy_scale(str(u.get("role", "raider")))
+					spawned.scale *= _enemy_scale(str(u.get("role", "raider")))
 				else:
-					# Hybrid dress layer: hoods/cloaks at little-caricature proportions
-					# for every profession; enemies keep their faction-tint read.
+					# KayKit dress: moonlit profession tint + back prop;
+					# enemies keep their faction-tint read.
 					characters.dress(spawned, str(u["type"]))
 				actors[id] = {"model": spawned, "player": _find_player_cached(asset, spawned), "clip": "", "previous": Vector3.ZERO, "prev_pos": world_position(sim.position_of(u)), "curr_pos": world_position(sim.position_of(u)), "interp_t": 1.0, "interp_step": 0.05}
 				spawned.add_child(_ao_disc(1.4))
