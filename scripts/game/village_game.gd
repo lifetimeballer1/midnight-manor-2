@@ -2542,6 +2542,8 @@ func _ui() -> void:
 	ui.body("Build your village beneath the moon.\nGather, grow, and hold the walls.", intro)
 	welcome_help = ui.body("", intro)
 	_refresh_input_copy()
+	if sim.elapsed <= 0.0:
+		ui.body("First steps: Zone \u2192 Farms, paint a 2x2 field, then Collect what it grows. Homes and farms are zoned and rise free; defences are hand-placed in Build. No raid comes until the Chronicle teaches the horn.", intro, 12)
 	ui.body("Your current Chronicle objective stays visible while you play. Builds never spend resources until you confirm.", intro, 12)
 	ui.body("Saved on this device. The manor keeps earning for up to 8 hours while you are away.", intro, 12)
 	var enter_button := ui.gold_button("Continue Village" if sim.elapsed > 0.0 else "Enter Village", _enter_village, intro, 48.0)
@@ -4208,8 +4210,27 @@ func _mentor_advice() -> String:
 		return "Your Chronicle is written. Tend the village and explore the frontier."
 	for objective: Dictionary in quest["objectives"]:
 		if sim._objective_value(objective) < sim._objective_target(objective):
-			return "%s: %s" % [str(quest["name"]), str(objective.get("text", quest["text"]))]
+			return "%s: %s%s" % [str(quest["name"]), str(objective.get("text", quest["text"])), _mentor_how(objective)]
 	return "The next page of the Chronicle is ready."
+
+
+# One honest next tap for the current objective, so early advice teaches the
+# verb instead of repeating the goal. Zone-grown buildings are painted, not bought.
+func _mentor_how(objective: Dictionary) -> String:
+	var kind: String = str(objective.get("kind", ""))
+	var types: Array = objective.get("types", [])
+	var first: String = str(types[0]) if not types.is_empty() else ""
+	if kind == "build" and not first.is_empty():
+		if _zone_grown(first):
+			return " \u2014 %s Zone, paint its ground (2x2 for a farm); it rises free." % _input_verb()
+		return " \u2014 %s Build and place it by hand; nothing is spent until you confirm." % _input_verb()
+	if kind == "recruit":
+		return " \u2014 open People to hire, or wait for a newcomer to take the job."
+	if kind in ["gather", "deliver_resources"]:
+		return " \u2014 %s Collect to bank what your workplaces have made." % _input_verb()
+	if kind == "survive_raid":
+		return " \u2014 defences are hand-placed in Build; the horn warns before raiders arrive."
+	return ""
 
 
 func _prepare_expedition(region: String) -> void:
