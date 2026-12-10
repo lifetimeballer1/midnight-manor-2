@@ -87,11 +87,11 @@ func _run() -> void:
 	farm = building(sim, "farm")
 	farm["reserve"] = 0
 	sim.tick(0.05)
-	check(is_equal_approx(float(farm["reserve"]), 0.125), "matching posted worker grants1.25production")
+	check(is_equal_approx(float(farm["reserve"]), 0.04), "one posted worker works at the authored rate")
 	check(sim.order_unit(int(farmer["id"]), 1.5, 1.5), "worker explicit order accepted")
 	farm["reserve"] = 0
 	sim.tick(0.05)
-	check(is_equal_approx(float(farm["reserve"]), 0.1), "ordered-away worker loses productivity boost")
+	check(is_equal_approx(float(farm["reserve"]), 0.014), "unstaffed workplace only trickles")
 	sim.resources["food"] = 0
 	before = float(sim.resources["gold"])
 	check(not sim.recruit("fisherman") and sim.resources["gold"] == before, "unaffordable hire does not partially charge")

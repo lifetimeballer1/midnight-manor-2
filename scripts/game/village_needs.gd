@@ -175,7 +175,7 @@ func summary(sim) -> String:
 		status = "Well fed"
 	elif float(sim.resources.get("food", 0.0)) < demand(sim) and float(sim.resources.get("bread", 0.0)) < float(sim.units.size()):
 		status = "Food running low"
-	var line: String = "%s · %d morale · %d of %d beds" % [status, int(morale), sim.units.size(), sim.beds()]
+	var line: String = "%s · %d morale · %d of %d beds · eats %d Food a meal" % [status, int(morale), sim.units.size(), sim.beds(), roundi(demand(sim))]
 	var spoil: float = spoiling(sim)
 	if spoil >= 1.0:
 		line += " · %d Food spoiling a minute (a Granary keeps it)" % roundi(spoil)
