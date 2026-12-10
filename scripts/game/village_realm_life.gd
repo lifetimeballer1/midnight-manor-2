@@ -42,6 +42,7 @@ var _realm_card_site: String = ""
 var _realm_card_point: Vector2 = Vector2.ZERO
 var _realm_card_outpost: int = -1
 var _realm_card_fish: int = -1
+var _realm_card_find: String = ""
 var _clear_jobs: Array[Dictionary] = []     # {model, player, at: Vector2, phase, left, clip}
 var _last_sound_season: String = ""
 
@@ -397,6 +398,7 @@ func realm_tap(at: Vector2) -> bool:
 	_realm_card_site = ""
 	_realm_card_outpost = -1
 	_realm_card_fish = -1
+	_realm_card_find = ""
 	_realm_card_point = at
 	for outpost: Dictionary in realm.outposts:
 		if (outpost["pos"] as Vector2).distance_to(at) <= REALM_TAP_OUTPOST:
@@ -409,6 +411,11 @@ func realm_tap(at: Vector2) -> bool:
 			_realm_card_fish = int(spot["id"])
 			_open_panel("realm_fish")
 			return true
+	var find: Dictionary = realm.find_at(at)
+	if not find.is_empty():
+		_realm_card_find = str(find["id"])
+		_open_panel("realm_find")
+		return true
 	for site: Dictionary in realm.settlements:
 		if (site["centre"] as Vector2).distance_to(at) <= REALM_TAP_SITE:
 			_realm_card_site = str(site["id"])
@@ -434,6 +441,8 @@ func _open_panel(which: String) -> void:
 			_realm_land_card()
 		"realm_fish":
 			_realm_fish_card()
+		"realm_find":
+			_realm_find_card()
 		"realm_outpost":
 			ui.heading("MANOR OUTPOST", side_content)
 			ui.rule(side_content)
@@ -552,6 +561,51 @@ func _realm_land_card() -> void:
 	button.disabled = not reason.is_empty()
 	button.tooltip_text = reason
 	ui.body(reason if not reason.is_empty() else "Outposts: %d of %d" % [realm.outposts.size(), RealmMap.OUTPOST_MAX], side_content, 12)
+	var readout: Dictionary = realm.finds_readout()
+	var finds_line: String = "Old places found: %d of %d." % [int(readout["found"]), int(readout["total"])]
+	if not (readout["blessings"] as Array).is_empty():
+		finds_line += " Blessings: " + ", ".join(PackedStringArray(readout["blessings"])) + "."
+	if not (readout["relics"] as Array).is_empty():
+		finds_line += " Relics kept: %d." % (readout["relics"] as Array).size()
+	ui.body(finds_line, side_content, 12)
+
+
+# A shrine or ruined temple: lore, honest state, and the offering that wakes it.
+func _realm_find_card() -> void:
+	var find: Dictionary = realm.find_by_id(_realm_card_find)
+	if find.is_empty():
+		_close_panel()
+		return
+	ui.heading(str(find["name"]).to_upper(), side_content)
+	ui.rule(side_content)
+	ui.body(str(find["lore"]), side_content)
+	ui.body(str(find["effect"]), side_content, 12)
+	ui.body(str(realm.find_state(_realm_card_find)["label"]), side_content, 12)
+	if str(find["kind"]) == "temple" and realm.has_relic(str(find.get("relic", ""))):
+		return
+	var offering: Dictionary = find["offering"]
+	var why: String = "" if sim._affordable(offering) else "Not enough for the offering: " + _cost_text(offering)
+	var button: Button = ui.gold_button("Leave Offering  ·  " + _cost_text(offering), _realm_offer_find, side_content)
+	button.disabled = not why.is_empty()
+	button.tooltip_text = why
+	if not why.is_empty():
+		ui.body(why, side_content, 12)
+
+
+func _realm_offer_find() -> void:
+	var find: Dictionary = realm.find_by_id(_realm_card_find)
+	if find.is_empty() or not sim._spend(find["offering"]):
+		return
+	var result: Dictionary = realm.offer_find(_realm_card_find)
+	if result.is_empty():
+		sim._bank(str((find["offering"] as Dictionary).keys()[0]), float((find["offering"] as Dictionary).values()[0]))
+		return
+	sim.notice = "%s: %s" % [str(find["name"]), str(find["effect"])]
+	if sound:
+		_play_sfx("upgrade")
+	realm_save()
+	_realm_refresh_card()
+	_refresh_hud()
 
 
 # A fishing spot: who fishes it, and how the manor can take it.
@@ -617,6 +671,9 @@ func _realm_swear(id: String) -> void:
 # Act XI, Unite the Vale: keeps the sim's count of sworn rivals and marks the day the last one swears.
 func _vale_check() -> void:
 	sim.vale_sworn = realm.sworn_count()
+	# Exploration finds: shrine blessings and the Ember Relic bend workplace output.
+	sim.blessing_factors = {"hearth": realm.blessing_factor("hearth"), "stone": realm.blessing_factor("stone")}
+	sim.relic_bonus = realm.relic_factor()
 	if sim.vale_united or realm.settlements.is_empty() or sim.vale_sworn < realm.settlements.size():
 		return
 	if legacy.vale:

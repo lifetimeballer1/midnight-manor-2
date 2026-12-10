@@ -121,6 +121,8 @@ var vale_sworn: int = 0           # rivals sworn to the manor, set by the realm 
 var vale_united: bool = false     # Act XI, Unite the Vale, is done (saved)
 const VALE_BONUS: float = 0.05    # each sworn rival: +5% to every workplace's output
 var legacy_bonus: float = 1.0    # Moon Seals from Manor Renewal, set by the game from its legacy file (not saved here)
+var blessing_factors: Dictionary = {}  # shrine blessings {hearth, stone}, set by the realm layer (not saved)
+var relic_bonus: float = 1.0     # Ember Relic from a ruined temple, set by the realm layer (not saved)
 var raid_span: float = 240.0      # seconds the threat meter takes to fill after the last raid (saved)
 var region_progress: Dictionary = {}
 var next_id: int = 1
@@ -1985,6 +1987,12 @@ func production_rate(b: Dictionary) -> float:
 	rate *= legacy_bonus
 	# Today's omen (village_daily.gd) may favour one resource.
 	rate *= daily.rate_for(str(spec.get("production", "")))
+	# Shrine blessings and the Ember Relic (exploration finds, realm layer sets the factors).
+	if str(spec.get("production", "")) == "food":
+		rate *= float(blessing_factors.get("hearth", 1.0))
+	if str(b["type"]) in ["mine", "stone_quarry"]:
+		rate *= float(blessing_factors.get("stone", 1.0))
+	rate *= relic_bonus
 	rate *= regen_factor(b)
 	rate *= soil_factor(b)
 	return rate
