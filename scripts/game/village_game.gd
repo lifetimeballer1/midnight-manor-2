@@ -3,6 +3,7 @@ extends Node3D
 const Sim = preload("res://scripts/game/village_sim.gd")
 const UI = preload("res://scripts/game/village_ui.gd")
 const Details = preload("res://scripts/game/village_details.gd")
+const Characters = preload("res://scripts/game/village_characters.gd")
 const ManorScore = preload("res://scripts/game/manor_music.gd")
 const BurstPool = preload("res://scripts/game/combat_burst_pool.gd")
 const Atmosphere = preload("res://scripts/game/village_atmosphere.gd")
@@ -16,6 +17,7 @@ var neighbour_raid_view = null
 var burst_pool = BurstPool.new()
 var music = ManorScore.new()
 var details = Details.new()
+var characters = Characters.new()
 const NAVY := Color("152334")
 const GOLD := Color("d4b275")
 const WORLD_TEXT_OUTLINE := Color(0.09, 0.06, 0.04, 0.9)   # warm dark rim for floating world text
@@ -30,7 +32,7 @@ var zoom_max: float = 90.0   # the realm layer raises this for the open world
 # A claimed plot covers its edge, so these are hidden while it is claimed.
 const EXPANSION_EDGE_PARTS := {"west": [2, 6], "east": [3, 7], "north": [4, 8], "south": [5, 9]}
 const ROAD_LIMIT: int = 320
-const EFFECT_LIMIT: int = 24
+const EFFECT_LIMIT: int = 40   # combat event budget (Phase 2); DOWN/defeat bypass it
 const POP_MERGE_WINDOW: float = 0.4    # same-resource collect pops this close merge into one
 const POP_STAGGER_PX: float = 18.0     # simultaneous collect pops step up by this many screen pixels
 const POP_CAP: int = 6                 # live collect pops; the oldest is dropped first
@@ -144,6 +146,14 @@ var touch_mode: bool = false
 var placement_anchor := NO_TILE
 var placement_row: Array[Vector2i] = []
 var actor_accumulator: float = 0.0
+var hp_pips: Dictionary = {}        # body/building id -> {node, fill, last_hp, until}
+var raid_arrows: Array[Label] = []
+var order_ring: MeshInstance3D = null
+var order_dots: Array[MeshInstance3D] = []
+var order_ring_until: float = 0.0
+var hit_merges: Dictionary = {}     # "x,y,friendly" -> {label, amount, born}
+var press_clock: float = 0.0
+var placement_stay_next: bool = false
 var detail_accumulator: float = 0.0
 var lamp_accumulator: float = 0.0
 var save_blocked: bool = false
@@ -173,6 +183,23 @@ var target := Vector3(0, 0, 0)
 var yaw: float = 0.66
 var tilt: float = 0.75
 var zoom: float = 31.0
+# Desired camera state (Phase 2): inputs write desired_*, _process eases the
+# rendered target/yaw/tilt/zoom toward it. Drag-pan writes both (1:1 under
+# the finger). Picking always uses the rendered camera, never desired_*.
+var desired_target := Vector3(0, 0, 0)
+var desired_yaw: float = 0.66
+var desired_tilt: float = 0.75
+var desired_zoom: float = 31.0
+var cam_velocity := Vector3.ZERO   # release inertia, m/s on the ground plane
+var cam_drag_velocity := Vector3.ZERO
+var cam_drag_clock: float = 0.0
+var orbit_key_speed: float = 0.0
+var cam_tween: Tween = null
+var pinch_start_mid := Vector2.ZERO
+var pinch_start_dist: float = 0.0
+var pinch_start_clock: float = 0.0
+var pinch_tilt_mode: bool = false
+var pinch_last_mid := Vector2.ZERO
 var capture_path: String = ""
 var no_save: bool = false
 var sfx := AudioStreamPlayer.new()
@@ -1368,7 +1395,53 @@ func _banner_avoid() -> Array[Rect2]:
 	return avoid
 
 
+func _clamp_camera() -> void:
+	# Every input path funnels through _camera_update, so pan limits live here:
+	# desired may overshoot by 4 m (spring-back in _smooth_camera), rendered
+	# never leaves limit + 4.
+	desired_target.x = clampf(desired_target.x, -pan_limit.x - 4.0, pan_limit.x + 4.0)
+	desired_target.z = clampf(desired_target.z, -pan_limit.y - 4.0, pan_limit.y + 4.0)
+	target.x = clampf(target.x, -pan_limit.x - 4.0, pan_limit.x + 4.0)
+	target.z = clampf(target.z, -pan_limit.y - 4.0, pan_limit.y + 4.0)
+	desired_tilt = clampf(desired_tilt, 0.42, 1.25)
+	tilt = clampf(tilt, 0.42, 1.25)
+	desired_zoom = clampf(desired_zoom, 12.0, zoom_max)
+	zoom = clampf(zoom, 12.0, zoom_max)
+
+
+func _sync_desired_camera() -> void:
+	desired_target = target
+	desired_yaw = yaw
+	desired_tilt = tilt
+	desired_zoom = zoom
+
+
+# Ease rendered camera toward desired; inertia and overshoot spring live here.
+func _smooth_camera(delta: float) -> void:
+	if delta <= 0.0:
+		return
+	if cam_velocity.length() > 0.5 and not left_pressed:
+		desired_target += cam_velocity * delta
+		cam_velocity *= exp(-3.5 * delta)
+		if cam_velocity.length() <= 0.5:
+			cam_velocity = Vector3.ZERO
+	# Soft overshoot: desired past the limit springs back at exp(-6/s).
+	var clamped := Vector3(clampf(desired_target.x, -pan_limit.x, pan_limit.x), desired_target.y, clampf(desired_target.z, -pan_limit.y, pan_limit.y))
+	if not left_pressed:
+		desired_target = clamped + (desired_target - clamped) * exp(-6.0 * delta)
+	var k_fast: float = 1.0 - exp(-10.0 * delta)
+	var k_slow: float = 1.0 - exp(-8.0 * delta)
+	var before_target: Vector3 = target
+	target = target.lerp(desired_target, k_fast)
+	zoom = lerpf(zoom, desired_zoom, k_fast)
+	yaw = lerp_angle(yaw, desired_yaw, k_slow)
+	tilt = lerpf(tilt, desired_tilt, k_slow)
+	if target.distance_squared_to(before_target) > 0.0000001 or absf(desired_zoom - zoom) > 0.001:
+		_camera_update()
+
+
 func _camera_update() -> void:
+	_clamp_camera()
 	var size: Vector2 = get_viewport().get_visible_rect().size
 	var ratio: float = size.x / maxf(size.y, 1)
 	camera.size = zoom * maxf(1, 0.95 / ratio)
@@ -1765,7 +1838,11 @@ func _update_actors(delta: float) -> void:
 				if enemy_group:
 					_tint_enemy(spawned, sim.faction_color(str(u.get("faction", "thornband"))))
 					spawned.scale = Vector3.ONE * _enemy_scale(str(u.get("role", "raider")))
-				actors[id] = {"model": spawned, "player": _find_player_cached(asset, spawned), "clip": "", "previous": Vector3.ZERO}
+				else:
+					# Hybrid character pilot: hoods/cloaks at chibi proportions for
+					# the pilot six; enemies keep their faction-tint read.
+					characters.dress(spawned, str(u["type"]))
+				actors[id] = {"model": spawned, "player": _find_player_cached(asset, spawned), "clip": "", "previous": Vector3.ZERO, "prev_pos": world_position(sim.position_of(u)), "curr_pos": world_position(sim.position_of(u)), "interp_t": 1.0, "interp_step": 0.05}
 				spawned.add_child(_ao_disc(1.4))
 			var record: Dictionary = actors[id]
 			var model: Node3D = record["model"]
@@ -1783,6 +1860,12 @@ func _update_actors(delta: float) -> void:
 				requested = "idle"
 			var onscreen: bool = _actor_should_render(destination)
 			model.visible = onscreen
+			# Interpolation anchors: rendered position eases prev -> curr every
+			# frame in _interpolate_actors (sim step stays 0.05 s).
+			record["prev_pos"] = record.get("curr_pos", destination)
+			record["curr_pos"] = destination
+			record["interp_t"] = 0.0
+			record["interp_step"] = maxf(delta, 0.001)
 			model.position = destination
 			if not enemy_group:
 				_update_carry_sack(model, u)
@@ -1807,7 +1890,8 @@ func _update_actors(delta: float) -> void:
 					player.get_animation(requested).loop_mode = Animation.LOOP_NONE if requested == "death" else Animation.LOOP_LINEAR
 					player.play(requested, 0.12)
 					record["clip"] = requested
-				player.speed_scale = 0.0 if sim.paused else 1.0
+				var actual_tiles: float = travel.length() / TILE / maxf(delta, 0.001)
+				player.speed_scale = 0.0 if sim.paused else clampf(actual_tiles / 1.4, 0.7, 1.6)
 	for id in actors.keys():
 		if not present.has(id):
 			actors[id]["model"].queue_free()
@@ -1834,6 +1918,7 @@ func _update_actors(delta: float) -> void:
 			label.text = label_text
 			view["label_text"] = label_text
 	_update_marker()
+	_update_hp_pips()
 
 
 # A construction's floating label. Zone-grown sites show what they wait for: missing materials,
@@ -1928,6 +2013,16 @@ func tier_trim_color(family_hue: float, family_sat: float, tier: int) -> Color:
 
 func _update_marker() -> void:
 	wall_row_marker.visible = panel == "wall_row_upgrade" and not wall_row_preview.is_empty()
+	# Range ring while placing a defense.
+	if _placement_active() and not paving and preview_tile != NO_TILE and sim.building_specs.has(build_type):
+		var tiers: Array = sim.building_specs[build_type].get("tiers", [])
+		if not tiers.is_empty() and float(tiers[0].get("damage", 0.0)) > 0.0 and float(tiers[0].get("range", 0.0)) > 1.0:
+			var size: int = int(sim.building_specs[build_type]["size"])
+			range_marker.position = world_position(Vector2(preview_tile) + Vector2.ONE * size * 0.5, 0.03)
+			range_marker.scale = Vector3(float(tiers[0]["range"]) * TILE, 1, float(tiers[0]["range"]) * TILE)
+			range_marker.visible = true
+			selection_marker.visible = false
+			return
 	var b: Dictionary = sim.get_building(selected_building)
 	var u: Dictionary = sim.get_unit(selected_unit)
 	selection_marker.visible = not b.is_empty() or not u.is_empty()
@@ -2192,6 +2287,8 @@ func _ui() -> void:
 	horn_label = raid_hud
 	left_content.add_child(raid_hud)
 	research_button = ui.command_button("Chart", _open_panel.bind("tech"), left_content, 28)
+	var home_button := ui.command_button("Home", _recenter, left_content, 28)
+	home_button.tooltip_text = "Recenter the camera on the village"
 	research_button.add_theme_font_size_override("font_size", 12)
 	research_label.add_theme_font_size_override("font_size", 13)
 	left_content.add_child(research_label)
@@ -4314,18 +4411,74 @@ func _placement_reason() -> String:
 
 func _ghost_tile(tile: Vector2i, size: int, valid: bool, tint: Color) -> void:
 	var centre := Vector2(tile) + Vector2.ONE * size * 0.5
-	var ghost: MeshInstance3D = _box(Vector3(size * TILE - 0.1, 0.14, size * TILE - 0.1), world_position(centre, 0.12), tint if valid else Color("d26c62"), ghost_layer)
+	var edge: Color = tint if valid else Color("d26c62")
+	var ghost: MeshInstance3D = _box(Vector3(size * TILE - 0.1, 0.14, size * TILE - 0.1), world_position(centre, 0.12), edge, ghost_layer)
 	var material: StandardMaterial3D = ghost.material_override
-	material.albedo_color.a = 0.65
+	material.albedo_color.a = 0.35
 	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	# Footprint outline: four edge bars, valid green / invalid red.
+	var half: float = size * TILE * 0.5
+	var centre3: Vector3 = world_position(centre, 0.16)
+	for offset in [Vector3(0, 0, -half), Vector3(0, 0, half)]:
+		var bar: MeshInstance3D = _box(Vector3(size * TILE, 0.1, 0.12), centre3 + offset, edge, ghost_layer)
+		(bar.material_override as StandardMaterial3D).shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	for offset in [Vector3(-half, 0, 0), Vector3(half, 0, 0)]:
+		var bar: MeshInstance3D = _box(Vector3(0.12, 0.1, size * TILE), centre3 + offset, edge, ghost_layer)
+		(bar.material_override as StandardMaterial3D).shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	# Real-model ghost at alpha 0.45 (single placement only, not wall rows).
+	if not paving and moving_id < 0 and not build_type.is_empty() and not _is_wall_row_mode():
+		var key: String = model_asset(build_type, 1)
+		var model: Node3D = _model(key)
+		var dims: Array = catalog[key]["dimensions_m"] if catalog.has(key) else [2.0, 2.0, 2.0]
+		var factor: float = minf(1.6, (float(size) * TILE - 0.15) / maxf(float(dims[0]), float(dims[2])))
+		model.scale = Vector3.ONE * factor
+		model.position = world_position(centre, 0.06)
+		ghost_layer.add_child(model)
+		var stack: Array[Node] = [model]
+		while not stack.is_empty():
+			var node: Node = stack.pop_back()
+			if node is MeshInstance3D:
+				var mesh_node := node as MeshInstance3D
+				mesh_node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				var ghost_mat := StandardMaterial3D.new()
+				ghost_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+				ghost_mat.albedo_color = Color(edge, 0.45)
+				ghost_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+				mesh_node.material_override = ghost_mat
+			for child in node.get_children():
+				stack.append(child)
+
+
+# Edge-pan while placing: pointer within 36 px of a screen edge pans 14 m/s.
+func _placement_edge_pan(delta: float) -> void:
+	if not _placement_active() or touch_mode or delta <= 0.0:
+		return
+	var mouse: Vector2 = get_viewport().get_mouse_position()
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	var dir := Vector2.ZERO
+	if mouse.x < 36.0: dir.x -= 1.0
+	elif mouse.x > vp.x - 36.0: dir.x += 1.0
+	if mouse.y < 36.0: dir.y -= 1.0
+	elif mouse.y > vp.y - 36.0: dir.y += 1.0
+	if dir == Vector2.ZERO:
+		return
+	dir = dir.normalized()
+	var right := Vector3(cos(desired_yaw), 0, -sin(desired_yaw))
+	var down := Vector3(sin(desired_yaw), 0, cos(desired_yaw))
+	desired_target += (right * dir.x + down * dir.y) * 14.0 * delta
+	# Long-press while placing arms place-and-stay for the next confirm.
+	if left_pressed and not left_dragged and press_clock > 0.0 \
+			and Time.get_ticks_msec() / 1000.0 - press_clock > 0.45 and not placement_stay_next:
+		placement_stay_next = true
+		sim.notice = "Place-and-stay armed for the next build."
 
 
 func _preview() -> void:
 	if not _placement_active():
 		return
 	var reason: String = _placement_reason()
-	confirm_button.disabled = not reason.is_empty()
+	confirm_button.disabled = false   # invalid taps shake + deny instead of silent disable
 	var tiles: Array[Vector2i] = _placement_tiles()
 	var row_count: int = tiles.size()
 	var headline: String = "Stone road" if paving else str(sim.building_specs[build_type]["name"])
@@ -4339,6 +4492,7 @@ func _preview() -> void:
 		else:
 			detail = _cost_text(sim.building_cost(build_type))
 	placement_label.text = "%s\n%s" % [headline, reason if not reason.is_empty() else detail]
+	confirm_button.text = "Confirm Pave · −%s" % detail if paving else ("Confirm Move" if moving_id >= 0 else "Confirm · −%s" % detail)
 	var signature: String = "%s/%s/%s/%s" % ["pave" if paving else build_type, str(tiles), preview_tile, reason]
 	if signature == ghost_signature:
 		return
@@ -4357,6 +4511,16 @@ func _preview() -> void:
 
 
 func _confirm_placement() -> void:
+	if not _placement_reason().is_empty():
+		_play_sfx("deny")
+		var base_x: float = placement_box.position.x
+		var shake := create_tween()
+		shake.tween_property(placement_box, "position:x", base_x + 4.0, 0.05)
+		shake.tween_property(placement_box, "position:x", base_x - 4.0, 0.05)
+		shake.tween_property(placement_box, "position:x", base_x, 0.05)
+		return
+	var stay: bool = placement_stay_next or Input.is_physical_key_pressed(KEY_SHIFT)
+	placement_stay_next = false
 	if paving:
 		if sim.living.pave(sim, preview_tile):
 			_update_roads()
@@ -4371,7 +4535,7 @@ func _confirm_placement() -> void:
 	else:
 		success = sim.build(build_type, preview_tile.x, preview_tile.y)
 	if success:
-		if build_type in ["wall", "stonewall", "gate"] and moving_id < 0:
+		if (stay or build_type in ["wall", "stonewall", "gate"]) and moving_id < 0:
 			preview_tile = NO_TILE
 			placement_anchor = NO_TILE
 			placement_row.clear()
@@ -4679,16 +4843,29 @@ func _toggle_sound() -> void:
 
 
 func _recenter() -> void:
-	target = Vector3.ZERO
-	yaw = 0.66
-	tilt = 0.75
-	zoom = 31
-	_camera_update()
+	cam_velocity = Vector3.ZERO
+	if cam_tween != null and cam_tween.is_valid():
+		cam_tween.kill()
+	var from_target: Vector3 = desired_target
+	var from_yaw: float = desired_yaw
+	var from_tilt: float = desired_tilt
+	var from_zoom: float = desired_zoom
+	cam_tween = create_tween()
+	cam_tween.tween_method(func(t: float) -> void:
+		desired_target = from_target.lerp(Vector3.ZERO, t)
+		desired_yaw = lerp_angle(from_yaw, 0.66, t)
+		desired_tilt = lerpf(from_tilt, 0.75, t)
+		desired_zoom = lerpf(from_zoom, 31.0, t), 0.0, 1.0, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 func _orbit_step(direction: float) -> void:
-	yaw += direction * PI / 8.0
-	_camera_update()
+	if cam_tween != null and cam_tween.is_valid():
+		cam_tween.kill()
+	var from_yaw: float = desired_yaw
+	var to_yaw: float = from_yaw + direction * PI / 8.0
+	cam_tween = create_tween()
+	cam_tween.tween_method(func(t: float) -> void:
+		desired_yaw = lerpf(from_yaw, to_yaw, t), 0.0, 1.0, 0.45).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 
 
 func _orbit_left() -> void:
@@ -5391,6 +5568,162 @@ func _spawn_collect_pop(event: Dictionary) -> void:
 	collect_pops.append({"resource": resource, "amount": amount, "label": label, "tween": tween, "born": now})
 
 
+# Every-frame actor interpolation between sim steps (battery saver already
+# caps the engine at 30 fps, which is the 30 Hz interpolation rate).
+func _interpolate_actors(delta: float) -> void:
+	for id in actors.keys():
+		var record: Dictionary = actors[id]
+		var model: Node3D = record.get("model")
+		if not is_instance_valid(model) or not record.has("curr_pos"):
+			continue
+		var t: float = clampf(float(record.get("interp_t", 1.0)) + delta / maxf(float(record.get("interp_step", 0.05)), 0.001), 0.0, 1.0)
+		record["interp_t"] = t
+		model.position = (record["prev_pos"] as Vector3).lerp(record["curr_pos"], t)
+
+
+func _hp_pip(key: String) -> Dictionary:
+	if hp_pips.has(key) and is_instance_valid(hp_pips[key]["node"]):
+		return hp_pips[key]
+	var node := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(0.9, 0.12)
+	var mat := StandardMaterial3D.new()
+	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	mat.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+	mat.no_depth_test = true
+	mat.albedo_color = Color("8fd694")
+	quad.material = mat
+	node.mesh = quad
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(node)
+	var entry: Dictionary = {"node": node, "mat": mat, "last_hp": -1.0, "until": 0.0}
+	hp_pips[key] = entry
+	return entry
+
+
+# HP pips over damaged units during raids (fade 2 s after last damage) and
+# bars over buildings below 60% while a raid runs. Pooled quads, no churn.
+func _update_hp_pips() -> void:
+	var now: float = Time.get_ticks_msec() / 1000.0
+	var seen: Dictionary = {}
+	if sim.raid_active or sim.raid_warning:
+		for group in [sim.units, sim.enemies]:
+			for u: Dictionary in group:
+				var hp: float = float(u["hp"])
+				var max_hp: float = maxf(float(u["max_hp"]), 1.0)
+				if hp <= 0.0 or hp >= max_hp:
+					continue
+				var key: String = "u%d" % int(u["id"])
+				seen[key] = true
+				var pip: Dictionary = _hp_pip(key)
+				if float(pip["last_hp"]) != hp:
+					pip["last_hp"] = hp
+					pip["until"] = now + 2.0
+				var node: MeshInstance3D = pip["node"]
+				node.visible = now < float(pip["until"])
+				node.position = world_position(sim.position_of(u), 2.3)
+				var frac: float = clampf(hp / max_hp, 0.0, 1.0)
+				node.scale = Vector3(maxf(frac, 0.05), 1, 1)
+				(pip["mat"] as StandardMaterial3D).albedo_color = Color("e86a55").lerp(Color("8fd694"), frac)
+		for b: Dictionary in sim.buildings:
+			var hp: float = float(b["hp"])
+			var max_hp: float = maxf(float(b["max_hp"]), 1.0)
+			if hp <= 0.0 or hp >= max_hp * 0.6:
+				continue
+			var key: String = "b%d" % int(b["id"])
+			seen[key] = true
+			var pip: Dictionary = _hp_pip(key)
+			var node: MeshInstance3D = pip["node"]
+			node.visible = true
+			node.position = world_position(sim.center(b), 3.2)
+			var frac: float = clampf(hp / max_hp, 0.0, 1.0)
+			node.scale = Vector3(maxf(frac, 0.05) * 2.0, 1.4, 1)
+			(pip["mat"] as StandardMaterial3D).albedo_color = Color("e86a55").lerp(Color("f6d58a"), frac)
+	for key in hp_pips.keys():
+		if not seen.has(key) and is_instance_valid(hp_pips[key]["node"]):
+			(hp_pips[key]["node"] as MeshInstance3D).visible = false
+
+
+# Pulsing edge markers at raid spawn sides during the warning, clamped to
+# the screen so off-screen spawns are telegraphed on a phone.
+func _update_raid_arrows() -> void:
+	if hud_root == null or not is_instance_valid(hud_root):
+		return
+	while raid_arrows.size() < 4:
+		var arrow := Label.new()
+		arrow.text = "!"
+		arrow.add_theme_font_size_override("font_size", 30)
+		arrow.add_theme_color_override("font_color", Color("ff6a55"))
+		arrow.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		arrow.hide()
+		hud_root.add_child(arrow)
+		raid_arrows.append(arrow)
+	var show: bool = sim.raid_warning
+	var sides: Array[int] = sim.raid_sides(sim.wave + 1) if show else []
+	var vp: Vector2 = get_viewport().get_visible_rect().size
+	var bounds: Rect2i = sim.world_bounds()
+	var pulse: float = 0.65 + 0.35 * sin(Time.get_ticks_msec() / 160.0)
+	for i in raid_arrows.size():
+		var arrow: Label = raid_arrows[i]
+		if i >= sides.size():
+			arrow.hide()
+			continue
+		var tile := Vector2(bounds.position.x, bounds.get_center().y)
+		match sides[i]:
+			1: tile = Vector2(bounds.end.x, bounds.get_center().y)
+			2: tile = Vector2(bounds.get_center().x, bounds.position.y)
+			3: tile = Vector2(bounds.get_center().x, bounds.end.y)
+		var screen: Vector2 = camera.unproject_position(world_position(tile, 1.0))
+		arrow.position = Vector2(clampf(screen.x, 24.0, vp.x - 40.0), clampf(screen.y, 70.0, vp.y - 120.0))
+		arrow.modulate.a = pulse
+		arrow.show()
+
+
+# Destination ring (0.5 s) + dotted path for the selected fighter's order.
+func _show_order_feedback(at: Vector2) -> void:
+	if order_ring == null or not is_instance_valid(order_ring):
+		order_ring = MeshInstance3D.new()
+		order_ring.mesh = selection_marker.mesh
+		order_ring.material_override = selection_marker.material_override
+		order_ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(order_ring)
+	order_ring.position = world_position(at, 0.04)
+	order_ring.scale = Vector3(0.6, 1, 0.6)
+	order_ring.visible = true
+	order_ring_until = Time.get_ticks_msec() / 1000.0 + 0.5
+	var tween := create_tween()
+	tween.tween_property(order_ring, "scale", Vector3(1.1, 1, 1.1), 0.5)
+	tween.tween_callback(order_ring.hide)
+
+
+func _update_order_path() -> void:
+	var u: Dictionary = sim.get_unit(selected_unit)
+	var points: Array[Vector2] = []
+	if not u.is_empty() and not (u["order"] as Array).is_empty():
+		var cached: Dictionary = sim.paths.get(selected_unit, {})
+		for step in cached.get("steps", []):
+			points.append(Vector2(step) + Vector2.ONE * 0.5)
+		points.append(Vector2(float(u["order"][0]), float(u["order"][1])))
+	while order_dots.size() < points.size():
+		var dot := MeshInstance3D.new()
+		var quad := QuadMesh.new()
+		quad.size = Vector2(0.28, 0.28)
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.albedo_color = Color(1.0, 0.84, 0.48, 0.75)
+		quad.material = mat
+		dot.mesh = quad
+		dot.rotation_degrees = Vector3(-90, 0, 0)
+		dot.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(dot)
+		order_dots.append(dot)
+	for i in order_dots.size():
+		order_dots[i].visible = i < points.size()
+		if i < points.size():
+			order_dots[i].position = world_position(points[i], 0.05)
+
+
 func _consume_events() -> void:
 	for index in range(effect_tweens.size() - 1, -1, -1):
 		if not effect_tweens[index].is_valid(): effect_tweens.remove_at(index)
@@ -5398,9 +5731,10 @@ func _consume_events() -> void:
 		if not is_instance_valid(effect_nodes[index]):
 			effect_nodes.remove_at(index)
 	for event: Dictionary in sim.events:
-		# Effects are decoration only; the cap keeps a busy raid from flooding the scene.
-		if effect_nodes.size() + burst_pool.active_count() >= EFFECT_LIMIT:
-			break
+		# Combat budget 40; DOWN/defeat/destroyed/raid_result are never dropped.
+		var priority: bool = str(event.get("kind", "")) in ["defeat", "fall", "destroyed", "raid_result", "warlord"]
+		if not priority and effect_nodes.size() + burst_pool.active_count() >= EFFECT_LIMIT:
+			continue
 		if event.get("kind") == "collect":
 			_spawn_collect_pop(event)
 			if sound:
@@ -5411,12 +5745,21 @@ func _consume_events() -> void:
 			var projectile: MeshInstance3D = _box(Vector3(0.09, 0.09, 0.35), from_point, GOLD)
 			effect_nodes.append(projectile)
 			var tween: Tween = _effect_tween()
-			tween.tween_property(projectile, "position", to_point, 0.16)
+			tween.tween_property(projectile, "position", to_point, maxf(0.03, from_point.distance_to(to_point) / (14.0 * TILE)))
 			tween.tween_callback(projectile.queue_free)
 			tween.tween_callback(_impact_burst.bind(to_point))
 		elif event.get("kind") == "hit":
 			if event.has("amount"):
+				# Merge hit labels per target within 0.3 s (sum amounts).
+				var merge_key: String = "%.1f,%.1f,%s" % [float(event["x"]), float(event["y"]), str(bool(event.get("friendly", false)))]
+				var now_s: float = Time.get_ticks_msec() / 1000.0
+				var prior: Dictionary = hit_merges.get(merge_key, {})
+				if not prior.is_empty() and now_s - float(prior["born"]) < 0.3 and is_instance_valid(prior["label"]):
+					prior["amount"] = float(prior["amount"]) + float(event.get("amount", 0))
+					(prior["label"] as Label3D).text = "-%d" % int(prior["amount"])
+					continue
 				var hit_label := Label3D.new()
+				hit_merges[merge_key] = {"label": hit_label, "amount": float(event.get("amount", 0)), "born": now_s}
 				hit_label.text = "-%d" % int(event.get("amount", 0))
 				hit_label.modulate = Color("ff8b78") if bool(event.get("friendly", false)) else Color("f6d58a")
 				hit_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
@@ -5530,6 +5873,8 @@ func _process(delta: float) -> void:
 		_pause_effects(true)
 		sim.paused = true
 		return
+	_smooth_camera(delta)
+	_placement_edge_pan(delta)
 	_update_weather(delta)
 	_refresh_fps(delta)
 	sim.paused = not started or paused or panel == "wall_row_upgrade" or _offline_open() or (not focused and capture_path.is_empty())
@@ -5584,6 +5929,9 @@ func _process(delta: float) -> void:
 		if spike_active:
 			spike_worst_actors = maxf(spike_worst_actors, float(Time.get_ticks_usec() - spike_actors_start) / 1000.0)
 		actor_accumulator = 0.0
+	_interpolate_actors(delta)
+	_update_raid_arrows()
+	_update_order_path()
 	if spike_active:
 		spike_next -= delta
 		if spike_next <= 0.0:
@@ -5619,14 +5967,26 @@ func _process(delta: float) -> void:
 		var orbit: float = float(Input.is_physical_key_pressed(KEY_E)) - float(Input.is_physical_key_pressed(KEY_Q))
 		var pan := Vector2(float(Input.is_physical_key_pressed(KEY_D)) - float(Input.is_physical_key_pressed(KEY_A)), float(Input.is_physical_key_pressed(KEY_S)) - float(Input.is_physical_key_pressed(KEY_W)))
 		var elevation: float = float(Input.is_physical_key_pressed(KEY_R)) - float(Input.is_physical_key_pressed(KEY_F))
-		if orbit != 0 or pan != Vector2.ZERO or elevation != 0:
-			yaw += orbit * delta
-			tilt = clampf(tilt + elevation * delta * 0.4, 0.3, 1.25)
-			target += Vector3(cos(yaw) * pan.x + sin(yaw) * pan.y, 0, -sin(yaw) * pan.x + cos(yaw) * pan.y) * delta * 12
-			_camera_update()
+		# Q/E ease in/out at 0.9 rad/s; WASD speed follows zoom, diagonals normalised.
+		var orbit_goal: float = orbit * 0.9
+		orbit_key_speed = move_toward(orbit_key_speed, orbit_goal, delta * 0.9 / 0.15)
+		if orbit_key_speed != 0.0:
+			desired_yaw += orbit_key_speed * delta
+		if elevation != 0:
+			desired_tilt = clampf(desired_tilt + elevation * delta * 0.4, 0.42, 1.25)
+		if pan != Vector2.ZERO:
+			var pan_dir: Vector2 = pan.normalized()
+			var pan_speed: float = clampf(desired_zoom * 0.55, 8.0, 55.0)
+			desired_target += Vector3(cos(desired_yaw) * pan_dir.x + sin(desired_yaw) * pan_dir.y, 0, -sin(desired_yaw) * pan_dir.x + cos(desired_yaw) * pan_dir.y) * delta * pan_speed
+
+
+# Realm layers override this with drawn-terrain height; village ground is y=0.
+func _surface_y(_x: float, _z: float) -> float:
+	return 0.0
 
 
 func pick_ground(screen: Vector2) -> Vector2:
+	# Picking uses the rendered camera (target/yaw/tilt/zoom), never desired_*.
 	var origin: Vector3 = camera.project_ray_origin(screen)
 	var direction: Vector3 = camera.project_ray_normal(screen)
 	if absf(direction.y) < 0.00001:
@@ -5634,7 +5994,33 @@ func pick_ground(screen: Vector2) -> Vector2:
 	var t: float = -origin.y / direction.y
 	if t < 0:
 		return Vector2(-1, -1)
-	var point: Vector3 = origin + direction * t - MAP_ORIGIN
+	var point: Vector3 = origin + direction * t
+	# Outside the village slab, hills rise metres above y=0: ray-march against
+	# the drawn terrain (8 steps + bisection) so hillside taps land where seen.
+	if absf(point.x) > 24.0 or absf(point.z) > 20.0:
+		var lo: float = maxf(t - 40.0, 0.0)
+		var hi: float = t + 10.0
+		var prev_t: float = lo
+		var prev_gap: float = (origin + direction * lo).y - _surface_y((origin + direction * lo).x, (origin + direction * lo).z)
+		for i in range(1, 9):
+			var step_t: float = lo + (hi - lo) * float(i) / 8.0
+			var at: Vector3 = origin + direction * step_t
+			var gap: float = at.y - _surface_y(at.x, at.z)
+			if prev_gap > 0.0 and gap <= 0.0:
+				var a_t: float = prev_t
+				var b_t: float = step_t
+				for _bisect in 10:
+					var mid_t: float = (a_t + b_t) * 0.5
+					var mid_at: Vector3 = origin + direction * mid_t
+					if mid_at.y - _surface_y(mid_at.x, mid_at.z) > 0.0:
+						a_t = mid_t
+					else:
+						b_t = mid_t
+				point = origin + direction * ((a_t + b_t) * 0.5)
+				break
+			prev_t = step_t
+			prev_gap = gap
+	point -= MAP_ORIGIN
 	return Vector2(point.x, point.z) / TILE
 
 
@@ -5706,7 +6092,8 @@ func _map_click(screen: Vector2) -> void:
 			_open_panel("building")
 			return
 	if selected_unit >= 0:
-		sim.order_unit(selected_unit, point.x, point.y)
+		if sim.order_unit(selected_unit, point.x, point.y):
+			_show_order_feedback(point)
 		sim.notice = "Marching orders sent."
 	else:
 		selected_building = -1
@@ -5725,12 +6112,16 @@ func _input(event: InputEvent) -> void:
 		if event.button_index == MOUSE_BUTTON_LEFT and left_pressed:
 			if not left_dragged and get_viewport().gui_get_hovered_control() == null:
 				_map_click(event.position)
+			elif left_dragged and not _placement_active():
+				cam_velocity = cam_drag_velocity
 			left_pressed = false
+			cam_drag_velocity = Vector3.ZERO
 	if event is InputEventScreenTouch:
 		if not touch_mode:
 			touch_mode = true
 			_refresh_input_copy()
 		if event.pressed:
+			cam_velocity = Vector3.ZERO
 			if _point_hits_ui(event.position):
 				return
 			touches[event.index] = event.position
@@ -5741,6 +6132,7 @@ func _input(event: InputEvent) -> void:
 				left_dragged = false
 				press_point = event.position
 				last_pointer = event.position
+				press_clock = Time.get_ticks_msec() / 1000.0
 		else:
 			var was_world: bool = touches.has(event.index)
 			if not was_world:
@@ -5755,8 +6147,11 @@ func _input(event: InputEvent) -> void:
 			if touches.is_empty():
 				if left_pressed and not left_dragged and not _point_hits_ui(event.position):
 					_map_click(event.position)
+				elif left_pressed and left_dragged and not _placement_active():
+					cam_velocity = cam_drag_velocity
 				left_pressed = false
 				left_dragged = false
+				cam_drag_velocity = Vector3.ZERO
 			elif touches.size() == 1:
 				_pinch_rebase_single()
 		return
@@ -5778,12 +6173,18 @@ func _pinch_begin() -> void:
 	var a: Vector2 = pts[0]
 	var b: Vector2 = pts[1]
 	pinch_dist = maxf(a.distance_to(b), 1.0)
-	pinch_zoom = zoom
+	pinch_zoom = desired_zoom
 	pinch_mid = (a + b) * 0.5
 	pinch_angle = atan2(b.y - a.y, b.x - a.x)
-	pinch_yaw = yaw
+	pinch_yaw = desired_yaw
 	pinch_has_mid = false
 	pinch_active = true
+	pinch_start_mid = pinch_mid
+	pinch_last_mid = pinch_mid
+	pinch_start_dist = pinch_dist
+	pinch_start_clock = Time.get_ticks_msec() / 1000.0
+	pinch_tilt_mode = false
+	cam_velocity = Vector3.ZERO
 	left_pressed = false
 	left_dragged = true
 
@@ -5795,16 +6196,26 @@ func _pinch_update() -> void:
 	var a: Vector2 = pts[0]
 	var b: Vector2 = pts[1]
 	var cur_dist: float = maxf(a.distance_to(b), 1.0)
-	zoom = clampf(pinch_zoom * pinch_dist / cur_dist, 12, zoom_max)
-	var cur_angle: float = atan2(b.y - a.y, b.x - a.x)
-	yaw = pinch_yaw - wrapf(cur_angle - pinch_angle, -PI, PI)
 	var mid: Vector2 = (a + b) * 0.5
-	if pinch_has_mid:
-		var movement: Vector2 = pick_ground(pinch_mid) - pick_ground(mid)
-		target += Vector3(movement.x * TILE, 0, movement.y * TILE)
-		target.x = clampf(target.x, -pan_limit.x, pan_limit.x)
-		target.z = clampf(target.z, -pan_limit.y, pan_limit.y)
+	# Two-finger vertical drag tilts when the pinch distance barely changes
+	# in the first 0.2 s (phone players have no R/F keys).
+	if not pinch_tilt_mode and Time.get_ticks_msec() / 1000.0 - pinch_start_clock <= 0.2 \
+			and absf(cur_dist - pinch_start_dist) < 8.0 and absf(mid.y - pinch_start_mid.y) > 14.0 \
+			and absf(mid.y - pinch_start_mid.y) > absf(mid.x - pinch_start_mid.x) * 1.5:
+		pinch_tilt_mode = true
+	if pinch_tilt_mode:
+		desired_tilt = clampf(desired_tilt + (mid.y - pinch_last_mid.y) * 0.0035, 0.42, 1.25)
+	else:
+		desired_zoom = clampf(pinch_zoom * pinch_dist / cur_dist, 12, zoom_max)
+		var cur_angle: float = atan2(b.y - a.y, b.x - a.x)
+		desired_yaw = pinch_yaw - wrapf(cur_angle - pinch_angle, -PI, PI)
+		if pinch_has_mid:
+			var movement: Vector2 = pick_ground(pinch_mid) - pick_ground(mid)
+			var shift := Vector3(movement.x * TILE, 0, movement.y * TILE)
+			target += shift
+			desired_target += shift
 	pinch_mid = mid
+	pinch_last_mid = mid
 	pinch_has_mid = true
 	_camera_update()
 	last_pointer = mid
@@ -5836,9 +6247,14 @@ func _drag_map(pointer: Vector2) -> void:
 	elif pointer.distance_to(press_point) > _touch_slop() or left_dragged:
 		left_dragged = true
 		var movement: Vector2 = pick_ground(last_pointer) - pick_ground(pointer)
-		target += Vector3(movement.x * TILE, 0, movement.y * TILE)
-		target.x = clampf(target.x, -pan_limit.x, pan_limit.x)
-		target.z = clampf(target.z, -pan_limit.y, pan_limit.y)
+		var shift := Vector3(movement.x * TILE, 0, movement.y * TILE)
+		target += shift
+		desired_target += shift
+		var now: float = Time.get_ticks_msec() / 1000.0
+		var dt: float = now - cam_drag_clock
+		if dt > 0.001 and dt < 0.25:
+			cam_drag_velocity = cam_drag_velocity.lerp(shift / dt, 0.55)
+		cam_drag_clock = now
 		_camera_update()
 	last_pointer = pointer
 
@@ -5864,30 +6280,48 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.button_index == MOUSE_BUTTON_MIDDLE:
 			panning = event.pressed
 		if event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN]:
-			zoom = clampf(zoom * (0.9 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.1), 12, zoom_max)
-			_camera_update()
+			# Cursor-anchored: keep the ground under the cursor under the cursor.
+			var before: Vector2 = pick_ground(event.position)
+			desired_zoom = clampf(desired_zoom * (0.88 if event.button_index == MOUSE_BUTTON_WHEEL_UP else 1.14), 12, zoom_max)
+			var ratio: float = desired_zoom / maxf(zoom, 0.001)
+			var anchor := Vector3(before.x * TILE + MAP_ORIGIN.x, 0, before.y * TILE + MAP_ORIGIN.z)
+			desired_target = anchor + (desired_target - anchor) * ratio
+			cam_velocity = Vector3.ZERO
 		if event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+			cam_velocity = Vector3.ZERO
+			cam_drag_velocity = Vector3.ZERO
+			cam_drag_clock = Time.get_ticks_msec() / 1000.0
 			left_pressed = true
 			left_dragged = false
 			press_point = event.position
 			last_pointer = event.position
+			press_clock = Time.get_ticks_msec() / 1000.0
 			if _placement_active():
 				_map_click(event.position)
 	if event is InputEventMouseMotion:
+		if _placement_active() and not left_pressed and not touch_mode:
+			var hover_point: Vector2 = pick_ground(event.position)
+			preview_tile = Vector2i(floori(hover_point.x), floori(hover_point.y))
+			_preview()
 		_drag_map(event.position)
 		if dragging:
-			yaw -= event.relative.x * 0.007
-			tilt = clampf(tilt + event.relative.y * 0.004, 0.3, 1.25)
-			_camera_update()
+			desired_yaw -= event.relative.x * 0.007
+			desired_tilt = clampf(desired_tilt + event.relative.y * 0.004, 0.42, 1.25)
 		if panning:
-			target += Vector3(-event.relative.x, 0, -event.relative.y) * 0.025
+			# Middle-drag tracks the ground like left-drag (zoom/yaw aware).
+			var movement: Vector2 = pick_ground(event.position - event.relative) - pick_ground(event.position)
+			var shift := Vector3(movement.x * TILE, 0, movement.y * TILE)
+			target += shift
+			desired_target += shift
 			_camera_update()
 	if event is InputEventPanGesture:
-		target += Vector3(event.delta.x, 0, event.delta.y) * 0.03
+		var pan_move: Vector2 = pick_ground(Vector2.ZERO) - pick_ground(event.delta)
+		var pan_shift := Vector3(pan_move.x * TILE, 0, pan_move.y * TILE)
+		target += pan_shift
+		desired_target += pan_shift
 		_camera_update()
 	if event is InputEventMagnifyGesture:
-		zoom = clampf(zoom / event.factor, 12, zoom_max)
-		_camera_update()
+		desired_zoom = clampf(desired_zoom / event.factor, 12, zoom_max)
 
 
 func _notification(what: int) -> void:
