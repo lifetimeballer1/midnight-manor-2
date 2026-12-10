@@ -85,6 +85,8 @@ func _run() -> void:
 	check(sim.assign(int(farmer["id"]), int(building(sim, "farm")["id"])), "matching worker assignment succeeds")
 	# Compare one production tick before any collector arrival/delivery.
 	farm = building(sim, "farm")
+	for u: Dictionary in sim.units:
+		u["trait"] = "strong_back"   # authored-rate check, trait bonus aside
 	farm["reserve"] = 0
 	sim.tick(0.05)
 	check(is_equal_approx(float(farm["reserve"]), 0.04), "one posted worker works at the authored rate")
