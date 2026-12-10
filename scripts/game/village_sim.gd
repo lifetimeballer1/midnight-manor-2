@@ -19,6 +19,7 @@ const Daily = preload("res://scripts/game/village_daily.gd")
 const Drill = preload("res://scripts/game/village_drill.gd")
 const Gear = preload("res://scripts/game/village_gear.gd")
 const WarRules = preload("res://scripts/game/war_rules.gd")
+const Seasons = preload("res://scripts/game/village_seasons.gd")
 var living = Living.new()
 var needs = Needs.new()
 var frontier = Frontier.new()
@@ -32,6 +33,7 @@ var stewards = Stewards.new()
 var daily = Daily.new()
 var drill = Drill.new()
 var gear = Gear.new()
+var seasons = Seasons.new()
 var war_log: Dictionary = WarRules.new_log()   # the current or last raid, for the after-battle report (not saved)
 var rally_time: float = 0.0       # seconds left on the rally horn (not saved)
 var rally_ready_at: float = 0.0   # when the rally horn can sound again (not saved)
@@ -242,7 +244,8 @@ func _new_building(type_name: String, x: int, y: int, constructing: bool) -> Dic
 
 func _add_unit(role: String) -> void:
 	var hp: float = float(troop_specs[role]["base"]["hp"])
-	units.append({"id": _id(), "type": role, "x": 8.0 + (units.size() % 6) * 0.65, "y": 10.8,
+	var unit_id: int = _id()
+	units.append({"id": unit_id, "name": Seasons.name_for(unit_id), "trait": str(Seasons.trait_for(unit_id)["id"]), "type": role, "x": 8.0 + (units.size() % 6) * 0.65, "y": 10.8,
 		"hp": hp, "max_hp": hp, "phase": "idle", "workplace": -1, "carry": 0.0, "carry_resource": "",
 		"level": 1, "cooldown": 0.0, "order": [], "hold": false,
 		"fx": NO_POINT.x, "fy": NO_POINT.y, "rx": NO_POINT.x, "ry": NO_POINT.y, "kite": false, "think": 0.0,
@@ -1773,6 +1776,7 @@ func tick(dt: float) -> void:
 	tick_count += 1
 	elapsed += dt
 	needs.tick(self, dt)
+	seasons.tick(self, dt)
 	perks.tick(self, dt)
 	aftermath.tick(self, dt)
 	if not raid_active and not raid_warning:
@@ -1944,6 +1948,9 @@ func production_rate(b: Dictionary) -> float:
 		hands = 1.0 + 0.25 * minf(1.0, float(maxi(0, posted - 1)) / float(maxi(1, crew_cap(b) - 1)))
 	var rate: float = float(spec["rate"]) * float(spec["tiers"][int(b["tier"]) - 1]["rateMultiplier"]) * hands * estate_scale(b)
 	rate *= needs.production_multiplier()
+	if str(spec.get("production", "")) == "food":
+		rate *= seasons.food_multiplier()
+	rate *= seasons.trait_factor(self, b)
 	# Well fed (bread at the last meal): townMeal.wellFed gathering bonus.
 	rate *= 1.0 + needs.fed_bonus(self, "gather")
 	# Tinker Workshop: a staffed workshop nearby speeds the work.
@@ -3186,7 +3193,7 @@ func export_state() -> Dictionary:
 		"completed_quests": completed_quests.duplicate(), "quest_progress": quest_progress.duplicate(true),
 		"optional_won": optional_won.duplicate(), "raid_stats": raid_stats.duplicate(true),
 		"elapsed": elapsed, "xp": xp, "wave": wave, "next_raid_at": next_raid_at, "raid_span": raid_span,
-		"raid_active": raid_active, "raid_warning": raid_warning, "next_id": next_id, "birth_timer": birth_timer, "moon_phase": moon_phase, "expansions": expansions.duplicate()}
+		"raid_active": raid_active, "raid_warning": raid_warning, "next_id": next_id, "birth_timer": birth_timer, "moon_phase": moon_phase, "expansions": expansions.duplicate(), "seasons": seasons.state()}
 
 
 func _migrate(state: Dictionary) -> Dictionary:
@@ -3309,6 +3316,8 @@ func restore_state(state: Dictionary) -> bool:
 	vale_united = data.get("vale_united", false) is bool and bool(data.get("vale_united", false))
 	frontier.restore(data["frontier"])
 	home_raid.restore(data.get("home_raid", {"active": {}, "last": {}}))
+	seasons.restore(data.get("seasons"))
+	seasons.ensure_names(units)
 	navigation_revision = living.navigation_revision
 	_invalidate()
 	revision += 1
@@ -3327,6 +3336,7 @@ func _validate_state(state: Dictionary) -> bool:
 	if state.has("expansions") and not _valid_expansions(state["expansions"]): return false
 	var claimed: Array = state.get("expansions", [])
 	if state.has("moon_phase") and not _integer(state["moon_phase"]): return false
+	if state.has("seasons") and not seasons.valid(state["seasons"]): return false
 	if int(state["version"]) >= 4 and not needs.valid(state.get("needs"), float(world_specs["townMeal"]["secondsPerDay"])):
 		return false
 	if not aftermath.valid(state.get("aftermath")):

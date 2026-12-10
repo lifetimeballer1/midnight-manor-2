@@ -3042,6 +3042,16 @@ func _open_panel(which: String) -> void:
 			_label("PEOPLE & WORKERS", side_content, true)
 			ui.rule(side_content)
 			_label("%d people · %d beds\nHire a role, then select a villager to assign work or train." % [sim.units.size(), sim.beds()], side_content)
+			_label(sim.seasons.label(), side_content)
+			_label(sim.seasons.visitor_label(), side_content)
+			if not sim.seasons.visitor.is_empty():
+				var greet_button: Button = _button(str(sim.seasons.WANDERERS[sim.seasons.visitor]["button"]), _greet_wanderer, side_content)
+				greet_button.disabled = not sim.seasons.greet_reason(sim).is_empty()
+				greet_button.tooltip_text = sim.seasons.greet_reason(sim)
+			if not sim.seasons.chronicle_entries.is_empty():
+				_label("Village chronicle", side_content, true)
+				for entry: String in sim.seasons.chronicle_entries.slice(maxi(0, sim.seasons.chronicle_entries.size() - 3)):
+					_label("· " + entry, side_content)
 			for role in sim.playable_roles():
 				var reason: String = sim.recruit_reason(role)
 				var button: Button = _button("Hire " + str(sim.troop_specs[role]["name"]) + "  ·  " + _cost_text(sim.troop_specs[role]["recruitCost"]) + _gear_text(role), _hire.bind(role), side_content)
@@ -3054,7 +3064,7 @@ func _open_panel(which: String) -> void:
 				var suffix: String = sim.building_specs[post["type"]]["name"] if not post.is_empty() else "Jobless, select to assign"
 				if sim.troop_specs[u["type"]]["role"] == "combat":
 					suffix = "Defender"
-				_button("%s Lv%d · %s" % [str(u["type"]).capitalize(), u["level"], suffix], _select_unit.bind(int(u["id"])), side_content)
+				_button("%s the %s Lv%d · %s" % [str(u.get("name", "Villager")), str(u["type"]), u["level"], suffix], _select_unit.bind(int(u["id"])), side_content)
 		"quests":
 			_build_missions()
 		"tech":
@@ -4041,7 +4051,8 @@ func _unit_inspector() -> void:
 	var u: Dictionary = sim.get_unit(selected_unit)
 	if u.is_empty():
 		return
-	_label("%s · Level %d" % [str(u["type"]).capitalize(), u["level"]], side_content, true)
+	_label("%s the %s · Level %d" % [str(u.get("name", "Villager")), str(u["type"]), u["level"]], side_content, true)
+	_label("Trait: " + sim.seasons.trait_line(str(u.get("trait", ""))), side_content)
 	ui.rule(side_content)
 	inspect_text = _label("", side_content)
 	_label("%s open ground to move. Orders keep carried goods and assignments." % _input_verb(), side_content)
@@ -4789,6 +4800,12 @@ func _hire(role: String) -> void:
 	_refresh_hud()
 
 
+func _greet_wanderer() -> void:
+	sim.seasons.greet(sim)
+	_open_panel("people")
+	_refresh_hud()
+
+
 func _hold_selected() -> void:
 	var u: Dictionary = sim.get_unit(selected_unit)
 	if not u.is_empty():
@@ -5246,7 +5263,7 @@ func _refresh_hud() -> void:
 	var level_percent: int = int(roundf(100.0 * clampf(float(sim.xp - level_lower), 0.0, float(level_span)) / float(level_span)))
 	hud.text = "Lv %d · %d%%" % [sim.village_level(), level_percent]
 	hud.tooltip_text = "Level %d · %d/%d XP to level %d" % [sim.village_level(), sim.xp - level_lower, level_span, sim.village_level() + 1]
-	needs_label.text = sim.needs.summary(sim)
+	needs_label.text = sim.needs.summary(sim) + "\n" + sim.seasons.short_label()
 	needs_label.add_theme_color_override("font_color", UI.PAPER if sim.needs.hunger == 0.0 else UI.READY)
 	var lower := 0
 	var upper := 1
