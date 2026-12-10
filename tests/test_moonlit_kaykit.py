@@ -13,9 +13,11 @@ class MoonlitKaykitTests(unittest.TestCase):
 
     def test_only_used_models_included(self):
         files = [p for p in (ROOT / "assets/kaykit").rglob("*") if p.is_file()]
-        self.assertLess(len(files), 30)
+        # Nature (23 files) + character slice: 6 models, 2 rig libraries,
+        # extracted textures and .import sidecars. Still only used models.
+        self.assertLess(len(files), 60)
         total = sum(p.stat().st_size for p in files)
-        self.assertLess(total, 2_000_000)
+        self.assertLess(total, 5_000_000)
 
     def test_nature_shapes_use_kaykit_with_remap(self):
         realm = (ROOT / "scripts/game/village_realm.gd").read_text()

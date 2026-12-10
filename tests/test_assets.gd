@@ -172,6 +172,7 @@ func _run() -> void:
 	game._art_on = true
 	var ungraded: Array[String] = []
 	for key: String in game.catalog:
+		if key.begins_with("char_"): continue  # KayKit characters, not palette models
 		var node: Node3D = game._model(key)
 		var surfaces: Array = []
 		_surfaces(node, surfaces)
