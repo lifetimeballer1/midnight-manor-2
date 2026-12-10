@@ -150,6 +150,11 @@ func _init() -> void:
 	workplace_specs["stone_quarry"] = {"stands": [[-1.5, -0.5], [1.5, -0.5]], "target": [0, 0]}
 	var all_quests: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/quests.json"))
 	quests = _normalise_quests(all_quests)
+	# Raid pacing is data, not hardcode: first raid, interval and warning all
+	# come from world.json homeRaids (director.warning overrides warning).
+	var raids: Dictionary = world_specs.get("homeRaids", {})
+	next_raid_at = float(raids.get("firstAt", 300))
+	raid_span = float(raids.get("interval", 240))
 	resources = world_specs["startingResources"].duplicate(true)
 	for entry: Dictionary in world_specs["buildings"]:
 		buildings.append(_new_building(entry["type"], int(entry["x"]), int(entry["y"]), false))
@@ -2561,7 +2566,7 @@ func _spawn_raid() -> void:
 	aftermath.begin_raid()
 	var faction: Dictionary = _active_faction()
 	var roles: Array = faction.get("roles", ["raider"])
-	var count: int = mini(int(world_specs["homeRaids"].get("maxCount", 8)), wave + 1)
+	var count: int = mini(int(world_specs["homeRaids"].get("maxCount", 8)), int(world_specs["homeRaids"].get("firstCount", 2)) if wave == 1 else wave + 1)
 	count = maxi(1, roundi(float(count) * MoonRules.enemy_multiplier(moon_phase)))
 	var base: float = 70.0 + mini(wave, 30) * 10.0
 	var bounds: Rect2i = world_bounds()
@@ -2667,12 +2672,18 @@ func _tower_target(origin: Vector2) -> Dictionary:
 	return best if not best.is_empty() else nearest
 
 
+func raid_warning_seconds() -> float:
+	var raids: Dictionary = world_specs.get("homeRaids", {})
+	var director: Dictionary = raids.get("director", {})
+	return float(director.get("warning", raids.get("warning", 25)))
+
+
 func _raid_tick(dt: float) -> void:
 	if not raid_active:
 		# Ambient raids stay out of the onboarding lane until the Chronicle has
 		# taught defenses. Manual/test and scripted warnings still proceed.
-		if not raid_warning and elapsed < 600.0 and "the-first-horn" not in completed_quests:
-			# Give a new player ten active minutes to learn the village unless the
+		if not raid_warning and "the-first-horn" not in completed_quests:
+			# Ambient raids wait until the defense lesson is done, unless the
 			# Chronicle deliberately summons the first defense lesson sooner.
 			next_raid_at = maxf(next_raid_at, elapsed + 90.0)
 			return
@@ -2680,7 +2691,7 @@ func _raid_tick(dt: float) -> void:
 			# The threat meter holds while the Hall lies in ruins: the village rises before it is raided again.
 			# Once it stands there is at least a minute of quiet before the horns.
 			next_raid_at = maxf(next_raid_at + dt, elapsed + 85.0)
-		elif elapsed >= next_raid_at - 25:
+		elif elapsed >= next_raid_at - raid_warning_seconds():
 			raid_warning = true
 		if raid_warning and elapsed >= next_raid_at:
 			_spawn_raid()
