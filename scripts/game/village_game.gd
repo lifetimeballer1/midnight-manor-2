@@ -3,6 +3,7 @@ extends Node3D
 const Sim = preload("res://scripts/game/village_sim.gd")
 const UI = preload("res://scripts/game/village_ui.gd")
 const Details = preload("res://scripts/game/village_details.gd")
+const Characters = preload("res://scripts/game/village_characters.gd")
 const ManorScore = preload("res://scripts/game/manor_music.gd")
 const BurstPool = preload("res://scripts/game/combat_burst_pool.gd")
 const Atmosphere = preload("res://scripts/game/village_atmosphere.gd")
@@ -16,6 +17,7 @@ var neighbour_raid_view = null
 var burst_pool = BurstPool.new()
 var music = ManorScore.new()
 var details = Details.new()
+var characters = Characters.new()
 const NAVY := Color("152334")
 const GOLD := Color("d4b275")
 const WORLD_TEXT_OUTLINE := Color(0.09, 0.06, 0.04, 0.9)   # warm dark rim for floating world text
@@ -1836,6 +1838,10 @@ func _update_actors(delta: float) -> void:
 				if enemy_group:
 					_tint_enemy(spawned, sim.faction_color(str(u.get("faction", "thornband"))))
 					spawned.scale = Vector3.ONE * _enemy_scale(str(u.get("role", "raider")))
+				else:
+					# Hybrid character pilot: hoods/cloaks at chibi proportions for
+					# the pilot six; enemies keep their faction-tint read.
+					characters.dress(spawned, str(u["type"]))
 				actors[id] = {"model": spawned, "player": _find_player_cached(asset, spawned), "clip": "", "previous": Vector3.ZERO, "prev_pos": world_position(sim.position_of(u)), "curr_pos": world_position(sim.position_of(u)), "interp_t": 1.0, "interp_step": 0.05}
 				spawned.add_child(_ao_disc(1.4))
 			var record: Dictionary = actors[id]
