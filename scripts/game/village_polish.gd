@@ -16,10 +16,10 @@ const HUD_FADE: float = 0.35
 const HUD_STAGGER: float = 0.08
 # The camera always sits 60 units from its target, so distance fog was a flat
 # milky wash over the whole village. Depth fog starts just past the target.
-const HAZE_BEGIN_NIGHT: float = 85.0
-const HAZE_BEGIN_DAY: float = 110.0
-const HAZE_END_NIGHT: float = 170.0
-const HAZE_END_DAY: float = 230.0
+const HAZE_BEGIN_NIGHT: float = 68.0
+const HAZE_BEGIN_DAY: float = 92.0
+const HAZE_END_NIGHT: float = 150.0
+const HAZE_END_DAY: float = 200.0
 const HAZE_NIGHT: float = 0.6
 const HAZE_DAY: float = 0.42
 const MOON_KEY := Color("b9c8ff")      # silver-blue moonlight
@@ -73,7 +73,8 @@ func _apply_lighting() -> void:
 	var b: float = clampf(day_blend, 0.0, 1.0)
 	var wet: float = clampf(rain_level, 0.0, 1.0)
 	environment.fog_mode = Environment.FOG_MODE_DEPTH
-	# Plan values: night 85/170, day 110/230; rain pulls both nearer.
+	# Moonlit diorama: night 68/150, day 92/200 so the forest ring hazes
+	# into layered silhouettes while the village stays clear; rain pulls nearer.
 	environment.fog_depth_begin = lerpf(HAZE_BEGIN_NIGHT, HAZE_BEGIN_DAY, b) * (1.0 - 0.35 * wet)
 	environment.fog_depth_end = lerpf(HAZE_END_NIGHT, HAZE_END_DAY, b) * (1.0 - 0.35 * wet)
 	environment.fog_depth_curve = 1.2

@@ -17,7 +17,7 @@ extends RefCounted
 
 # Little-caricature reproportion: wider and shorter, feet stay planted because
 # the model pivot is base_center.
-const CHIBI_SCALE := Vector3(1.08, 0.90, 1.08)
+const CHIBI_SCALE := Vector3(1.05, 0.82, 1.05)  # ~1.4 m: small against 3.4 m cottages
 
 # All 37 professions (looks pass 2 rollout). Hood/cloak colour is the
 # profession read at phone size, backed by the held prop already in the GLB
