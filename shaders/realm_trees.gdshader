@@ -48,5 +48,5 @@ void fragment() {
 	col = mix(col, vec3(0.84, 0.88, 0.9) * (0.7 + 0.6 * crown), frost * smoothstep(0.22, 0.55, crown) * 0.62);
 	ALBEDO = col;
 	ROUGHNESS = 0.9;
-	SPECULAR = 0.3;
+	SPECULAR = 0.05;
 }

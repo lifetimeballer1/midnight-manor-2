@@ -25,7 +25,7 @@ class ShaderAestheticTests(unittest.TestCase):
 
     def test_warm_windows_cool_fog_kept(self):
         self.assertIn("Warm windows/lamps bloom against cool fog", self.atmo)
-        self.assertIn('fog_light_color = Color("232948")', self.game)
+        self.assertIn('fog_light_color = Color("1d2a4a")', self.game)  # locked to sky horizon
 
 
 if __name__ == "__main__":

@@ -37,7 +37,7 @@ const REALM_SEAM: Rect2 = Rect2(-36.0, -32.0, 72.0, 64.0)
 const APRON_STEP: float = 2.0
 const APRON_BLEND: float = 10.0           # metres over which the apron eases into the realm
 const APRON_LIP_Y: float = 0.02           # meets the village lip's top
-const APRON_LIP_COLOR := Color("8a8a4c")  # the village terrain's edge tone
+const APRON_LIP_COLOR := Color("4a5a44")  # moonlit blue-green edge tone: slab melts into realm
 const REALM_POLL: float = 0.25
 const REALM_TREE_CHUNKS: int = 36
 const REALM_TREE_CHUNKS_LOW: int = 16
@@ -753,9 +753,16 @@ func _realm_build_tree_meshes() -> void:
 	# unchanged; only the mesh drawn for them differs.
 	var round_mesh: Mesh = round.commit()
 	var poplar_mesh: Mesh = poplar.commit()
-	var oak: Mesh = _realm_nature_mesh("gothic_oak.glb", 2.6, round_mesh)
-	var cypress: Mesh = _realm_nature_mesh("dark_cypress.glb", 3.2, poplar_mesh)
-	var dead: Mesh = _realm_nature_mesh("dead_tree.glb", 2.9, poplar_mesh)
+	# KayKit CC0 models (assets/kaykit, see LICENSE.txt in each folder) replace the
+	# primitive shapes at the same indices; atlas colours are sampled and remapped
+	# to the moonlit palette in _realm_nature_mesh, so they read as our forest,
+	# not stock. Procedural meshes remain the fallback if an asset is absent.
+	var pine_mesh: Mesh = _realm_nature_mesh("assets/kaykit/halloween/tree_pine_orange_large.gltf", 3.6, pine.commit())
+	var oak: Mesh = _realm_nature_mesh("assets/kaykit/forest/Tree_2_A_Color1.gltf", 3.4, round_mesh)
+	var rock_mesh: Mesh = _realm_nature_mesh("assets/kaykit/forest/Rock_1_A_Color1.gltf", 0.85, rock.commit())
+	var bush_mesh: Mesh = _realm_nature_mesh("assets/kaykit/forest/Bush_1_A_Color1.gltf", 0.8, bush.commit())
+	var cypress: Mesh = _realm_nature_mesh("dark_cypress.glb", 3.8, poplar_mesh)
+	var dead: Mesh = _realm_nature_mesh("assets/kaykit/halloween/tree_dead_large.gltf", 3.4, poplar_mesh)
 	var stump := SurfaceTool.new()
 	stump.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var stump_body := CylinderMesh.new()
@@ -765,7 +772,7 @@ func _realm_build_tree_meshes() -> void:
 	stump_body.radial_segments = 7
 	stump_body.rings = 1
 	_realm_tree_part(stump, stump_body, Transform3D(Basis(), Vector3(0, 0.22, 0)), Color.WHITE, 0.0, 0.45)
-	_realm_tree_meshes = [pine.commit(), oak, reeds.commit(), rock.commit(), bush.commit(), cypress, dead, stump.commit()]
+	_realm_tree_meshes = [pine_mesh, oak, reeds.commit(), rock_mesh, bush_mesh, cypress, dead, stump.commit()]
 	_realm_tree_material = ShaderMaterial.new()
 	_realm_tree_material.shader = preload("res://shaders/realm_trees.gdshader")
 
@@ -775,7 +782,7 @@ func _realm_build_tree_meshes() -> void:
 # because the realm tree shader reads COLOR. Falls back to the procedural mesh when
 # the asset is absent or empty (headless runs without the art still work).
 func _realm_nature_mesh(file: String, target_height: float, fallback: Mesh) -> Mesh:
-	var path: String = "res://realm_art/nature/" + file
+	var path: String = "res://" + file if file.begins_with("assets/") else "res://realm_art/nature/" + file
 	if not ResourceLoader.exists(path):
 		return fallback
 	var packed: PackedScene = load(path)
@@ -804,24 +811,49 @@ func _realm_nature_mesh(file: String, target_height: float, fallback: Mesh) -> M
 		for surface in mesh.get_surface_count():
 			var material: Material = part.get_active_material(surface)
 			var tint: Color = Color.WHITE
+			var atlas: Image = null
 			if material is BaseMaterial3D:
 				tint = (material as BaseMaterial3D).albedo_color
+				var tex: Texture2D = (material as BaseMaterial3D).albedo_texture
+				if tex != null:
+					atlas = tex.get_image()
+					if atlas != null and atlas.is_compressed():
+						atlas.decompress()
 			var arrays: Array = mesh.surface_get_arrays(surface)
 			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
 			var normals: PackedVector3Array = arrays[Mesh.ARRAY_NORMAL]
+			var uvs: PackedVector2Array = arrays[Mesh.ARRAY_TEX_UV] if arrays[Mesh.ARRAY_TEX_UV] != null else PackedVector2Array()
 			var indices: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
 			for corner in indices.size():
 				var index: int = indices[corner]
 				var at: Vector3 = xform * points[index]
 				var facet: int = corner / 3
 				var vary: float = 0.94 + 0.12 * fposmod(sin(float(facet) * 12.9898 + at.y * 4.1) * 43758.5453, 1.0)
-				var shade: float = lerpf(0.7, 1.0, smoothstep(0.0, target_height, at.y)) * vary
-				tool.set_color(Color(minf(tint.r * shade, 1.0), minf(tint.g * shade, 1.0), minf(tint.b * shade, 1.0)))
+				var shade: float = lerpf(0.62, 1.0, smoothstep(0.0, target_height, at.y)) * vary
+				var base: Color = tint
+				if atlas != null and index < uvs.size():
+					var uv: Vector2 = uvs[index]
+					base = atlas.get_pixel(clampi(int(uv.x * atlas.get_width()), 0, atlas.get_width() - 1),
+						clampi(int(uv.y * atlas.get_height()), 0, atlas.get_height() - 1))
+					base = _moonlit_remap(base)
+				tool.set_color(Color(minf(base.r * shade, 1.0), minf(base.g * shade, 1.0), minf(base.b * shade, 1.0)))
 				tool.set_normal((xform.basis * normals[index]).normalized())
 				tool.add_vertex(at)
 	scene.free()
 	var made: ArrayMesh = tool.commit()
 	return made if made != null and made.get_surface_count() > 0 else fallback
+
+
+# Our customization of the KayKit atlas: bright stock greens become moonlit
+# blue-green, oranges stay russet but deepen, browns/greys cool down. This is
+# what makes the pack read as Midnight Manor rather than a stock forest.
+static func _moonlit_remap(c: Color) -> Color:
+	var lum: float = 0.3 * c.r + 0.6 * c.g + 0.1 * c.b
+	if c.g > c.r and c.g > c.b:  # foliage green -> blue-green shadow
+		return Color(lum * 0.42, lum * 0.78, lum * 0.72)
+	if c.r > c.g * 1.25 and c.r > c.b * 1.6:  # orange/russet canopy: keep, deepen
+		return Color(c.r * 0.82, c.g * 0.72, c.b * 0.8)
+	return Color(c.r * 0.88, c.g * 0.9, minf(c.b * 1.08, 1.0))  # bark/stone cools
 
 
 # Every MeshInstance3D under a scene with its transform relative to that scene.
@@ -904,18 +936,14 @@ func _realm_build_chunk(chunk: Vector2i) -> Array:
 			at.y = realm_surface_y(at.x, at.z) - 0.05
 			multimesh.set_instance_transform(index, Transform3D(basis, at))
 			var tone := Color(TREE_FALL_TONES[int(tree["tone"])])
-			if shape == 0:
-				tone = Color("2b4a2e").lerp(tone, 0.25)
+			if shape in [0, 1, 3, 4, 6]:
+				# KayKit shapes carry remapped atlas colour; instance tone is
+				# only a per-tree variant wash (groves vary, trunks stay bark).
+				tone = Color(0.82, 0.86, 0.92).lerp(Color(1.05, 0.95, 0.85), float(int(tree["tone"]) % 4) / 3.0)
 			elif shape == 2:
 				tone = Color("6f7a3a").lerp(Color("8f7a45"), float(int(tree["tone"]) % 3) * 0.35)
-			elif shape == 3:
-				tone = Color("6e695c").lerp(Color("57524a"), float(int(tree["tone"]) % 3) * 0.4)
-			elif shape == 4:
-				tone = Color("5d6b2c").lerp(tone, 0.45)
 			elif shape == 5:
 				tone = Color("c9a02a").lerp(tone, 0.35)
-			elif shape == 6:
-				tone = Color("6e695c").lerp(Color("57524a"), float(int(tree["tone"]) % 3) * 0.4)
 			elif shape == 7:
 				tone = Color("8a6a48")
 			multimesh.set_instance_color(index, tone.darkened(0.12))
@@ -956,9 +984,7 @@ func _realm_build_border_forest() -> void:
 		var shape: int = 0 if h > 9.0 or rng.randf() < 0.55 else 1
 		var size: float = rng.randf_range(1.1, 2.0) * (1.0 + smoothstep(0.0, 8.0, h) * 0.3)
 		var basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3.ONE * size)
-		var tone := Color(TREE_FALL_TONES[rng.randi() % TREE_FALL_TONES.size()])
-		if shape == 0:
-			tone = Color("24402a").lerp(tone, 0.2)
+		var tone := Color(0.72, 0.78, 0.88).lerp(Color(0.95, 0.88, 0.8), rng.randf())
 		var key := Vector3i(shape, floori(p.x / REALM_BORDER_CELL), floori(p.y / REALM_BORDER_CELL))
 		if not groups.has(key):
 			groups[key] = []
@@ -1188,7 +1214,8 @@ func _realm_build_site(site: Dictionary) -> Dictionary:
 		var model: Node3D = _model(key)
 		holder.add_child(model)
 		var dims: Array = catalog[key]["dimensions_m"] if catalog.has(key) else [2.0, 2.0, 2.0]
-		model.scale = Vector3.ONE * minf(1.6, (float(entry["size"]) * TILE - 0.15) / maxf(float(dims[0]), float(dims[2])))
+		var fit: float = minf(1.6, (float(entry["size"]) * TILE - 0.15) / maxf(float(dims[0]), float(dims[2])))
+		model.scale = Vector3(fit, fit * BUILDING_HEIGHT_SCALE, fit)
 		holder.add_child(_ao_disc(float(entry["size"]) * TILE + 0.9))
 		doors.append(holder.position + holder.basis * Vector3(0, 0, float(entry["size"]) * 1.2))
 		spread = maxf(spread, pos.distance_to(site["centre"]))

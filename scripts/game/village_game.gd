@@ -24,6 +24,12 @@ const GOLD := Color("d4b275")
 const WORLD_TEXT_OUTLINE := Color(0.09, 0.06, 0.04, 0.9)   # warm dark rim for floating world text
 const PAPER := Color("f2e7cc")
 const TILE: float = 2.0
+# Scale relationship (user feedback 2026-12-10): characters read too big
+# against houses. Roofed buildings stand taller (footprint unchanged, so
+# pathing/placement are untouched), characters a touch shorter, realm
+# trees above the roofs. Cottage ~3.4 m, character ~1.4 m, pine ~3.6 m.
+const BUILDING_HEIGHT_SCALE: float = 1.25
+const FLAT_BUILDINGS: Array[String] = ["farm", "pond", "pasture", "trap", "fire_trap", "wall", "stonewall"]
 const MAP_ORIGIN := Vector3(-20, 0, -16)
 # Camera pan limits, widened so all four expansion plots can be viewed.
 var pan_limit := Vector2(40.0, 36.0)   # the realm layer widens this to the open world
@@ -1239,7 +1245,7 @@ func _apply_lighting() -> void:
 	environment.ambient_light_color = Color("5a6a94").lerp(Color("c9c4b4"), b)
 	environment.ambient_light_energy = lerpf(0.34, 0.38, b)
 	environment.fog_enabled = true
-	environment.fog_light_color = Color("232948").lerp(Color("b8d2e8"), b)
+	environment.fog_light_color = Color("1d2a4a").lerp(Color("cfe4f2"), b)  # locked to sky horizon: no hard slab/sky cut
 	# Depth fog, not exponential: the ortho camera sits ~60m out, so exponential
 	# fog washed the village itself. Depth fog leaves the village clear and
 	# separates the realm/outskirts layers instead.
@@ -1626,7 +1632,8 @@ func _rebuild_buildings() -> void:
 		root_node.add_child(model)
 		var dims: Array = catalog[key]["dimensions_m"] if catalog.has(key) else [2.0, 2.0, 2.0]
 		var factor: float = minf(1.6, (float(b["size"]) * TILE - 0.15) / maxf(float(dims[0]), float(dims[2])))
-		model.scale = Vector3.ONE * factor
+		var tall: float = 1.0 if str(b["type"]) in FLAT_BUILDINGS else BUILDING_HEIGHT_SCALE
+		model.scale = Vector3(factor, factor * tall, factor)
 		# Seeded lean (+/-2.5 deg) so neighbouring props don't read as clones.
 		if str(b["type"]) not in ["wall", "stonewall", "gate"]:
 			var lean_rng := RandomNumberGenerator.new()
@@ -4506,7 +4513,8 @@ func _ghost_tile(tile: Vector2i, size: int, valid: bool, tint: Color) -> void:
 		var model: Node3D = _model(key)
 		var dims: Array = catalog[key]["dimensions_m"] if catalog.has(key) else [2.0, 2.0, 2.0]
 		var factor: float = minf(1.6, (float(size) * TILE - 0.15) / maxf(float(dims[0]), float(dims[2])))
-		model.scale = Vector3.ONE * factor
+		var tall: float = 1.0 if build_type in FLAT_BUILDINGS else BUILDING_HEIGHT_SCALE
+		model.scale = Vector3(factor, factor * tall, factor)
 		model.position = world_position(centre, 0.06)
 		ghost_layer.add_child(model)
 		var stack: Array[Node] = [model]

@@ -120,8 +120,8 @@ static func _tune_environment(env: Environment, lite: bool = false, low: bool = 
 	# entirely (emission still reads warm), lite keeps a tighter bloom.
 	env.adjustment_enabled = true
 	env.adjustment_brightness = 1.02
-	env.adjustment_contrast = 1.06
-	env.adjustment_saturation = 0.94
+	env.adjustment_contrast = 1.09
+	env.adjustment_saturation = 0.88  # Direction B moonlit: desaturated world, warm light pools carry colour
 	env.glow_enabled = not low
 	env.glow_intensity = 0.18 if lite else 0.26
 	env.glow_strength = 0.5 if lite else 0.68

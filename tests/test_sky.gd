@@ -76,9 +76,11 @@ func _run() -> void:
 
 	# Camera tilt moves the horizon: a low camera shows more sky.
 	game.tilt = 0.32
+	game.desired_tilt = 0.32
 	await process_frame
 	var low_horizon: float = float(game._sky_params["horizon"])
 	game.tilt = 1.2
+	game.desired_tilt = 1.2
 	await process_frame
 	var high_horizon: float = float(game._sky_params["horizon"])
 	check(low_horizon > high_horizon + 0.3, "tilting the camera down lifts the horizon on screen")

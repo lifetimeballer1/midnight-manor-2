@@ -9,10 +9,10 @@ uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
 uniform sampler2D mask_tex : filter_linear, repeat_disable;   // R = trampled dirt, G = grass kept clear
 uniform vec2 map_size = vec2(40.0, 32.0);
 
-uniform vec3 lush_a : source_color = vec3(0.24, 0.37, 0.10);
-uniform vec3 lush_b : source_color = vec3(0.34, 0.46, 0.13);
-uniform vec3 gold_a : source_color = vec3(0.56, 0.41, 0.08);
-uniform vec3 gold_b : source_color = vec3(0.68, 0.47, 0.11);
+uniform vec3 lush_a : source_color = vec3(0.13, 0.27, 0.20);
+uniform vec3 lush_b : source_color = vec3(0.20, 0.36, 0.24);
+uniform vec3 gold_a : source_color = vec3(0.48, 0.32, 0.10);
+uniform vec3 gold_b : source_color = vec3(0.60, 0.38, 0.13);
 uniform vec3 dirt_col : source_color = vec3(0.33, 0.21, 0.11);
 uniform vec3 leaf_orange : source_color = vec3(0.85, 0.34, 0.05);
 uniform vec3 leaf_red : source_color = vec3(0.66, 0.12, 0.06);
@@ -42,7 +42,7 @@ void fragment() {
 	// Autumn creeps in from the map edge; big noise keeps the front ragged.
 	vec2 q = abs(wp) / (map_size * 0.5);
 	float edge = max(q.x, q.y);
-	float turn = smoothstep(0.30, 1.05, edge + (n_low - 0.5) * 0.75) * autumn;
+	float turn = smoothstep(0.05, 0.95, edge + (n_low - 0.5) * 0.85) * autumn;  # russet reaches the centre in drifts
 
 	vec3 green = mix(lush_a, lush_b, smoothstep(0.3, 0.7, n_mid));
 	vec3 gold = mix(gold_a, gold_b, smoothstep(0.3, 0.7, n_fine));
