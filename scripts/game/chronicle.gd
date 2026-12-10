@@ -372,7 +372,7 @@ func raise_great_work(id: String, researching: Array) -> String:
 	var reason: String = great_work_reason(id, researching)
 	if reason.is_empty():
 		great_works.append(id)
-		queue_banner("Old Bell", str(great_work_data(id).get("name", id)) + " stands. The Manner will remember it.")
+		queue_banner("Old Bell", str(great_work_data(id).get("name", id)) + " stands. The Manor will remember it.")
 	return reason
 
 

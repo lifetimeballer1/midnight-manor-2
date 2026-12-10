@@ -40,9 +40,9 @@ You start with nine buildings, five villagers, 320 Wood / 180 Food / 210 Gold. C
 - **Left rail only** (76px): Path / Research / raid pill — right side stays clear for the shop sheet
 - **Bottom bar:** SHOP (gold) + ATTACK (blood) 96px primaries, rest secondary, 44px min hits, 24px safe margins
 - **Compact shop cards:** 52px rows, 72px real-model thumbnails (unified 3-point ISO stage + rim light), owned counts, LOCKED dim + Town-Hall requirement tooltips, gold trim on upgradeable
-- **Selected-only range ring:** shared 16-gon annulus (fill 0.28 + gold rim 0.85)
-- **World:** yaw-following sun + cool fill, filmic tonemap, dusk fog, 6-nearest-lamp pool (was 100+ omnis), full-terrain outskirts (76×64), nature-only scatter, chimney smoke 9/4.2s
-- **Tiers T1–T6:** zero-triangle repaint — roof value ramp 0.18→0.75, walls locked, gold only from T4, banner/glow/smoke scale with tier
+- **Selected defense range ring:** true sim range, 48-segment disc (fill 0.10 + gold rim 0.55), plus the footprint selection ring
+- **World:** yaw-following sun + cool fill, filmic tonemap, dusk fog, 6-nearest-lamp pool (was 100+ omnis), full-terrain outskirts (76×64), nature-only scatter, chimney smoke 6+tier×2 per 4.2s
+- **Tiers T1–T6:** models grow per tier; smoke scales with tier. (Roof value-ramp repaint is defined but not wired — models share one palette material, so roofs aren't separable at runtime yet.)
 
 ## Living Village systems
 

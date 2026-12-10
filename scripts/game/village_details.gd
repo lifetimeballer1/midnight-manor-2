@@ -171,7 +171,7 @@ func attach(game, b: Dictionary, view: Dictionary) -> void:
 	if type_name in ["hall", "cottage", "barracks", "bathhouse", "butchery", "forge", "bakery"] and smoke_count < 14:
 		var smoke := CPUParticles3D.new()
 		smoke.name = "ChimneySmoke"
-		smoke.amount = 9
+		smoke.amount = 6 + int(b.get("tier", 1)) * 2   # taller tiers smoke more
 		smoke.lifetime = 4.2
 		smoke.position = Vector3(0.5, view["label"].position.y - 0.4, -0.35)
 		smoke.direction = Vector3.UP

@@ -66,6 +66,7 @@ var actor_layer := Node3D.new()
 var ghost_layer := Node3D.new()
 var selection_marker := MeshInstance3D.new()
 var wall_row_marker := MultiMeshInstance3D.new()
+var range_marker := MeshInstance3D.new()   # true defense range ring (selected building)
 var wall_row_preview: Dictionary = {}
 var wall_row_details: Label
 var wall_row_confirm_button: Button
@@ -412,6 +413,53 @@ func _load_settings() -> void:
 	_apply_power_settings()
 
 
+# Safe JSON write shared by the realm/town saves, mirroring the village save:
+# validate the payload round-trips, write beside the old file, read it back,
+# rotate the old file to .bak, then rename into place. An existing file that
+# no longer parses is never overwritten.
+static func safe_write_json(path: String, data: Dictionary) -> bool:
+	var text: String = JSON.stringify(data)
+	if not JSON.parse_string(text) is Dictionary:
+		return false
+	if FileAccess.file_exists(path):
+		var existing: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
+		if not existing is Dictionary:
+			return false
+	var tmp_path: String = path + ".tmp"
+	var bak_path: String = path + ".bak"
+	var file := FileAccess.open(tmp_path, FileAccess.WRITE)
+	if file == null:
+		return false
+	file.store_string(text)
+	file.flush()
+	var write_error: Error = file.get_error()
+	file.close()
+	if write_error != OK or FileAccess.get_file_as_string(tmp_path) != text:
+		DirAccess.remove_absolute(tmp_path)
+		return false
+	if FileAccess.file_exists(path):
+		if FileAccess.file_exists(bak_path):
+			DirAccess.remove_absolute(bak_path)
+		if DirAccess.rename_absolute(path, bak_path) != OK:
+			DirAccess.remove_absolute(tmp_path)
+			return false
+	if DirAccess.rename_absolute(tmp_path, path) != OK:
+		if not FileAccess.file_exists(path) and FileAccess.file_exists(bak_path):
+			DirAccess.rename_absolute(bak_path, path)
+		return false
+	return true
+
+
+# First parseable save dictionary at path, else its .bak, else {}.
+static func safe_read_json(path: String) -> Dictionary:
+	for candidate in [path, path + ".bak"]:
+		if FileAccess.file_exists(candidate):
+			var value: Variant = JSON.parse_string(FileAccess.get_file_as_string(candidate))
+			if value is Dictionary:
+				return value
+	return {}
+
+
 func _save_settings() -> void:
 	if no_save:
 		return
@@ -424,6 +472,8 @@ func _apply_power_settings() -> void:
 	Engine.max_fps = 30 if battery_saver else 0
 	sun.shadow_enabled = shadows_on
 	get_viewport().scaling_3d_scale = 0.75 if quality_level() == "low" else 1.0
+	# MSAA 2x on Medium/High only; Low (and battery phones) keep it off.
+	get_viewport().msaa_3d = Viewport.MSAA_DISABLED if quality_level() == "low" or battery_saver else Viewport.MSAA_2X
 	if is_instance_valid(quality_button):
 		quality_button.text = _quality_text()
 	device_tuned = false
@@ -492,7 +542,7 @@ func _build_grid() -> void:
 	# 20x16 tile grid overlay plus claimed expansion plots, toggleable from Settings. One line mesh.
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_LINES)
-	var col := Color(0.91, 0.86, 0.75, 0.09)
+	var col := Color(0.91, 0.86, 0.75, 0.045)
 	for gx in 21:
 		_add_grid_line(st, Vector2(gx, 0), Vector2(gx, 16), col)
 	for gz in 17:
@@ -1112,9 +1162,8 @@ func _lighting() -> void:
 	sky.sky_material = sky_material
 	environment.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	environment.tonemap_mode = Environment.TONE_MAPPER_FILMIC
-	environment.adjustment_enabled = true
-	environment.adjustment_saturation = 1.07
-	environment.adjustment_contrast = 1.05
+	environment.tonemap_exposure = 1.05
+	# Colour grade lives in village_atmosphere.gd (_tune_environment) only.
 	add_child(world)
 	sun.rotation_degrees = Vector3(-58, -35, 0)
 	sun.shadow_enabled = shadows_on
@@ -1123,7 +1172,7 @@ func _lighting() -> void:
 	sun.shadow_bias = 0.03
 	# No shadow_blur: the Compatibility renderer pays full price for it and the
 	# bias-plus-opacity pair already reads soft at this tile scale.
-	sun.shadow_opacity = 0.92
+	sun.shadow_opacity = 0.78
 	add_child(sun)
 	fill.rotation_degrees = Vector3(-14, 95, 0)
 	fill.light_color = Color("8fb4e0")
@@ -1150,11 +1199,16 @@ func _day_blend() -> float:
 func _apply_lighting() -> void:
 	var b: float = clampf(day_blend, 0.0, 1.0)
 	environment.background_color = Color("0c172b").lerp(Color("6fa8d8"), b)
-	environment.ambient_light_color = Color("a8a9c2").lerp(Color("c9c4b4"), b)
-	environment.ambient_light_energy = lerpf(0.4, 0.45, b)
+	environment.ambient_light_color = Color("5a6a94").lerp(Color("c9c4b4"), b)
+	environment.ambient_light_energy = lerpf(0.34, 0.38, b)
 	environment.fog_enabled = true
 	environment.fog_light_color = Color("232948").lerp(Color("b8d2e8"), b)
-	environment.fog_density = lerpf(0.0045, 0.0026, b)
+	# Depth fog, not exponential: the ortho camera sits ~60m out, so exponential
+	# fog washed the village itself. Depth fog leaves the village clear and
+	# separates the realm/outskirts layers instead.
+	environment.fog_mode = Environment.FOG_MODE_DEPTH
+	environment.fog_depth_begin = lerpf(85.0, 110.0, b)
+	environment.fog_depth_end = lerpf(170.0, 230.0, b)
 	environment.fog_sky_affect = lerpf(0.0, 1.0, b)
 	# The sky gradient follows the cycle: deep blue night zenith with a lit
 	# horizon band, opening to pale blue day.
@@ -1162,8 +1216,9 @@ func _apply_lighting() -> void:
 	sky_material.sky_horizon_color = Color("1d2a4a").lerp(Color("cfe4f2"), b)
 	sky_material.ground_bottom_color = Color("070b14").lerp(Color("5a6350"), b)
 	sky_material.ground_horizon_color = Color("111a2e").lerp(Color("93a284"), b)
-	sun.light_color = Color("ffb377").lerp(Color("e4e4dc"), b)
-	sun.light_energy = lerpf(0.62, 0.80, b)
+	# Night key is blue-silver moonlight; lamps/windows stay the warm source.
+	sun.light_color = Color("b9c8ff").lerp(Color("fff1d6"), b)
+	sun.light_energy = lerpf(0.52, 0.95, b)
 	# Sun altitude stays high through night and day but dips through the middle
 	# of each dawn/dusk ramp (b ~ 0.35) for the low dramatic side light.
 	var dip: float = maxf(0.0, 1.0 - pow(absf(b - 0.35) / 0.3, 2.0))
@@ -1172,7 +1227,8 @@ func _apply_lighting() -> void:
 	if rain_level > 0.0:
 		environment.ambient_light_energy *= 1.0 - 0.28 * rain_level
 		sun.light_energy *= 1.0 - 0.45 * rain_level
-		environment.fog_density += 0.003 * rain_level
+		environment.fog_depth_begin *= 1.0 - 0.35 * rain_level
+		environment.fog_depth_end *= 1.0 - 0.35 * rain_level
 		environment.fog_light_color = environment.fog_light_color.lerp(Color("5c6b7a"), 0.35 * rain_level)
 	var dark: bool = b < 0.5
 	if is_instance_valid(fireflies):
@@ -1835,11 +1891,31 @@ func _setup_marker() -> void:
 	wall_row_marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(wall_row_marker)
 	wall_row_marker.visible = false
+	# True range ring: 48-segment disc, fill 0.10 + rim 0.55, unit radius scaled
+	# to the selected defense's sim range in _update_marker.
+	var rst := SurfaceTool.new()
+	rst.begin(Mesh.PRIMITIVE_TRIANGLES)
+	for i in 48:
+		var a0: float = TAU * float(i) / 48.0
+		var a1: float = TAU * float(i + 1) / 48.0
+		for quad in [[0.0, 0.97, Color(1.0, 0.84, 0.48, 0.10)], [0.97, 1.0, Color(1.0, 0.84, 0.48, 0.55)]]:
+			var pts := [
+				Vector2(quad[0], a0), Vector2(quad[1], a0), Vector2(quad[1], a1),
+				Vector2(quad[0], a0), Vector2(quad[1], a1), Vector2(quad[0], a1)]
+			for v in pts:
+				rst.set_color(quad[2])
+				rst.set_normal(Vector3.UP)
+				rst.add_vertex(Vector3(cos(v.y) * v.x, 0.03, sin(v.y) * v.x))
+	range_marker.mesh = rst.commit()
+	range_marker.material_override = material
+	range_marker.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	add_child(range_marker)
+	range_marker.visible = false
 
 
 func tier_roof_color(family_hue: float, family_sat: float, tier: int) -> Color:
 	var t: int = clampi(tier, 1, 6)
-	var v: float = 0.18 + 0.114 * float(t - 1)
+	var v: float = 0.32 + 0.092 * float(t - 1)  # 0.32 -> 0.78 across T1-T6
 	return Color.from_hsv(fposmod(family_hue, 1.0), clampf(family_sat, 0.0, 1.0), clampf(v, 0.0, 1.0))
 
 
@@ -1855,9 +1931,19 @@ func _update_marker() -> void:
 	var b: Dictionary = sim.get_building(selected_building)
 	var u: Dictionary = sim.get_unit(selected_unit)
 	selection_marker.visible = not b.is_empty() or not u.is_empty()
+	range_marker.visible = false
 	if not b.is_empty():
 		selection_marker.position = world_position(sim.center(b), 0.035)
 		selection_marker.scale = Vector3(float(b["size"]), 1, float(b["size"]))
+		# Defenses show their real reach (tier stats range, in tiles).
+		var tiers: Array = sim.building_specs.get(str(b["type"]), {}).get("tiers", [])
+		var tier_index: int = clampi(int(b["tier"]) - 1, 0, tiers.size() - 1)
+		if not tiers.is_empty() and float(tiers[tier_index].get("damage", 0.0)) > 0.0:
+			var reach: float = float(tiers[tier_index].get("range", 0.0))
+			if reach > 1.0:
+				range_marker.position = world_position(sim.center(b), 0.03)
+				range_marker.scale = Vector3(reach * TILE, 1, reach * TILE)
+				range_marker.visible = true
 	elif not u.is_empty():
 		selection_marker.position = world_position(sim.position_of(u), 0.035)
 		selection_marker.scale = Vector3(0.5, 1, 0.5)
@@ -2150,9 +2236,9 @@ func _ui() -> void:
 	toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	toast.add_theme_stylebox_override("panel", ui.notice_box())
 	toast.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	toast_label.autowrap_mode = TextServer.AUTOWRAP_OFF
-	toast_label.clip_text = true
-	toast_label.max_lines_visible = 1
+	toast_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	toast_label.clip_text = false
+	toast_label.max_lines_visible = 2
 	toast_label.custom_minimum_size = Vector2(0, 24)
 	toast_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_LEFT
 	toast_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -2408,6 +2494,16 @@ func _claim_plot(id: String) -> void:
 	_refresh_hud()
 
 
+# Objective copy often ends ": 2" (the target); the progress fraction says it
+# once, so strip the duplicate ("Wheat Farms standing: 1 of 2", not "2 - 1/2").
+func _objective_step_text(objective: Dictionary) -> String:
+	var step: String = str(objective.get("text", objective.get("kind", "Next objective")))
+	var colon: int = step.rfind(": ")
+	if colon > 0 and step.substr(colon + 2).is_valid_int():
+		step = step.substr(0, colon)
+	return step
+
+
 func _quest_summary(compact: bool = false) -> String:
 	var quest: Dictionary = sim.quest_current()
 	if quest.is_empty():
@@ -2416,10 +2512,10 @@ func _quest_summary(compact: bool = false) -> String:
 		var value: float = sim._objective_value(objective)
 		var target_value: float = sim._objective_target(objective)
 		if value < target_value:
-			var step: String = str(objective.get("text", objective.get("kind", "Next objective")))
+			var step: String = _objective_step_text(objective)
 			if compact:
-				return "%s  ·  %d/%d" % [step, int(minf(value, target_value)), int(target_value)]
-			return "%s\n%s  ·  %d/%d" % [str(quest["name"]), step, int(minf(value, target_value)), int(target_value)]
+				return "%s: %d of %d" % [step, int(minf(value, target_value)), int(target_value)]
+			return "%s\n%s: %d of %d" % [str(quest["name"]), step, int(minf(value, target_value)), int(target_value)]
 	return str(quest["name"])
 
 
@@ -3091,7 +3187,7 @@ func _build_missions() -> void:
 		var mark: Label = ui.crest("OK" if value >= target else "-", row, "positive" if value >= target else "iron", 12)
 		mark.custom_minimum_size.x = 26
 		var text := Label.new()
-		text.text = "%s — %d/%d" % [str(objective.get("text", objective["kind"])), int(minf(value, target)), int(target)]
+		text.text = "%s: %d of %d" % [_objective_step_text(objective), int(minf(value, target)), int(target)]
 		text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		text.add_theme_font_size_override("font_size", 14)
 		text.add_theme_color_override("font_color", UI.PAPER if value >= target else UI.EDGE)
@@ -3621,7 +3717,7 @@ func _build_catalog() -> void:
 	_label("RAISE THE VILLAGE", side_content, true)
 	ui.rule(side_content)
 	_build_catalog_note()
-	_label("Choose a structure, %s a tile, then confirm.\nThumbnails are the real exported models." % _input_verb().to_lower(), side_content)
+	_label("Choose a structure, %s a tile, then confirm. Nothing is spent until you confirm." % _input_verb().to_lower(), side_content)
 	build_cards.clear()
 	build_category_order.clear()
 	for category: String in UI.CATEGORIES:
@@ -3644,10 +3740,12 @@ func _build_catalog() -> void:
 			for b: Dictionary in sim.buildings:
 				if str(b.get("type", "")) == type_name and float(b.get("hp", 0.0)) > 0.0:
 					owned += 1
-			var lock: String = ""
+			var lock: String = sim.unlock_reason(type_name)
 			var cap_raw: Variant = spec.get("maxCount", 999)
 			var cap: int = 999 if cap_raw is Array else int(cap_raw)
-			if type_name == "stone_quarry" and "stoneworking" not in sim.living.discoveries:
+			if not lock.is_empty():
+				pass   # research/story lock already named by unlock_reason
+			elif type_name == "stone_quarry" and "stoneworking" not in sim.living.discoveries:
 				lock = "Research Stoneworking first."
 			elif type_name == "bathhouse" and "village_medicine" not in sim.living.discoveries:
 				lock = "Research Village Medicine first."
@@ -3657,8 +3755,6 @@ func _build_catalog() -> void:
 			var caption := "%s\n%s · %d owned" % [str(spec["name"]), _cost_text(sim.building_cost(type_name)), owned]
 			if state == UI.CardState.LOCKED:
 				caption += " · Locked"
-			if thumbnail_asset(type_name) != "%s_t1" % type_name:
-				caption += "\nreuses the %s model" % thumbnail_asset(type_name)
 			var card: Button = ui.button(caption, _choose_build.bind(type_name), side_content, 52.0)
 			card.icon = ui.texture(thumbnail_asset(type_name), _model_factory)
 			card.expand_icon = true
@@ -3683,7 +3779,7 @@ func _build_catalog() -> void:
 		card.expand_icon = true
 		card.add_theme_constant_override("icon_max_width", 64)
 		card.disabled = not reason.is_empty()
-		card.tooltip_text = reason + "\nUses " + thumbnail_asset(type_name) + " as its current model."
+		card.tooltip_text = reason
 		build_cards[type_name] = card
 	_label("VILLAGE TRADES", side_content, true)
 	for type_name: String in sim.playable_building_types():
@@ -3802,8 +3898,12 @@ func _unit_inspector() -> void:
 	var training_cost: Dictionary = sim.troop_specs[u["type"]]["levelCost"].duplicate()
 	for resource in training_cost:
 		training_cost[resource] = float(training_cost[resource]) * int(u["level"])
-	_button("Train  ·  " + _cost_text(training_cost), _train_selected, side_content).disabled = int(u["level"]) >= 25
-	ui.command_button("Prestige: reset to Lv 1, keep honors", _prestige_selected, side_content).disabled = int(u["level"]) < 25
+	var train_button: Button = _button("Train  ·  " + _cost_text(training_cost), _train_selected, side_content)
+	train_button.disabled = int(u["level"]) >= 25
+	train_button.tooltip_text = "Already at the level cap" if train_button.disabled else "Train to the next level"
+	var prestige_button: Button = ui.command_button("Prestige: reset to Lv 1, keep honors", _prestige_selected, side_content)
+	prestige_button.disabled = int(u["level"]) < 25
+	prestige_button.tooltip_text = "Reach level 25 to prestige" if prestige_button.disabled else "Reset to level 1 and keep honors"
 	for b: Dictionary in sim.buildings:
 		if str(sim.building_specs[b["type"]].get("workplace", "")) == str(u["type"]) and b["hp"] > 0 and b["remaining"] <= 0:
 			_button("Assign to %s #%d" % [sim.building_specs[b["type"]]["name"], b["id"]], _assign.bind(selected_unit, int(b["id"])), side_content)
@@ -3826,7 +3926,7 @@ func _refresh_inspector() -> void:
 					inspect_text.text += "\nIt still yields a little until then."
 			if inspect_collect != null and is_instance_valid(inspect_collect):
 				inspect_collect.disabled = float(shown.get("reserve", 0.0)) < 1 or float(shown.get("hp", 0.0)) <= 0 or float(shown.get("remaining", 0.0)) > 0
-				inspect_collect.tooltip_text = "Bank the on-site reserve of %s" % str(sim.building_specs[shown["type"]]["name"])
+				inspect_collect.tooltip_text = "Nothing to collect yet" if inspect_collect.disabled else "Bank the on-site reserve of %s" % str(sim.building_specs[shown["type"]]["name"])
 			if inspect_upgrade != null and is_instance_valid(inspect_upgrade):
 				var upgrade_reason: String = sim.upgrade_reason(selected_building)
 				if _zone_grown(str(shown["type"])):
@@ -3871,10 +3971,10 @@ func _refresh_actions() -> void:
 			row_upgrade_button.tooltip_text += " / " + _cost_text(_cost_times(sim.building_cost(str(b["type"]), int(b["tier"]) + 1), row_ids.size()))
 	repair_button.visible = not b.is_empty()
 	repair_button.disabled = b.is_empty() or float(b["hp"]) >= float(b["max_hp"]) or float(b["remaining"]) > 0
-	repair_button.tooltip_text = "Repair spends 15 HP per Wood" if not b.is_empty() else "Select a building"
+	repair_button.tooltip_text = "Select a building" if b.is_empty() else ("Still under construction" if float(b["remaining"]) > 0 else ("Already at full health" if float(b["hp"]) >= float(b["max_hp"]) else "Repair spends 15 HP per Wood"))
 	move_button.visible = not b.is_empty()
 	move_button.disabled = b.is_empty() or sim.raid_active or sim.raid_warning or float(b.get("remaining", 0.0)) > 0
-	move_button.tooltip_text = "Relocate the site" if not b.is_empty() else "Select a building"
+	move_button.tooltip_text = "Select a building" if b.is_empty() else ("Cannot move during a raid" if sim.raid_active or sim.raid_warning else ("Still under construction" if float(b.get("remaining", 0.0)) > 0 else "Relocate the site"))
 	if workers_button != null:
 		workers_button.disabled = sim.units.is_empty()
 
@@ -3882,9 +3982,15 @@ func _refresh_actions() -> void:
 func _close_panel() -> void:
 	if panel == "pause":
 		paused = false
+	# Closing a building/unit sheet ends the selection, so the bottom bar
+	# returns to Build instead of staying on a greyed Upgrade.
+	if panel in ["building", "unit", "wall_row_upgrade"]:
+		selected_building = -1
+		selected_unit = -1
 	panel = ""
 	wall_row_preview.clear()
 	_update_marker()
+	_refresh_shop()
 	sidebar.hide()
 	_layout_ui()   # the HUD and story banner take back the sheet's room
 
@@ -4232,8 +4338,7 @@ func _preview() -> void:
 			detail = _cost_text(_cost_times(sim.building_cost(build_type), row_count))
 		else:
 			detail = _cost_text(sim.building_cost(build_type))
-	var coord: String = "tile %d, %d" % [preview_tile.x, preview_tile.y] if preview_tile != NO_TILE else "choose a tile"
-	placement_label.text = "%s  ·  %s\n%s" % [headline, coord, reason if not reason.is_empty() else detail]
+	placement_label.text = "%s\n%s" % [headline, reason if not reason.is_empty() else detail]
 	var signature: String = "%s/%s/%s/%s" % ["pave" if paving else build_type, str(tiles), preview_tile, reason]
 	if signature == ghost_signature:
 		return
@@ -4608,6 +4713,7 @@ func _income_label(line: Node, resource: String) -> Label:
 	# The whole resource row is the tap target, so a thumb finds it on a phone.
 	var row: Control = line.get_parent() as Control
 	if row != null:
+		row.tooltip_text = "%s - tap for where it comes from" % resource.capitalize()
 		row.mouse_filter = Control.MOUSE_FILTER_STOP
 		row.gui_input.connect(_on_income_input.bind(resource))
 	return made
@@ -4672,14 +4778,13 @@ func _refresh_income() -> void:
 	if now - income_clock_msec >= INCOME_REFRESH_MSEC:
 		income_clock_msec = now
 		income_now = _income_per_minute()
-	var small: bool = _is_small()
 	for resource: String in income_labels:
 		var label: Label = income_labels[resource]
 		if not is_instance_valid(label):
 			continue
 		var total: int = int(round(_income_total(resource)))
 		label.visible = total > 0
-		label.text = ("+%s" if small else "+%s/min") % _short_number(float(total))
+		label.text = "+%s/min" % _short_number(float(total))
 		label.tooltip_text = _income_breakdown(resource)
 		var before: int = int(income_shown.get(resource, -1))
 		income_shown[resource] = total

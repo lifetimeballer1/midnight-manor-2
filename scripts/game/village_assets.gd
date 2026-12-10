@@ -38,7 +38,7 @@ const ART_MARK: String = "autumn_art"
 # village_details.gd multiplies every building by this dark grey-brown "soot" (it also reads as grey
 # in daylight). Autumn buildings get a lighter, warmer weathering so the graded roofs show through.
 const ART_SOOT_OLD := Color("5c5249")
-const ART_SOOT := Color("957f68")
+const ART_SOOT := Color("b3a58c")
 
 var _art_palette: ImageTexture = null
 var _art_on: bool = false         # legacy runtime palette regrade: only with --legacy-autumn-art

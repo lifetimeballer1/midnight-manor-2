@@ -233,8 +233,14 @@ func place_banners(camera: Camera3D, clip: Rect2, avoid: Array[Rect2] = []) -> v
 			panel.hide()
 			continue
 		var at := Vector2(screen.x - box.x * 0.5, screen.y - box.y - BANNER_GAP)
+		var desired := at
 		at.x = clampf(at.x, clip.position.x, clip.end.x - box.x)
 		at.y = clampf(at.y, clip.position.y, clip.end.y - box.y)
+		# Anchor near a screen edge: clamping would drag the banner far from its
+		# beacon and park it over the village. Hide it instead of sticking.
+		if at.distance_to(desired) > box.x * 0.5:
+			panel.hide()
+			continue
 		# Two plots seen edge-on (or a narrow phone screen) can pull their banners on top of each other;
 		# the later one steps aside, above or below, and stays hidden if neither has room.
 		var rect := Rect2(at, box)

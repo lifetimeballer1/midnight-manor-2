@@ -110,8 +110,10 @@ func _ready() -> void:
 		return
 	realm = RealmMap.new()
 	var loaded: bool = false
-	if not no_save and FileAccess.file_exists(REALM_SAVE_PATH):
-		loaded = realm.from_dict(JSON.parse_string(FileAccess.get_file_as_string(REALM_SAVE_PATH)))
+	if not no_save:
+		var realm_data: Dictionary = safe_read_json(REALM_SAVE_PATH)
+		if not realm_data.is_empty():
+			loaded = realm.from_dict(realm_data)
 	if not loaded:
 		realm.generate(REALM_SEED)
 	realm.set_home_plots(sim.expansions.size())
@@ -225,11 +227,7 @@ func _notification(what: int) -> void:
 func realm_save() -> bool:
 	if realm == null or no_save or save_blocked:
 		return false
-	var file := FileAccess.open(REALM_SAVE_PATH, FileAccess.WRITE)
-	if file == null:
-		return false
-	file.store_string(JSON.stringify(realm.to_dict()))
-	return true
+	return safe_write_json(REALM_SAVE_PATH, realm.to_dict())
 
 
 # Everything that follows the camera: ground tint after border changes, nearby tree chunks and the
