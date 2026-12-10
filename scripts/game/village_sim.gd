@@ -39,7 +39,11 @@ var horn_called: bool = false     # the player sounded the horn for the coming r
 # Farm estates: a connected patch of farm zone is one farm. village_growth.gd fills this in from the
 # zone on its own clock: house building id -> {tiles, fields: Array[Vector2i], name}. Derived, not saved.
 var estates: Dictionary = {}
-const UNSTAFFED_RATE: float = 0.35   # workplace output with nobody posted (economy spine)
+const UNSTAFFED_RATE: float = 0.35
+# Regeneration trio: veins and ponds thin under work and recover at rest.
+# Stock 0..1 lives on the building dict (additive save key; old saves read 1.0).
+const REGEN_VEIN_SECONDS: Dictionary = {"mine": 1200.0, "stone_quarry": 1200.0, "pond": 900.0}
+const REGEN_RECOVER_SECONDS: Dictionary = {"mine": 2400.0, "stone_quarry": 2400.0, "pond": 1200.0}   # workplace output with nobody posted (economy spine)
 const ESTATE_TILES_PER_HAND: int = 4
 const ESTATE_MAX_HANDS: int = 8
 var navigation_revision: int = 0
@@ -1801,6 +1805,10 @@ func tick(dt: float) -> void:
 		if spec.get("production") != null:
 			var rate: float = production_rate(b)
 			b["reserve"] = maxf(float(b["reserve"]), minf(reserve_cap(b), float(b["reserve"]) + rate * dt))
+			if REGEN_VEIN_SECONDS.has(str(b["type"])):
+				var pace: float = clampf(rate / maxf(0.01, float(spec["rate"])), 0.0, 1.25)
+				var stock: float = regen_stock(b) - dt * pace / float(REGEN_VEIN_SECONDS[str(b["type"])]) + dt / float(REGEN_RECOVER_SECONDS[str(b["type"])])
+				b["stock"] = clampf(stock, 0.0, 1.0)
 		for recipe: Dictionary in spec.get("refine", []):
 			_refine(recipe, dt)
 	for u in units:
@@ -1953,7 +1961,31 @@ func production_rate(b: Dictionary) -> float:
 	rate *= legacy_bonus
 	# Today's omen (village_daily.gd) may favour one resource.
 	rate *= daily.rate_for(str(spec.get("production", "")))
+	rate *= regen_factor(b)
 	return rate
+
+
+func regen_stock(b: Dictionary) -> float:
+	return clampf(float(b.get("stock", 1.0)), 0.0, 1.0)
+
+
+func regen_factor(b: Dictionary) -> float:
+	if not REGEN_VEIN_SECONDS.has(str(b["type"])):
+		return 1.0
+	return 0.35 + 0.65 * regen_stock(b)   # a thin vein still yields, never zero
+
+
+# Same resting/recovering language as forest and fishing.
+func regen_state(b: Dictionary) -> Dictionary:
+	if not REGEN_VEIN_SECONDS.has(str(b["type"])):
+		return {"state": "none", "label": "", "stock": 1.0}
+	var stock: float = regen_stock(b)
+	var what: String = "pond" if str(b["type"]) == "pond" else "vein"
+	if stock >= 0.66:
+		return {"state": "thriving", "label": "Thriving — the %s is rich." % what, "stock": stock}
+	if stock >= 0.33:
+		return {"state": "recovering", "label": "Recovering — the %s is thinning; rest restores it." % what, "stock": stock}
+	return {"state": "resting", "label": "Resting — the %s is thin; unstaff it a while to recover." % what, "stock": stock}
 
 
 # What the village makes in a minute at today's pace, per resource and source:

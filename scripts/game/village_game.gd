@@ -3981,6 +3981,9 @@ func _build_inspector() -> void:
 	inspect_reserve = ui.bar(0, 1, ocol)
 	if produced != null and sim.crew_of(b) == 0 and float(b["remaining"]) <= 0.0:
 		ui.body("No workers yet · a crew adds 25% output", ocol, 12)
+	var regen: Dictionary = sim.regen_state(b)
+	if str(regen["state"]) != "none":
+		ui.body(str(regen["label"]), ocol, 12)
 	var perk: String = sim.perks.describe(sim, b)
 	if not perk.is_empty():
 		ui.body(perk, ocol, 12)
