@@ -425,10 +425,18 @@ func command_button(text: String, action: Callable, parent: Node, minimum: float
 	made.focus_mode = Control.FOCUS_ALL
 	made.custom_minimum_size = Vector2(0, maxf(MIN_HIT, minimum))
 	if action.is_valid():
-		made.pressed.connect(action)
+		made.pressed.connect(_tap_action.bind(action))
 	paint_command(made, "normal")
 	parent.add_child(made)
 	return made
+
+
+# A short confirmation tap on touch devices. Desktop and unsupported browsers simply
+# ignore it; it never changes the button's action or timing.
+func _tap_action(action: Callable) -> void:
+	if OS.has_feature("mobile") or OS.has_feature("web"):
+		Input.vibrate_handheld(12)
+	action.call()
 
 
 func paint_command(node: Button, state: String = "normal") -> void:

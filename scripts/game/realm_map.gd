@@ -16,7 +16,9 @@ extends RefCounted
 # 64 m chunk only near the camera, and rival settlements are simulated as numbers (population,
 # claim radius); only the one or two nearest the camera get models and walking people.
 
-const VERSION: int = 3                    # v1 (growth) and v2 (outposts) saves still load; v3 adds trade
+const SeasonRules = preload("res://scripts/game/season_rules.gd")
+
+const VERSION: int = 4                    # v1/v2 growth+outposts, v3 trade, v4 seasons/allegiance all load
 const HALF: float = 256.0                 # metres from the centre to the realm edge
 const TILE: float = 2.0
 const REALM_TILES: int = 256              # 512 m / 2 m tiles per side
@@ -135,6 +137,14 @@ var events: Array[Dictionary] = []       # for the realm layer: take_events() dr
 var bridges: Array[Dictionary] = []      # {pos: Vector2, dir: Vector2, length: float}
 var fishing_spots: Array[Dictionary] = []  # {id, pos: Vector2 (bank end of the jetty), dir: Vector2 (toward the water)}
 var fish_clock: float = 0.0
+# v4: the season wheel rides the moon's phase counter. All values are active-time only.
+var season_cursor: int = 0
+var season_cycle: int = 0
+var last_long_night_cycle: int = -1        # -1 means no Long Night has fired yet
+var long_night_settled: bool = false
+var allegiance: Dictionary = {}            # {offices, decrees, cooldowns, loyalty}
+var raid_mission: Dictionary = {}          # a playable neighbour raid, while one is in flight
+var long_night: Dictionary = {}            # {cycle, wave, start_elapsed, next_at, active}
 var _next_outpost: int = 1
 var _elev := FastNoiseLite.new()
 var _moist := FastNoiseLite.new()
@@ -154,6 +164,12 @@ func generate(new_seed: int) -> void:
 	events.clear()
 	_next_outpost = 1
 	fish_clock = 0.0
+	season_cursor = 0
+	season_cycle = 0
+	last_long_night_cycle = -1
+	long_night_settled = false
+	raid_mission = {}
+	long_night = {}
 	var rng := RandomNumberGenerator.new()
 	rng.seed = new_seed * 7919 + 13
 	_setup_river(rng)
@@ -175,6 +191,7 @@ func generate(new_seed: int) -> void:
 		})
 	_place_bridges()
 	_place_fishing_spots()
+	allegiance = _fresh_allegiance()
 	revision += 1
 
 
@@ -616,7 +633,7 @@ func send_gift(id: String) -> bool:
 	var site: Dictionary = settlement(id)
 	if site.is_empty() or bool(site["vassal"]):
 		return false
-	_shift_relation(site, GIFT_RELATION)
+	_shift_relation(site, GIFT_RELATION * float(council_effects()["gift"]))
 	return true
 
 
@@ -810,6 +827,62 @@ func _resolve_raid() -> void:
 	raid = {}
 
 
+# A playable raid replaces the old "resolve on arrival" column with a fight on the
+# Frontier battle map. The supplies are paid by the game layer before this is called.
+func playable_raid_reason(id: String, fighters: int) -> String:
+	var why: String = raid_reason(id, fighters)
+	if not why.is_empty():
+		return why
+	if not raid_mission.is_empty():
+		return "A warband is already engaged."
+	return ""
+
+
+func start_playable_raid(id: String, fighters: int, strength: int, battle: Dictionary) -> bool:
+	if not playable_raid_reason(id, fighters).is_empty():
+		return false
+	var site: Dictionary = settlement(id)
+	var start: Vector2 = (site["centre"] as Vector2).normalized() * 40.0
+	raid_mission = {"site": id, "fighters": fighters, "strength": strength,
+		"stage": "battle", "left": 60.0, "total": 60.0, "x": start.x, "z": start.y,
+		"battle": battle.duplicate(true)}
+	_shift_relation(site, -RAID_RELATION)
+	return true
+
+
+# The battle view calls this once with its own outcome. The old raid settle rule is
+# reused for loot, population loss, vassalage and the guard timer, so playable and
+# arrival-resolved raids cannot drift apart.
+func resolve_playable_raid(status: String) -> Dictionary:
+	if raid_mission.is_empty() or str(raid_mission.get("stage", "")) != "battle" or not raid.is_empty():
+		return {}
+	var id: String = str(raid_mission["site"])
+	var fighters: int = int(raid_mission.get("fighters", 2))
+	raid_mission = {}
+	var site: Dictionary = settlement(id)
+	if status == "withdrawn":
+		site["cooldown"] = RAID_COOLDOWN
+		_shift_relation(site, -RAID_LOSS_RELATION)
+		events.append({"kind": "raid_lost", "site": id})
+		return {"site": id, "won": false, "withdrawn": true, "loot": {}}
+	var won: bool = status == "won"
+	# The battle decides the winner; the temporary march only drives the shared math.
+	var target: Vector2 = site["centre"]
+	var start: Vector2 = target.normalized() * 40.0
+	raid = {"site": id, "strength": 100000 if won else 0, "fighters": fighters,
+		"left": 0.0, "total": 1.0, "start": start}
+	var before: int = events.size()
+	_resolve_raid()
+	var settled: Dictionary = {}
+	for index: int in range(before, events.size()):
+		var event: Dictionary = events[index]
+		if str(event.get("site", "")) == id and str(event.get("kind", "")).begins_with("raid_"):
+			settled = event
+	var loot: Dictionary = settled.get("loot", {})
+	return {"site": id, "won": won, "withdrawn": false, "loot": loot,
+		"sworn": bool(settled.get("sworn", false))}
+
+
 func settlement(id: String) -> Dictionary:
 	for site: Dictionary in settlements:
 		if site["id"] == id:
@@ -828,6 +901,14 @@ func set_home_plots(count: int) -> void:
 # Active time only: the caller skips this while the village is paused. Returns true when borders moved.
 func advance(seconds: float) -> bool:
 	elapsed += seconds
+	# The season wheel is active time only, like every other realm clock. The caller
+	# skips advance() while paused, so closed time can never move the calendar.
+	var before_cursor: int = season_cursor
+	season_cursor = SeasonRules.advance_cursor(season_cursor, seconds)
+	season_cycle = SeasonRules.cycle_at(season_cursor)
+	_advance_council(seconds)
+	var season_threat: float = SeasonRules.multiplier("threat", season_cursor) * float(council_effects()["threat"])
+	var season_drift: float = SeasonRules.modifier("mood_drift", season_cursor, 0.0)
 	var moved: bool = false
 	for site: Dictionary in settlements:
 		site["cooldown"] = maxf(0.0, float(site["cooldown"]) - seconds)
@@ -846,10 +927,11 @@ func advance(seconds: float) -> bool:
 				events.append({"kind": "tithe", "site": site["id"], "loot": _tithe_loot(site)})
 		if not bool(site["vassal"]):
 			if _touches_home(site):
-				_shift_relation(site, -PRESSURE_PER_SECOND * seconds)
+				_shift_relation(site, (-PRESSURE_PER_SECOND * season_threat + season_drift) * seconds)
 			else:
 				var gap: float = RELATION_START - float(site["relation"])
-				_shift_relation(site, clampf(gap, -DRIFT_PER_SECOND * seconds, DRIFT_PER_SECOND * seconds))
+				var ease: float = clampf(gap, -DRIFT_PER_SECOND * seconds, DRIFT_PER_SECOND * seconds)
+				_shift_relation(site, ease + season_drift * seconds)
 			var mood: String = attitude(site)
 			site["travel"] = float(site["travel"]) + seconds
 			if mood == "friendly" and float(site["travel"]) >= TRADER_SECONDS:
@@ -887,9 +969,193 @@ func advance(seconds: float) -> bool:
 		if float(raid["left"]) <= 0.0:
 			_resolve_raid()
 			moved = true
+	# Check each crossed phase, not just the destination, so a long tick cannot step
+	# over the one blood moon that should fire the Long Night.
+	if season_cursor > before_cursor:
+		for cursor: int in range(before_cursor + 1, season_cursor + 1):
+			if SeasonRules.should_long_night(cursor, last_long_night_cycle):
+				_start_long_night(SeasonRules.cycle_at(cursor))
+				break
+	_long_night_tick()
 	if moved:
 		revision += 1
 	return moved
+
+
+# --- Seasons, Long Night and council -------------------------------------------------------------
+
+func _advance_council(seconds: float) -> void:
+	var offices: Dictionary = allegiance.get("offices", {})
+	var loyalties: Dictionary = allegiance.get("loyalty", {})
+	var cooldowns: Dictionary = allegiance.get("cooldowns", {})
+	for id: Variant in cooldowns:
+		cooldowns[str(id)] = maxf(0.0, float(cooldowns[str(id)]) - seconds)
+	var steady: float = 1.25 if str(offices.get("reeve", "")) != "" else 1.0
+	for site: Dictionary in settlements:
+		if not bool(site["vassal"]):
+			continue
+		var id: String = str(site["id"])
+		var current: float = float(loyalties.get(id, 50.0))
+		var target: float = clampf(float(site["relation"]) * steady, 0.0, 100.0)
+		loyalties[id] = clampf(current + clampf(target - current, -0.02 * seconds, 0.02 * seconds), 0.0, 100.0)
+
+
+func _start_long_night(cycle: int) -> void:
+	var waves_value: Variant = SeasonRules.long_night_config().get("waves", [])
+	if not (waves_value is Array) or (waves_value as Array).is_empty():
+		return
+	var waves: Array = waves_value as Array
+	last_long_night_cycle = cycle
+	long_night_settled = false
+	long_night = {"cycle": cycle, "wave": 0, "start_elapsed": elapsed,
+		"next_at": elapsed + float(waves[0]), "active": true}
+	events.append({"kind": "long_night_start", "cycle": cycle, "waves": waves.duplicate()})
+
+
+func _long_night_tick() -> void:
+	if not bool(long_night.get("active", false)):
+		return
+	var waves_value: Variant = SeasonRules.long_night_config().get("waves", [])
+	var sizes_value: Variant = SeasonRules.long_night_config().get("warband_size", [])
+	if not (waves_value is Array) or (waves_value as Array).is_empty():
+		return
+	var waves: Array = waves_value as Array
+	var index: int = int(long_night.get("wave", 0))
+	if index >= waves.size() or elapsed < float(long_night.get("next_at", 0.0)):
+		return
+	var size: float = 1.0
+	if sizes_value is Array and not (sizes_value as Array).is_empty():
+		var sizes: Array = sizes_value as Array
+		size = float(sizes[mini(index, sizes.size() - 1)])
+	size *= SeasonRules.multiplier("threat", season_cursor) * SeasonRules.enemy_multiplier(season_cursor)
+	events.append({"kind": "long_night_wave", "cycle": int(long_night["cycle"]), "wave": index, "size": size})
+	index += 1
+	long_night["wave"] = index
+	if index < waves.size():
+		long_night["next_at"] = float(long_night["start_elapsed"]) + float(waves[index])
+	else:
+		long_night["active"] = false
+		events.append({"kind": "long_night_end", "cycle": int(long_night["cycle"])})
+
+
+# Called once by the game layer after the final wave is resolved. Rewards are storage-
+# capped there; the realm only owns state, loyalty and relation. Returns the settle dict.
+func settle_long_night(success: bool) -> Dictionary:
+	if long_night.is_empty() or not long_night.has("cycle") or long_night_settled:
+		return {}
+	long_night_settled = true
+	long_night["active"] = false
+	var cfg: Dictionary = SeasonRules.long_night_config()
+	var effects: Dictionary = council_effects()
+	var result: Dictionary = {"success": success, "cycle": int(long_night["cycle"]), "gain": {}, "loss": {}}
+	if success:
+		var gain: Dictionary = (cfg.get("success", {}) as Dictionary).duplicate(true)
+		gain["gold"] = float(gain.get("gold", 0)) * float(effects["tithe"])
+		result["gain"] = gain
+		for site: Dictionary in settlements:
+			if bool(site["vassal"]):
+				_raise_loyalty(str(site["id"]), 5.0)
+	else:
+		var failure: Dictionary = cfg.get("failure", {})
+		result["loss"] = {"food_ratio": float(failure.get("food_loss", 0.0))}
+		var relation_loss: float = float(failure.get("relation_loss", 0.0))
+		for site: Dictionary in settlements:
+			_shift_relation(site, -relation_loss)
+			if bool(site["vassal"]):
+				_raise_loyalty(str(site["id"]), -10.0)
+	events.append({"kind": "long_night_settled", "success": success, "cycle": result["cycle"],
+		"gain": result["gain"], "loss": result["loss"]})
+	return result
+
+
+func _raise_loyalty(id: String, amount: float) -> void:
+	var loyalties: Dictionary = allegiance.get("loyalty", {})
+	if loyalties.has(id):
+		loyalties[id] = clampf(float(loyalties[id]) + amount, 0.0, 100.0)
+
+
+func assign_office(office: String, holder: String) -> bool:
+	if not SeasonRules.known_office(office):
+		return false
+	if holder != "" and settlement(holder).is_empty():
+		return false
+	var offices: Dictionary = allegiance.get("offices", {})
+	if holder != "":
+		for key: Variant in offices:
+			if str(offices[key]) == holder and str(key) != office:
+				return false
+	offices[office] = holder
+	allegiance["offices"] = offices
+	return true
+
+
+func set_decree(id: String) -> bool:
+	if not SeasonRules.known_decree(id):
+		return false
+	var decrees: Array = allegiance.get("decrees", [])
+	var cooldowns: Dictionary = allegiance.get("cooldowns", {})
+	if decrees.has(id) or decrees.size() >= SeasonRules.max_decrees() or float(cooldowns.get(id, 0.0)) > 0.0:
+		return false
+	decrees.append(id)
+	cooldowns[id] = float(SeasonRules.council_config().get("decree_cooldown_seconds", 300.0))
+	allegiance["decrees"] = decrees
+	allegiance["cooldowns"] = cooldowns
+	return true
+
+
+func clear_decree(id: String) -> bool:
+	var decrees: Array = allegiance.get("decrees", [])
+	if not decrees.has(id):
+		return false
+	decrees.erase(id)
+	allegiance["decrees"] = decrees
+	return true
+
+
+# Derived numbers, kept in one place so the HUD and the simulation cannot disagree.
+func council_effects() -> Dictionary:
+	var effects: Dictionary = {"harvest": 1.0, "hunger": 1.0, "threat": 1.0, "trade": 1.0,
+		"defense": 1.0, "tithe": 1.0, "gift": 1.0, "defenders": 0}
+	for item: Variant in allegiance.get("decrees", []):
+		match str(item):
+			"hold-the-line": effects["defense"] = 1.1
+			"open-roads": effects["trade"] = 1.15
+			"night-watch": effects["threat"] = 0.9
+			"full-granaries": effects["hunger"] = 0.9
+			"master-craftsmen": effects["harvest"] = 1.1
+			"frontier-reach": effects["trade"] = float(effects["trade"]) * 1.05
+	var offices: Dictionary = allegiance.get("offices", {})
+	if str(offices.get("steward", "")) != "":
+		effects["tithe"] = 1.25
+	if str(offices.get("warden", "")) != "":
+		effects["defenders"] = 1
+	if str(offices.get("envoy", "")) != "":
+		effects["gift"] = 1.5
+	if str(offices.get("reeve", "")) != "":
+		effects["trade"] = float(effects["trade"]) * 1.1
+	return effects
+
+
+# Live numbers for the realm panel. Nothing here allocates per frame: the panel polls.
+func benefit_readout() -> Dictionary:
+	var vassals: int = 0
+	var traded: float = 0.0
+	var loyalty_sum: float = 0.0
+	var loyalties: Dictionary = allegiance.get("loyalty", {})
+	for site: Dictionary in settlements:
+		traded += float(site.get("traded", 0.0))
+		if bool(site["vassal"]):
+			vassals += 1
+			loyalty_sum += float(loyalties.get(str(site["id"]), 50.0))
+	var season: Dictionary = SeasonRules.season_at(season_cursor)
+	return {"claims": outposts.size() + deeds.size(), "outposts": outposts.size(),
+		"deeds": deeds.size(), "vassals": vassals,
+		"mean_loyalty": (loyalty_sum / float(vassals)) if vassals > 0 else 0.0,
+		"trades_per_hour": traded * 3600.0 / TRADE_DAY_SECONDS,
+		"tithes_per_hour": float(vassals) * 3600.0 / TITHE_SECONDS,
+		"season": str(season.get("id", "")), "phase": SeasonRules.phase_at(season_cursor),
+		"cycle": season_cycle, "long_night_pending": bool(long_night.get("active", false)),
+		"effects": council_effects()}
 
 
 # --- Trade -----------------------------------------------------------------------------------
@@ -1039,7 +1305,8 @@ func _restock(site: Dictionary) -> void:
 # A sworn neighbour's tithe scales with its people and tier.
 func _tithe_loot(site: Dictionary) -> Dictionary:
 	var tier: int = tier_of(site)
-	return {"gold": 10 * tier, "food": 5 * tier}
+	var scale: float = float(council_effects()["tithe"])
+	return {"gold": int(round(10.0 * float(tier) * scale)), "food": int(round(5.0 * float(tier) * scale))}
 
 
 # Settlement tier follows its population, like the home village's building tiers.
@@ -1141,6 +1408,91 @@ func _near_site(x: float, z: float, reach: float) -> bool:
 	return false
 
 
+# --- v4 season and allegiance state ------------------------------------------------------------
+
+func _fresh_allegiance() -> Dictionary:
+	var offices: Dictionary = {}
+	for office: Variant in SeasonRules.council_offices():
+		offices[str(office)] = ""
+	var loyalty: Dictionary = {}
+	for site: Dictionary in settlements:
+		loyalty[str(site["id"])] = 50.0
+	return {"offices": offices, "decrees": [], "cooldowns": {}, "loyalty": loyalty}
+
+
+# Old saves get today's defaults; malformed new fields fall back field by field,
+# never failing a whole restore (the same rule the v3 trade fields use).
+func _restore_season_state(data: Dictionary) -> void:
+	var season: Variant = data.get("season", {})
+	if season is Dictionary:
+		var s: Dictionary = season as Dictionary
+		season_cursor = maxi(0, int(s.get("cursor", 0)))
+		season_cycle = maxi(0, int(s.get("cycle", 0)))
+		last_long_night_cycle = maxi(-1, int(s.get("last_long_night_cycle", -1)))
+		long_night_settled = bool(s.get("settled", false))
+	var saved_allegiance: Variant = data.get("allegiance", {})
+	if saved_allegiance is Dictionary:
+		var source: Dictionary = saved_allegiance as Dictionary
+		var saved_offices: Dictionary = {}
+		var offices_value: Variant = source.get("offices", {})
+		if offices_value is Dictionary:
+			saved_offices = offices_value as Dictionary
+		var offices: Dictionary = {}
+		for office: Variant in SeasonRules.council_offices():
+			var key: String = str(office)
+			offices[key] = str(saved_offices.get(key, "")).substr(0, 64)
+		var decrees: Array[String] = []
+		var saved_decrees: Variant = source.get("decrees", [])
+		if saved_decrees is Array:
+			for item: Variant in saved_decrees:
+				var id: String = str(item)
+				if SeasonRules.known_decree(id) and not decrees.has(id) and decrees.size() < SeasonRules.max_decrees():
+					decrees.append(id)
+		var cooldowns: Dictionary = {}
+		var saved_cooldowns: Variant = source.get("cooldowns", {})
+		if saved_cooldowns is Dictionary:
+			var ceiling: float = float(SeasonRules.council_config().get("decree_cooldown_seconds", 300.0))
+			for id: Variant in saved_cooldowns:
+				var key: String = str(id)
+				if SeasonRules.known_decree(key):
+					cooldowns[key] = clampf(float(saved_cooldowns[key]), 0.0, ceiling)
+		var loyalty: Dictionary = {}
+		var saved_loyalty: Variant = source.get("loyalty", {})
+		if saved_loyalty is Dictionary:
+			for site: Dictionary in settlements:
+				var id: String = str(site["id"])
+				loyalty[id] = clampf(float((saved_loyalty as Dictionary).get(id, 50.0)), 0.0, 100.0)
+		allegiance = {"offices": offices, "decrees": decrees, "cooldowns": cooldowns, "loyalty": loyalty}
+	var mission: Variant = data.get("raid_mission", {})
+	if mission is Dictionary and not (mission as Dictionary).is_empty():
+		var m: Dictionary = mission as Dictionary
+		if not settlement(str(m.get("site", ""))).is_empty():
+			var stage: String = str(m.get("stage", ""))
+			if stage in ["muster", "travel", "battle", "return"]:
+				var x: float = float(m.get("x", 0.0))
+				var z: float = float(m.get("z", 0.0))
+				if is_finite(x) and is_finite(z) and absf(x) <= HALF and absf(z) <= HALF:
+					var total: float = maxf(1.0, float(m.get("total", 1.0)))
+					raid_mission = {"site": str(m["site"]),
+						"fighters": clampi(int(m.get("fighters", 0)), 0, int(SeasonRules.raid_config().get("max_fighters", 4))),
+						"strength": maxi(0, int(m.get("strength", 0))),
+						"stage": stage, "left": clampf(float(m.get("left", 0.0)), 0.0, total), "total": total,
+						"x": x, "z": z}
+					var saved_battle: Variant = m.get("battle", {})
+					if saved_battle is Dictionary:
+						raid_mission["battle"] = (saved_battle as Dictionary).duplicate(true)
+	var saved_night: Variant = data.get("long_night", {})
+	if saved_night is Dictionary and not (saved_night as Dictionary).is_empty():
+		var n: Dictionary = saved_night as Dictionary
+		var waves_value: Variant = SeasonRules.long_night_config().get("waves", [])
+		var wave_count: int = (waves_value as Array).size() if waves_value is Array else 0
+		var start: float = maxf(0.0, float(n.get("start_elapsed", 0.0)))
+		long_night = {"cycle": maxi(0, int(n.get("cycle", 0))),
+			"wave": clampi(int(n.get("wave", 0)), 0, wave_count),
+			"start_elapsed": start, "next_at": maxf(start, float(n.get("next_at", start))),
+			"active": bool(n.get("active", false)) and wave_count > 0}
+
+
 # --- Save ---------------------------------------------------------------------------------------
 
 func to_dict() -> Dictionary:
@@ -1163,7 +1515,11 @@ func to_dict() -> Dictionary:
 	for deed: Vector2 in deeds:
 		bought.append({"x": deed.x, "z": deed.y})
 	return {"version": VERSION, "seed": seed_value, "elapsed": elapsed, "settlements": sites, "outposts": posts, "raid": march, "fish_clock": fish_clock,
-		"deeds": bought}
+		"deeds": bought,
+		"season": {"cursor": season_cursor, "cycle": season_cycle, "last_long_night_cycle": last_long_night_cycle, "settled": long_night_settled},
+		"allegiance": allegiance.duplicate(true),
+		"raid_mission": raid_mission.duplicate(true),
+		"long_night": long_night.duplicate(true)}
 
 
 # Regenerates the world from its seed, then restores each settlement's growth. Returns false and
@@ -1177,6 +1533,7 @@ func from_dict(data: Variant) -> bool:
 	generate(int(seed_read))
 	elapsed = maxf(0.0, float(data.get("elapsed", 0.0)))
 	fish_clock = clampf(float(data.get("fish_clock", 0.0)), 0.0, FISH_SECONDS)
+	_restore_season_state(data as Dictionary)
 	var saved: Variant = data.get("settlements", [])
 	if not saved is Array:
 		return false

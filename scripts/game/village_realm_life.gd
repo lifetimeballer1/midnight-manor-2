@@ -32,6 +32,7 @@ const REALM_TAP_OUTPOST: float = 7.0
 const REALM_TAP_FISH: float = 6.0
 const REALM_EDGE: float = 44.0                # where travellers stop, just past the village plots
 const REALM_FIGHTER_MODELS: Array[String] = ["char_warrior", "char_archer", "char_halberdier", "char_pikewoman"]
+const SeasonRules = preload("res://scripts/game/season_rules.gd")
 
 var _realm_outpost_views: Dictionary = {}     # outpost id -> Node3D
 var _realm_travellers: Array[Dictionary] = []  # {model, player, path: Array[Vector3], leg, arrive: Callable}
@@ -40,6 +41,7 @@ var _realm_card_site: String = ""
 var _realm_card_point: Vector2 = Vector2.ZERO
 var _realm_card_outpost: int = -1
 var _realm_card_fish: int = -1
+var _last_sound_season: String = ""
 
 
 func _ready() -> void:
@@ -101,9 +103,27 @@ func _process(delta: float) -> void:
 	_vale_check()
 	_realm_sync_outposts()
 	_vassal_defence_tick()
+	_season_sound_tick()
 	var moving: float = delta if started and not sim.paused else 0.0
 	_realm_move_travellers(moving)
 	_realm_move_warband(moving)
+
+
+# Season audio follows the same cached key as the look: no per-frame re-mixing.
+func _season_sound_tick() -> void:
+	if realm == null or not started:
+		return
+	var season_id: String = str(SeasonRules.season_at(realm.season_cursor).get("id", ""))
+	var night: bool = bool(realm.long_night.get("active", false))
+	var key: String = "%s|%s" % [season_id, "night" if night else "day"]
+	if key == _last_sound_season:
+		return
+	_last_sound_season = key
+	music.set_season(season_id, night)
+	if soundscape != null and soundscape.has_method("set_season"):
+		soundscape.call("set_season", season_id)
+	if night and soundscape != null and soundscape.has_method("long_night_horn"):
+		soundscape.call("long_night_horn")
 
 
 # --- Events -------------------------------------------------------------------------------------
@@ -112,6 +132,26 @@ func _realm_event(event: Dictionary) -> void:
 	var site: Dictionary = realm.settlement(str(event.get("site", "")))
 	var name: String = str(site.get("name", "A neighbour"))
 	match str(event["kind"]):
+		"long_night_start":
+			sim.notice = "The blood moon rises. The Long Night has begun — hold the manor."
+		"long_night_wave":
+			sim.notice = "The Long Night: wave %d reaches the walls (%d raiders)." % [int(event["wave"]) + 1, int(round(float(event["size"])))]
+		"long_night_end":
+			sim.notice = "The last horns fall silent. Resolve the Long Night at dawn."
+		"long_night_settled":
+			if bool(event["success"]):
+				var gained: Array[String] = []
+				for resource: String in (event.get("gain", {}) as Dictionary):
+					var banked: int = sim._bank(resource, float((event["gain"] as Dictionary)[resource]))
+					if banked > 0:
+						gained.append("+%d %s" % [banked, resource.capitalize()])
+				sim.notice = "The Long Night breaks at dawn: %s." % (" ".join(PackedStringArray(gained)) if not gained.is_empty() else "stores full")
+			else:
+				var ratio: float = float((event.get("loss", {}) as Dictionary).get("food_ratio", 0.0))
+				var lost: int = int(floor(float(sim.resources.get("food", 0)) * ratio))
+				if lost > 0:
+					sim._spend({"food": float(lost)})
+				sim.notice = "The Long Night cost the manor %d Food; the walls still stand." % lost
 		"attitude":
 			sim.notice = "%s is now %s." % [name, event["attitude"]]
 		"trader":
@@ -462,7 +502,14 @@ func _realm_site_card() -> void:
 	var raid_button: Button = ui.gold_button("Raid  ·  " + _cost_text(RealmMap.RAID_COST), _realm_raid.bind(str(site["id"])), side_content)
 	raid_button.disabled = not reason.is_empty()
 	raid_button.tooltip_text = reason
-	ui.body(reason if not reason.is_empty() else "%d fighters, strength %d. Your fighters still guard the village." % [int(fighters["count"]), int(fighters["strength"])], side_content, 12)
+	var playable_why: String = realm.playable_raid_reason(str(site["id"]), int(fighters["count"]))
+	if playable_why.is_empty() and not sim._affordable(RealmMap.RAID_COST):
+		playable_why = "Not enough supplies: " + _cost_text(RealmMap.RAID_COST)
+	var fight_button: Button = ui.gold_button("Fight It Out  ·  " + _cost_text(RealmMap.RAID_COST), _realm_playable_raid.bind(str(site["id"])), side_content)
+	fight_button.disabled = not playable_why.is_empty()
+	fight_button.tooltip_text = playable_why
+	ui.body(playable_why if not playable_why.is_empty() else "Fight the raid on the battle map: rally once, withdraw, and take the manor's living fighters home.", side_content, 12)
+	ui.command_button("The Long Table · Council", _open_panel.bind("council"), side_content)
 
 
 func _realm_land_card() -> void:
@@ -579,6 +626,50 @@ func _realm_raid(id: String) -> void:
 	sim.notice = "The warband marches on %s." % realm.settlement(id).get("name", "")
 	_close_panel()
 	_refresh_hud()
+
+
+# Build a small battle from the same living fighters the old column used. Nobody
+# leaves the village: the fight is a view over their levels and the neighbour's people.
+func _make_raid_battle(id: String) -> Dictionary:
+	var site: Dictionary = realm.settlement(id)
+	var army: Array[Dictionary] = []
+	for unit: Dictionary in sim.units:
+		if army.size() >= 4:
+			break
+		if str(sim.troop_specs.get(str(unit["type"]), {}).get("role", "")) != "combat" or float(unit.get("hp", 0.0)) <= 0.0:
+			continue
+		var maximum: float = maxf(1.0, float(unit.get("max_hp", 1.0)))
+		army.append({"id": int(unit["id"]), "type": str(unit["type"]),
+			"x": 3.0 + float(army.size()) * 1.6, "y": 4.0 + float(army.size()) * 1.3,
+			"hp": clampf(float(unit["hp"]), 1.0, maximum), "max_hp": maximum,
+			"damage": sim._stat(unit, "damage") * 1.2, "range": sim._stat(unit, "range"),
+			"speed": sim._stat(unit, "speed"), "cooldown": 0.0})
+	var defence: float = realm.defence_of(site)
+	var count: int = clampi(int(defence / 18.0), 2, 6)
+	var enemies: Array[Dictionary] = []
+	for slot in count:
+		var hp: float = 30.0 + defence / float(count) * 1.5
+		enemies.append({"type": "raider" if slot % 2 == 0 else "archer",
+			"x": 17.0 + float(slot) * 0.8, "y": 3.0 + float(slot) * 1.3,
+			"hp": hp, "max_hp": hp, "damage": 6.0 + defence * 0.03,
+			"range": 1.2, "speed": 1.6, "cooldown": 0.0})
+	return {"site": id, "army": army, "enemies": enemies,
+		"clock": 0.0, "status": "running", "rallied": false}
+
+
+func _realm_playable_raid(id: String) -> void:
+	var fighters: Dictionary = realm_fighters()
+	var why: String = realm.playable_raid_reason(id, int(fighters["count"]))
+	if not why.is_empty() or not sim._spend(RealmMap.RAID_COST):
+		return
+	var battle: Dictionary = _make_raid_battle(id)
+	if not realm.start_playable_raid(id, int(fighters["count"]), int(fighters["strength"]), battle):
+		sim.notice = "The warband cannot march."
+		return
+	sim.notice = "The warband marches on %s — fight it out." % realm.settlement(id).get("name", "")
+	_close_panel()
+	_refresh_hud()
+	_show_neighbour_raid(id, int(fighters["count"]), int(fighters["strength"]), battle)
 
 
 func _realm_found_outpost() -> void:

@@ -320,6 +320,33 @@ func set_mood(mood_name: String) -> void:
 		pending_mood = true
 
 
+# Season mood, kept separate from the combat moods so a raid or a Long Night always
+# wins: ambient changes are skipped while danger or tension is playing.
+func set_season(season_id: String, long_night: bool = false) -> void:
+	if long_night:
+		if mood not in ["danger", "tension"]:
+			set_mood("danger")
+		return
+	if mood in ["danger", "tension"]:
+		return
+	var want: String = "day"
+	match season_id:
+		"spring": want = "upbeat"
+		"summer": want = "upbeat"
+		"autumn": want = "weather"
+		"winter": want = "calm"
+	if want != mood:
+		set_mood(want)
+
+
+func season_mood(season_id: String) -> String:
+	match season_id:
+		"spring", "summer": return "upbeat"
+		"autumn": return "weather"
+		"winter": return "calm"
+	return "day"
+
+
 func set_calm(value: bool) -> void:
 	calm = value
 

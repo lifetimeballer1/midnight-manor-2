@@ -23,6 +23,7 @@ extends "res://scripts/game/village_motion.gd"
 # and --realm-view=x,z,zoom (capture only) to frame a shot.
 
 const RealmMap = preload("res://scripts/game/realm_map.gd")
+const SeasonRules = preload("res://scripts/game/season_rules.gd")
 
 const REALM_SEED: int = 7
 const REALM_PAN: float = 236.0
@@ -85,6 +86,8 @@ var _realm_indices := PackedInt32Array()
 var _realm_haunt_color := Color.BLACK
 var _realm_tree_meshes: Array[Mesh] = []
 var _realm_tree_material: ShaderMaterial = null
+var _realm_water_material: ShaderMaterial = null
+var _last_season_look: String = ""
 var _realm_trees: Dictionary = {}          # Vector2i chunk -> Array[MultiMeshInstance3D]
 var _realm_grass: Dictionary = {}          # Vector2i chunk -> MultiMeshInstance3D
 var _realm_grass_job: Dictionary = {}      # the chunk being scattered a slice per frame, if any
@@ -184,6 +187,33 @@ func _process(delta: float) -> void:
 		_realm_clock = 0.0
 		_realm_apron_sync()
 		realm_stream(false)
+		_season_look()
+
+
+# Season uniforms are refreshed only when the season or the Long Night changes, never
+# per frame. The same four floats drive ground, river and trees, so the world changes
+# together and the phone keeps its draw-call and texture budgets.
+func _season_look() -> void:
+	if realm == null:
+		return
+	var season_id: String = str(SeasonRules.season_at(realm.season_cursor).get("id", ""))
+	var night: bool = bool(realm.long_night.get("active", false)) \
+		or SeasonRules.should_long_night(realm.season_cursor, realm.last_long_night_cycle)
+	var key: String = "%s|%d|%s" % [season_id, realm.season_cycle, "night" if night else "day"]
+	if key == _last_season_look:
+		return
+	_last_season_look = key
+	var winter: float = 1.0 if season_id == "winter" else 0.0
+	var ground_mat: ShaderMaterial = _realm_ground_material()
+	if ground_mat != null:
+		ground_mat.set_shader_parameter("frost", winter)
+		ground_mat.set_shader_parameter("spring_bloom", 1.0 if season_id == "spring" else 0.0)
+		ground_mat.set_shader_parameter("dry_summer", 1.0 if season_id == "summer" else 0.0)
+		ground_mat.set_shader_parameter("night_wash", 1.0 if night else 0.0)
+	if _realm_water_material != null:
+		_realm_water_material.set_shader_parameter("frozen", winter * 0.85)
+	if _realm_tree_material != null:
+		_realm_tree_material.set_shader_parameter("frost", winter)
 
 
 func _notification(what: int) -> void:
@@ -624,6 +654,7 @@ func _realm_build_water() -> void:
 	var material := ShaderMaterial.new()
 	material.shader = preload("res://shaders/realm_water.gdshader")
 	water.material_override = material
+	_realm_water_material = material
 	water.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_realm_root.add_child(water)
 

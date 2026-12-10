@@ -14,6 +14,7 @@ uniform vec3 foam_col : source_color = vec3(0.82, 0.86, 0.84);
 uniform vec3 sheen_col : source_color = vec3(0.60, 0.68, 0.78);
 uniform float flow = 1.0;
 uniform float ripple = 0.2;
+uniform float frozen : hint_range(0.0, 1.0) = 0.0;   // winter: a pale, still skin over the channel
 
 varying float depth;
 varying vec2 downstream;
@@ -36,7 +37,7 @@ void vertex() {
 
 void fragment() {
 	vec2 s = UV;
-	float t = TIME * flow;
+	float t = TIME * flow * (1.0 - frozen * 0.75);
 	float mid = 1.0 - smoothstep(0.0, 7.0, abs(s.x));
 	float run = t * (0.5 + 0.9 * mid);   // the current, faster mid-channel
 
@@ -70,8 +71,12 @@ void fragment() {
 	float foam = clamp(edge * 0.8 + flecks * 0.55, 0.0, 1.0);
 	col = mix(col, foam_col, foam);
 
+	if (frozen > 0.0) {
+		vec3 ice = vec3(0.74, 0.83, 0.88) * (0.82 + 0.3 * n1);
+		col = mix(col, ice, frozen * (0.55 + 0.35 * mid));
+	}
 	ALBEDO = col;
-	ROUGHNESS = mix(0.16, 0.7, foam);
+	ROUGHNESS = mix(mix(0.16, 0.7, foam), 0.82, frozen);
 	SPECULAR = 0.32;
 	// The water thins to nothing over the bank, so the shoreline follows the ground, not the mesh.
 	ALPHA = clamp(smoothstep(-0.02, 0.22, depth) + foam * 0.5, 0.0, 0.96);

@@ -1,0 +1,68 @@
+{
+  "phase_seconds": 90,
+  "long_night_every_blood_moons": 4,
+  "seasons": [
+    {
+      "id": "spring",
+      "name": "Thaw",
+      "harvest": 1.0,
+      "hunger": 1.0,
+      "threat": 1.0,
+      "mood_drift": 0.0,
+      "palette": "spring",
+      "music": "lattice"
+    },
+    {
+      "id": "summer",
+      "name": "High Sun",
+      "harvest": 1.15,
+      "hunger": 1.0,
+      "threat": 0.95,
+      "mood_drift": 0.0,
+      "palette": "summer",
+      "music": "dawn"
+    },
+    {
+      "id": "autumn",
+      "name": "Ember Vale",
+      "harvest": 1.25,
+      "hunger": 1.0,
+      "threat": 1.1,
+      "mood_drift": 0.0,
+      "palette": "autumn",
+      "music": "ember"
+    },
+    {
+      "id": "winter",
+      "name": "Hollow Frost",
+      "harvest": 0.6,
+      "hunger": 1.25,
+      "threat": 1.25,
+      "mood_drift": -0.05,
+      "palette": "winter",
+      "music": "slate"
+    }
+  ],
+  "long_night": {
+    "waves": [0, 45, 90, 135],
+    "warband_size": [0.8, 1.0, 1.25, 1.5],
+    "betrayal_chance": 0.25,
+    "success": {"gold": 120, "food": 80, "stone": 30, "insight": 25},
+    "failure": {"food_loss": 0.25, "relation_loss": 10},
+    "settle_once": true
+  },
+  "council": {
+    "offices": ["steward", "warden", "envoy", "reeve"],
+    "decrees": ["hold-the-line", "open-roads", "night-watch", "full-granaries", "master-craftsmen", "frontier-reach"],
+    "decree_cost_insight": 20,
+    "decree_cooldown_seconds": 300
+  },
+  "raid": {
+    "food_cost": 20,
+    "gold_cost": 10,
+    "min_fighters": 2,
+    "max_fighters": 4,
+    "guard_seconds": 120,
+    "swear_at_pop": 5
+  }
+}

@@ -44,6 +44,17 @@ var _fanfare_cooldown: float = 0.0
 var _rising: Dictionary = {}     # building id -> true while it is still being built
 var _primed: bool = false
 var _last_heard: String = ""     # for tests: the last one-shot played
+var season_id: String = "autumn"
+
+
+func set_season(id: String) -> void:
+	season_id = id
+
+
+# The Long Night announces itself with the delivered heavy bell, at war-drum level.
+func long_night_horn() -> void:
+	if _audible():
+		_shot("res://audio/combat/impactBell_heavy_000.ogg", DRUMS_DB + 2.0, 0.88)
 
 
 func setup(owner_game: Node) -> void:
@@ -95,8 +106,9 @@ func _process(delta: float) -> void:
 	var on: bool = _audible()
 	var drop: float = PAUSED_DROP_DB if sim.paused else 0.0
 	var daylight: float = clampf(float(game.day_blend), 0.0, 1.0)
-	_fade(day_bed, _mix(BEDS_DB - drop, daylight) if on else SILENT_DB, delta)
-	_fade(night_bed, _mix(BEDS_DB - drop, 1.0 - daylight) if on else SILENT_DB, delta)
+	var season_db: float = -2.0 if season_id == "winter" else (1.0 if season_id == "spring" else 0.0)
+	_fade(day_bed, _mix(BEDS_DB + season_db - drop, daylight) if on else SILENT_DB, delta)
+	_fade(night_bed, _mix(BEDS_DB + season_db - drop, 1.0 - daylight) if on else SILENT_DB, delta)
 	_fade(drums, DRUMS_DB - drop if on and sim.raid_active else SILENT_DB, delta)
 	var near_water: float = _nearest(WATER_TYPES)
 	_fade(water, WATER_DB - drop - near_water * 1.6 if on and near_water < HEAR_TILES else SILENT_DB, delta)

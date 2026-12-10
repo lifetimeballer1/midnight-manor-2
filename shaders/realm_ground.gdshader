@@ -14,6 +14,13 @@ uniform vec3 leaf_red : source_color = vec3(0.60, 0.14, 0.07);
 uniform vec3 leaf_ochre : source_color = vec3(0.82, 0.58, 0.14);
 uniform vec3 stone_col : source_color = vec3(0.50, 0.48, 0.44);
 
+// Season wash, changed only when the season or a Long Night changes (never per frame).
+// The haunted ground near home keeps its palette: every wash is gated by `dry` and `lit`.
+uniform float frost : hint_range(0.0, 1.0) = 0.0;
+uniform float spring_bloom : hint_range(0.0, 1.0) = 0.0;
+uniform float dry_summer : hint_range(0.0, 1.0) = 0.0;
+uniform float night_wash : hint_range(0.0, 1.0) = 0.0;
+
 // Scenery mountains between the camera and the view's focus would hide the realm: lower them to
 // foothills. focus = (x, z) the camera looks at, (x, z) its horizontal facing. Only past the
 // realm's edge (edge_from), so the playable ground is never touched.
@@ -90,6 +97,12 @@ void fragment() {
 		vec3 fc = h2 < 0.4 ? vec3(0.9, 0.86, 0.72) : (h2 < 0.7 ? vec3(0.62, 0.5, 0.8) : vec3(0.95, 0.75, 0.25));
 		col = mix(col, fc, bloom * 0.9);
 	}
+
+	// The seasons repaint the same ground with no extra texture fetch or mesh.
+	if (dry_summer > 0.0) col = mix(col, col * vec3(1.12, 1.04, 0.78), dry_summer * (1.0 - wood) * dry * smoothstep(0.4, 0.8, n_low) * 0.45);
+	if (spring_bloom > 0.0) col = mix(col, col * vec3(1.06, 1.16, 0.86), spring_bloom * (1.0 - wood) * dry * lit * 0.4);
+	if (frost > 0.0) col = mix(col, vec3(0.82, 0.86, 0.88) * (0.85 + 0.3 * n_mid), frost * dry * 0.72);
+	if (night_wash > 0.0) col = mix(col, col * vec3(0.62, 0.66, 0.9), night_wash * dry * 0.55);
 
 	ALBEDO = col;
 	ROUGHNESS = 1.0;

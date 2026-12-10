@@ -10,6 +10,9 @@ const Expansion = preload("res://scripts/game/village_expansion.gd")
 const Threat = preload("res://scripts/game/village_threat.gd")
 const Soundscape = preload("res://scripts/game/manor_soundscape.gd")
 const Legacy = preload("res://scripts/game/manor_legacy.gd")
+const NeighbourRaid = preload("res://scripts/game/neighbour_raid.gd")
+const SeasonRules = preload("res://scripts/game/season_rules.gd")
+var neighbour_raid_view = null
 var burst_pool = BurstPool.new()
 var music = ManorScore.new()
 var details = Details.new()
@@ -2822,6 +2825,8 @@ func _open_panel(which: String) -> void:
 			_build_board()
 		"doctrine":
 			_build_doctrines()
+		"council":
+			_build_council()
 		"building":
 			_build_inspector()
 		"wall_row_upgrade":
@@ -3472,6 +3477,129 @@ func _toggle_doctrine(id: String) -> void:
 		_open_panel("doctrine")
 
 
+# The council: offices and two decrees, paid from Insight. Every control is a 44px hit.
+func _build_council() -> void:
+	ui.heading("THE LONG TABLE", side_content)
+	ui.body("Give your neighbours offices and pass two decrees. loyalty, trade and the Long Night all read from the same numbers.", side_content, 12)
+	var r = get("realm")
+	if r == null:
+		return
+	var readout: Dictionary = r.benefit_readout()
+	var offices: Dictionary = r.allegiance.get("offices", {})
+	for office: Variant in SeasonRules.council_offices():
+		var key: String = str(office)
+		var holder: String = str(offices.get(key, ""))
+		var label: String = r.settlement(holder).get("name", "Empty") if holder != "" else "Empty"
+		ui.command_button("%s: %s" % [key.capitalize(), label], _cycle_office.bind(key), side_content, 44.0)
+	ui.rule(side_content)
+	var decrees: Array = r.allegiance.get("decrees", [])
+	for decree: Variant in SeasonRules.decree_ids():
+		var id: String = str(decree)
+		var active: bool = decrees.has(id)
+		var choice := CheckButton.new()
+		choice.text = "%s · %d Insight" % [id.capitalize(), int(SeasonRules.council_config().get("decree_cost_insight", 20))]
+		choice.custom_minimum_size.y = 44.0
+		choice.button_pressed = active
+		choice.toggled.connect(_toggle_council_decree.bind(id))
+		side_content.add_child(choice)
+	ui.rule(side_content)
+	_label("Season: %s · cycle %d · %d vassals · %.0f trades/h" % [str(readout["season"]), int(readout["cycle"]), int(readout["vassals"]), float(readout["trades_per_hour"])], side_content, true)
+	ui.body("Insight: %.0f" % float(sim.living.insight), side_content, 12)
+
+
+func _cycle_office(office: String) -> void:
+	var r = get("realm")
+	if r == null:
+		return
+	var candidates: Array[String] = [""]
+	for site: Dictionary in r.settlements:
+		candidates.append(str(site["id"]))
+	var offices: Dictionary = r.allegiance.get("offices", {})
+	var current: String = str(offices.get(office, ""))
+	var next: String = candidates[(candidates.find(current) + 1) % candidates.size()]
+	if not r.assign_office(office, next):
+		sim.notice = "That neighbour already holds an office."
+	_open_panel("council")
+
+
+func _toggle_council_decree(pressed: bool, id: String) -> void:
+	var r = get("realm")
+	if r == null:
+		return
+	if not pressed:
+		r.clear_decree(id)
+		_open_panel("council")
+		return
+	var cost: int = int(SeasonRules.council_config().get("decree_cost_insight", 20))
+	if float(sim.living.insight) < float(cost):
+		sim.notice = "Not enough Insight for that decree."
+		_open_panel("council")
+		return
+	if not r.set_decree(id):
+		sim.notice = "That decree is still cooling down or the two slots are full."
+		_open_panel("council")
+		return
+	sim.living.insight = maxf(0.0, float(sim.living.insight) - float(cost))
+	sim.notice = "The council passes %s." % id
+	_open_panel("council")
+
+
+# Playable neighbour raid: the game layer pauses the village exactly as it does for
+# a Frontier expedition and restores the same way on return.
+func _show_neighbour_raid(id: String, fighters: int, strength: int, battle: Dictionary) -> void:
+	if neighbour_raid_view != null and is_instance_valid(neighbour_raid_view):
+		return
+	_cancel_placement()
+	touches.clear()
+	left_pressed = false
+	left_dragged = false
+	panning = false
+	dragging = false
+	pinch_active = false
+	pinch_has_mid = false
+	var r = get("realm")
+	neighbour_raid_view = NeighbourRaid.new()
+	neighbour_raid_view.configure(sim, r, _model_factory, id, battle)
+	neighbour_raid_view.return_requested.connect(_return_from_neighbour_raid)
+	neighbour_raid_view.save_requested.connect(_save_now)
+	neighbour_raid_view.pause_changed.connect(music.set_calm)
+	hide()
+	hud_root.hide()
+	sim.paused = true
+	tick_accumulator = 0.0
+	get_tree().root.add_child(neighbour_raid_view)
+	music.set_mood("danger")
+	music.set_calm(false)
+
+
+func _save_neighbour_raid() -> void:
+	var r = get("realm")
+	if r == null or neighbour_raid_view == null or not is_instance_valid(neighbour_raid_view):
+		return
+	var mission: Dictionary = r.raid_mission.duplicate(true)
+	mission["battle"] = neighbour_raid_view.battle_state()
+	r.raid_mission = mission
+	realm_save()
+
+
+func _return_from_neighbour_raid(status: String) -> void:
+	var r = get("realm")
+	if neighbour_raid_view == null or not is_instance_valid(neighbour_raid_view):
+		return
+	_save_neighbour_raid()
+	var result: Dictionary = r.resolve_playable_raid(status)
+	if not result.is_empty():
+		sim.notice = "Raid %s: %s." % [str(result["site"]), "victory" if bool(result["won"]) else ("withdrawal" if bool(result["withdrawn"]) else "defeat")]
+	neighbour_raid_view.queue_free()
+	neighbour_raid_view = null
+	show()
+	hud_root.show()
+	camera.make_current()
+	sim.paused = paused or not focused
+	_refresh_hud()
+	_save_now()
+
+
 # True for buildings that rise on their own on zoned ground instead of being bought (the zoning
 # layer answers); the Build menu leaves them out and their upgrades come on their own.
 func _zone_grown(_type_name: String) -> bool:
@@ -3808,6 +3936,14 @@ func _enter_village() -> void:
 	_refresh_hud()
 	if not sim.frontier.active.is_empty() and not is_instance_valid(battle_view):
 		_show_frontier_battle()
+	var r = get("realm")
+	if r != null and not r.raid_mission.is_empty() and str(r.raid_mission.get("stage", "")) == "battle":
+		var mission: Dictionary = r.raid_mission
+		var saved_battle: Variant = mission.get("battle", {})
+		if saved_battle is Dictionary and not (saved_battle as Dictionary).is_empty() \
+				and str((saved_battle as Dictionary).get("status", "running")) == "running":
+			_show_neighbour_raid(str(mission["site"]), int(mission.get("fighters", 2)),
+				int(mission.get("strength", 2)), saved_battle as Dictionary)
 	sim.legacy_bonus = legacy.multiplier()
 	_offer_offline(sim.away_seconds)
 	sim.away_seconds = 0.0

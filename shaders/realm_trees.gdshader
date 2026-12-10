@@ -7,6 +7,7 @@ render_mode cull_back;
 
 uniform vec2 wind_dir = vec2(0.85, 0.52);
 uniform float wind_power : hint_range(0.0, 2.0) = 1.0;
+uniform float frost : hint_range(0.0, 1.0) = 0.0;   // winter: pale rime on the brighter foliage
 
 // Scenery mountains between the camera and the view's focus would hide the realm: lower them to
 // foothills. focus = (x, z) the camera looks at, (x, z) its horizontal facing. Only past the
@@ -42,7 +43,10 @@ void vertex() {
 }
 
 void fragment() {
-	ALBEDO = COLOR.rgb;
+	vec3 col = COLOR.rgb;
+	float crown = dot(col, vec3(0.3, 0.6, 0.1));   // trunks stay dark, crowns take the rime
+	col = mix(col, vec3(0.84, 0.88, 0.9) * (0.7 + 0.6 * crown), frost * smoothstep(0.22, 0.55, crown) * 0.62);
+	ALBEDO = col;
 	ROUGHNESS = 0.9;
 	SPECULAR = 0.3;
 }
