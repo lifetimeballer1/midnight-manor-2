@@ -23,7 +23,6 @@ extends "res://scripts/game/village_motion.gd"
 # and --realm-view=x,z,zoom (capture only) to frame a shot.
 
 const RealmMap = preload("res://scripts/game/realm_map.gd")
-const SeasonRules = preload("res://scripts/game/season_rules.gd")
 
 const REALM_SEED: int = 7
 const REALM_PAN: float = 236.0

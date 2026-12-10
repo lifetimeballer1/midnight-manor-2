@@ -1733,6 +1733,8 @@ func _separation_tick(dt: float) -> void:
 	for entry: Array in bodies:
 		var u: Dictionary = entry[0]
 		var enemy: bool = bool(entry[1])
+		if not enemy and bool(u.get("hold", false)):
+			continue  # a held defender is never shoved off their post
 		var pos: Vector2 = position_of(u)
 		var push := Vector2.ZERO
 		var cell := Vector2i(floori(pos.x), floori(pos.y))
@@ -1808,7 +1810,7 @@ func tick(dt: float) -> void:
 			if REGEN_VEIN_SECONDS.has(str(b["type"])):
 				var pace: float = clampf(rate / maxf(0.01, float(spec["rate"])), 0.0, 1.25)
 				var stock: float = regen_stock(b) - dt * pace / float(REGEN_VEIN_SECONDS[str(b["type"])]) + dt / float(REGEN_RECOVER_SECONDS[str(b["type"])])
-				b["stock"] = clampf(stock, 0.0, 1.0)
+				b["regen_stock"] = clampf(stock, 0.0, 1.0)
 		for recipe: Dictionary in spec.get("refine", []):
 			_refine(recipe, dt)
 	for u in units:
@@ -1966,7 +1968,9 @@ func production_rate(b: Dictionary) -> float:
 
 
 func regen_stock(b: Dictionary) -> float:
-	return clampf(float(b.get("stock", 1.0)), 0.0, 1.0)
+	# "regen_stock", not "stock": that key is the materials bill's delivered stock.
+	var saved: Variant = b.get("regen_stock", b.get("stock", 1.0))
+	return clampf(float(saved), 0.0, 1.0) if saved is int or saved is float else 1.0
 
 
 func regen_factor(b: Dictionary) -> float:
@@ -2716,7 +2720,7 @@ func _raid_tick(dt: float) -> void:
 	if not raid_active:
 		# Ambient raids stay out of the onboarding lane until the Chronicle has
 		# taught defenses. Manual/test and scripted warnings still proceed.
-		if not raid_warning and "the-first-horn" not in completed_quests:
+		if not raid_warning and "the-first-horn" not in completed_quests and elapsed < 600.0:
 			# Ambient raids wait until the defense lesson is done, unless the
 			# Chronicle deliberately summons the first defense lesson sooner.
 			next_raid_at = maxf(next_raid_at, elapsed + 90.0)
@@ -3177,7 +3181,7 @@ func export_state() -> Dictionary:
 			for transient in ["edge_goal", "edge_tile", "edge_rev", "edge_bid"]:
 				(u as Dictionary).erase(transient)
 	return {"version": 4, "living": living.state(), "chronicle": chronicle.state(), "needs": needs.state(), "aftermath": aftermath.state(), "stewards": stewards.state(), "daily": daily.state(), "drill": drill.state(), "vale_united": vale_united, "frontier": frontier.state(), "home_raid": home_raid.state(),
-		"buildings": buildings.duplicate(true), "units": units.duplicate(true), "enemies": enemies.duplicate(true),
+		"buildings": buildings.duplicate(true), "units": units.duplicate(true), "enemies": (enemies + pending_spawns).duplicate(true),
 		"resources": resources.duplicate(true), "pending_rewards": pending_rewards.duplicate(true), "gathered": gathered.duplicate(true),
 		"completed_quests": completed_quests.duplicate(), "quest_progress": quest_progress.duplicate(true),
 		"optional_won": optional_won.duplicate(), "raid_stats": raid_stats.duplicate(true),

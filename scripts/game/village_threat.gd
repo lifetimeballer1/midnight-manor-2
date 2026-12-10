@@ -58,11 +58,11 @@ static func strength_share(sim, raid_health: float) -> float:
 # Scales a freshly spawned ambient raid to the village's defences. Returns the share used.
 static func ease_raid(sim) -> float:
 	var health: float = 0.0
-	for enemy: Dictionary in sim.enemies:
+	for enemy: Dictionary in sim.enemies + sim.pending_spawns:
 		health += float(enemy["max_hp"])
 	var share: float = strength_share(sim, health)
 	if share < 1.0:
-		for enemy: Dictionary in sim.enemies:
+		for enemy: Dictionary in sim.enemies + sim.pending_spawns:
 			enemy["max_hp"] = float(enemy["max_hp"]) * share
 			enemy["hp"] = float(enemy["max_hp"])
 	return share

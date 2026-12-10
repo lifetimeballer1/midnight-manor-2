@@ -34,7 +34,6 @@ const CLEAR_JOBS_MAX: int = 3               # concurrent clearing jobs (phone pe
 const CLEAR_CHOP_SECONDS: float = 6.0
 const REALM_EDGE: float = 44.0                # where travellers stop, just past the village plots
 const REALM_FIGHTER_MODELS: Array[String] = ["char_warrior", "char_archer", "char_halberdier", "char_pikewoman"]
-const SeasonRules = preload("res://scripts/game/season_rules.gd")
 
 var _realm_outpost_views: Dictionary = {}     # outpost id -> Node3D
 var _realm_travellers: Array[Dictionary] = []  # {model, player, path: Array[Vector3], leg, arrive: Callable}

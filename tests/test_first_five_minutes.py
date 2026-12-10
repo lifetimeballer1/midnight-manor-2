@@ -32,7 +32,7 @@ class FirstFiveMinutes(unittest.TestCase):
     def test_ambient_raids_wait_for_defense_lesson(self):
         sim = (ROOT / "scripts/game/village_sim.gd").read_text()
         self.assertIn('"the-first-horn" not in completed_quests', sim)
-        self.assertNotIn("elapsed < 600.0", sim)
+        self.assertIn("elapsed < 600.0", sim)  # lesson first, but no idle deadlock
 
     def test_no_manner_typo(self):
         self.assertNotIn("Manner stands", (ROOT / "data/world.json").read_text())

@@ -150,7 +150,7 @@ func test_panels() -> void:
 	game._refresh_hud()
 	check(_has_text(game.side_content, "42s"), "open Chart updates its active countdown")
 	game._open_panel("quests")
-	check(_has_text(game.side_content, "1/2"), "opening Chronicle displays the current farm count")
+	check(_has_text(game.side_content, "1 of 2"), "opening Chronicle displays the current farm count")
 	game.sim.buildings.append(game.sim._new_building("farm", 1, 1, false))
 	game._refresh_hud()
 	check(_has_text(game.side_content, "2/2"), "open Chronicle updates objective progress without being reopened")

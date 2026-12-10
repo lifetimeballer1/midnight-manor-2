@@ -1728,11 +1728,11 @@ func from_dict(data: Variant) -> bool:
 		site["travel"] = clampf(float(entry.get("travel", 0.0)), 0.0, maxf(TRADER_SECONDS, SCOUT_SECONDS))
 		# v3 trade fields: v1/v2 saves get healthy defaults, never a failed restore.
 		var stock: Dictionary = site["stock"]
-		var saved_stock: Variant = entry.get("stock", {})
-		if saved_stock is Dictionary:
-			for resource: Variant in (saved_stock as Dictionary):
+		var saved_trade_stock: Variant = entry.get("stock", {})
+		if saved_trade_stock is Dictionary:
+			for resource: Variant in (saved_trade_stock as Dictionary):
 				if stock.has(str(resource)):
-					stock[str(resource)] = clampi(int(saved_stock[resource]), 0, TRADE_STOCK_TARGET * 2)
+					stock[str(resource)] = clampi(int(saved_trade_stock[resource]), 0, TRADE_STOCK_TARGET * 2)
 		site["traded"] = clampf(float(entry.get("traded", 0.0)), 0.0, float(TRADE_DAILY_CAP))
 		site["trade_day"] = maxi(0, int(entry.get("trade_day", 0)))
 		site["restock"] = clampf(float(entry.get("restock", 0.0)), 0.0, TRADE_RESTOCK_SECONDS)
@@ -1743,7 +1743,7 @@ func from_dict(data: Variant) -> bool:
 			var resource: String = str(order.get("resource", ""))
 			if mode in ["sell", "buy"] and stock.has(resource):
 				site["order"] = {"mode": mode, "resource": resource, "qty": clampi(int(order.get("qty", 0)), 0, TRADE_CAPACITY)}
-		if bool(site["vassal"]) and not (saved_stock is Dictionary):
+		if bool(site["vassal"]) and not (saved_trade_stock is Dictionary):
 			site["tithe"] = 0.0
 	var posts: Variant = data.get("outposts", [])
 	if posts is Array:
