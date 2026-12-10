@@ -38,8 +38,10 @@ func _read_combat_events() -> void:
 		var kind: String = str(event.get("kind", ""))
 		if kind == "shot":
 			_muzzle_flash(event)
-		elif kind == "hit" and bool(event.get("friendly", false)):
-			_friendly_jolt()
+		elif kind == "hit":
+			_blood_hit(event)
+			if bool(event.get("friendly", false)):
+				_friendly_jolt()
 	super()
 
 
@@ -87,3 +89,52 @@ func _muzzle_flash(event: Dictionary) -> void:
 func _friendly_jolt() -> void:
 	if _shake_level < FRIENDLY_SHAKE_CAP:
 		_shake_level = minf(_shake_level + FRIENDLY_JOLT, FRIENDLY_SHAKE_CAP)
+
+
+# A little blood on arrow/sword hits: a small dark-red puff at chest height and a
+# faint ground spot that fades. Fun and readable, never gory. Only weapon-tagged
+# hit events bleed (building/objective hits do not). Shares the effect budget;
+# lite quality/battery halves the puff and skips the spot, Low skips both extras
+# beyond the existing hit flash.
+const BLOOD: Color = Color(0.55, 0.08, 0.1)
+const BLOOD_COUNT: int = 6
+const BLOOD_SIZE: float = 0.55
+const BLOOD_HEIGHT: float = 1.15
+const SPOT_SIZE: float = 0.55
+const SPOT_ALPHA: float = 0.4
+const SPOT_TIME: float = 2.5
+
+
+func _blood_hit(event: Dictionary) -> void:
+	var weapon: String = str(event.get("weapon", ""))
+	if weapon != "arrow" and weapon != "sword":
+		return
+	if quality_level() == "low" or not _effect_budget_open():
+		return
+	var tile := Vector2(float(event["x"]), float(event["y"]))
+	var lite: bool = _quality_lite() or battery_saver
+	var count: int = BLOOD_COUNT / 2 if lite else BLOOD_COUNT
+	if weapon == "sword":
+		count += 2
+	burst_pool.spawn(world_position(tile, BLOOD_HEIGHT), BLOOD, count, BLOOD_SIZE, false)
+	if lite:
+		return
+	var spot := MeshInstance3D.new()
+	var quad := QuadMesh.new()
+	quad.size = Vector2(SPOT_SIZE, SPOT_SIZE)
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.disable_receive_shadows = true
+	material.albedo_texture = _street_halo_texture()
+	material.albedo_color = Color(BLOOD.r, BLOOD.g, BLOOD.b, SPOT_ALPHA)
+	quad.material = material
+	spot.mesh = quad
+	spot.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	spot.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+	spot.position = world_position(tile, 0.06)
+	add_child(spot)
+	effect_nodes.append(spot)
+	var tween: Tween = _effect_tween()
+	tween.tween_property(material, "albedo_color:a", 0.0, SPOT_TIME)
+	tween.tween_callback(spot.queue_free)

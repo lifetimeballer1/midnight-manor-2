@@ -19,9 +19,13 @@ void fragment() {
 static func apply(host: Node, env: Environment) -> void:
 	if not is_instance_valid(host):
 		return
+	# Quality/battery gate (shader slice): glow is the priciest grade element
+	# on phones, and a strong vignette hurts edge readability on small screens.
+	var lite: bool = host.has_method("_quality_lite") and bool(host.call("_quality_lite"))
+	var low: bool = bool(host.get("battery_saver")) or (host.has_method("quality_level") and str(host.call("quality_level")) == "low")
 	if is_instance_valid(env):
-		_tune_environment(env)
-	_add_vignette(host)
+		_tune_environment(env, lite, low)
+	_add_vignette(host, lite, low)
 	_soften_mist(host)
 	_moss_ground(host)
 	_soften_moon(host)
@@ -110,15 +114,17 @@ static func _moon_texture() -> GradientTexture2D:
 	return tex
 
 
-static func _tune_environment(env: Environment) -> void:
+static func _tune_environment(env: Environment, lite: bool = false, low: bool = false) -> void:
 	# Single grade owner (Phase 1): village_game.gd no longer sets its own.
+	# Warm windows/lamps bloom against cool fog; Low/battery drops glow
+	# entirely (emission still reads warm), lite keeps a tighter bloom.
 	env.adjustment_enabled = true
 	env.adjustment_brightness = 1.02
 	env.adjustment_contrast = 1.06
 	env.adjustment_saturation = 0.94
-	env.glow_enabled = true
-	env.glow_intensity = 0.26
-	env.glow_strength = 0.68
+	env.glow_enabled = not low
+	env.glow_intensity = 0.18 if lite else 0.26
+	env.glow_strength = 0.5 if lite else 0.68
 	env.glow_hdr_threshold = 0.95
 	env.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
 	# Only the two finest glow levels: tight bloom on lamps and windows, cheap on phones.
@@ -126,13 +132,19 @@ static func _tune_environment(env: Environment) -> void:
 		env.set("glow_levels/%d" % level, 1.0 if level <= 2 else 0.0)
 
 
-static func _add_vignette(host: Node) -> void:
-	if host.get_node_or_null(VIGNETTE_NAME) != null:
+static func _add_vignette(host: Node, lite: bool = false, low: bool = false) -> void:
+	var strength: float = 0.16 if low else (0.26 if lite else 0.38)
+	var existing: Node = host.get_node_or_null(VIGNETTE_NAME)
+	if existing != null:
+		var shade := existing.get_node_or_null("Shade") as ColorRect
+		if shade != null and shade.material is ShaderMaterial:
+			(shade.material as ShaderMaterial).set_shader_parameter("strength", strength)
 		return
 	var shader := Shader.new()
 	shader.code = VIGNETTE_SHADER
 	var mat := ShaderMaterial.new()
 	mat.shader = shader
+	mat.set_shader_parameter("strength", strength)
 	var shade := ColorRect.new()
 	shade.name = "Shade"
 	shade.set_anchors_preset(Control.PRESET_FULL_RECT)

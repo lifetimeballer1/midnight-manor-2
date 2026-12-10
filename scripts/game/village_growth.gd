@@ -635,12 +635,12 @@ func estate_regions(sim, town) -> Dictionary:
 
 
 func _touching(a: Array, b: Array) -> bool:
-	var set: Dictionary = {}
+	var seen: Dictionary = {}
 	for c: Vector2i in a:
-		set[c] = true
+		seen[c] = true
 	for c: Vector2i in b:
 		for step: Vector2i in STEPS:
-			if set.has(c + step):
+			if seen.has(c + step):
 				return true
 	return false
 
