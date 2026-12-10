@@ -791,6 +791,7 @@ func _render(asset_key: String, factory: Callable) -> void:
 	viewport.size = Vector2i(THUMB_SIZE, THUMB_SIZE)
 	viewport.transparent_bg = true
 	viewport.own_world_3d = true
+	viewport.msaa_3d = Viewport.MSAA_2X
 	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	add_child(viewport)
 	viewport.add_child(holder)
@@ -803,6 +804,23 @@ func _render(asset_key: String, factory: Callable) -> void:
 	thumb_world.environment = thumb_env
 	viewport.add_child(thumb_world)
 	var bounds: AABB = _bounds(holder)
+	# Soft contact disc under the model so cards read grounded, not floating.
+	var disc_material := StandardMaterial3D.new()
+	disc_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	disc_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	disc_material.albedo_texture = soft_disc_texture()
+	disc_material.albedo_color = Color(0.03, 0.05, 0.03, 0.4)
+	disc_material.disable_receive_shadows = true
+	var disc_quad := QuadMesh.new()
+	var disc_size: float = maxf(bounds.size.x, bounds.size.z) * 1.15
+	disc_quad.size = Vector2(disc_size, disc_size)
+	disc_quad.material = disc_material
+	var disc := MeshInstance3D.new()
+	disc.mesh = disc_quad
+	disc.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	disc.rotation_degrees = Vector3(-90.0, 0.0, 0.0)
+	disc.position = Vector3(bounds.get_center().x, bounds.position.y + 0.01, bounds.get_center().z)
+	viewport.add_child(disc)
 	var extent: float = maxf(bounds.size.x, bounds.size.z)
 	if extent > 0.001:
 		extent = maxf(extent, bounds.size.y)

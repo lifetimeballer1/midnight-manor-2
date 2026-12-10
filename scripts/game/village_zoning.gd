@@ -1922,6 +1922,7 @@ func _town_walk(delta: float) -> void:
 			var start: Vector2i = cells[randi() % cells.size()]
 			var body: Node3D = _model(asset)
 			_town_root.add_child(body)
+			characters.dress(body, asset.trim_prefix("char_"))
 			body.position = _town_point(start)
 			_town_walkers.append({"model": body, "player": _find_player_cached(asset, body), "path": [], "wait": randf_range(0.0, 2.0), "clip": "", "cell": start, "side": 0.45 if randf() < 0.5 else -0.45})
 	var focus := Vector2(target.x, target.z)

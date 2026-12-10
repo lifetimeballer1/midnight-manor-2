@@ -297,7 +297,7 @@ func _sky_update(force: bool) -> void:
 	_sky_params = params
 	# Day sun patches and cloud shadows; none at night, damper and greyer in the rain.
 	var day_s: float = clampf((b - 0.15) / 0.5, 0.0, 1.0)
-	var shadow_strength: float = day_s * (1.0 - 0.35 * rain)
+	var shadow_strength: float = day_s * (1.0 - 0.35 * rain) * 0.7   # looks pass 2: cloud shadows 30% softer
 	_sky_shadow_material.set_shader_parameter("strength", shadow_strength)
 	_sky_shadow_material.set_shader_parameter("warm", (1.0 - rain) * (0.6 + 0.4 * kind * 1.1))
 	_sky_shadow_material.set_shader_parameter("cover", 0.4 + 0.5 * rain)

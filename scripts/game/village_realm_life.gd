@@ -226,6 +226,7 @@ func _realm_send_traveller(site: Dictionary, asset: String, arrive: Callable) ->
 	var edge: Vector2 = from.normalized() * REALM_EDGE
 	var body: Node3D = _model(asset)
 	_realm_root.add_child(body)
+	characters.dress(body, asset.trim_prefix("char_"))
 	var path: Array[Vector3] = [_realm_ground_point(from), _realm_ground_point(edge), _realm_ground_point(from)]
 	body.position = path[0]
 	_realm_travellers.append({"model": body, "player": _find_player_cached(asset, body), "path": path, "leg": 1, "arrive": arrive, "clip": ""})

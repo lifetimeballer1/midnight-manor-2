@@ -6,6 +6,8 @@ signal pause_changed(value: bool)
 
 const Kit = preload("res://scripts/game/village_ui.gd")
 const BurstPool = preload("res://scripts/game/combat_burst_pool.gd")
+const Characters = preload("res://scripts/game/village_characters.gd")
+var characters = Characters.new()
 var burst_pool = BurstPool.new()
 const PALETTES: Array[Color] = [Color("58605e"), Color("304f46"), Color("51423e"), Color("304753"), Color("565044"), Color("5c6146"), Color("555b69")]
 var sim
@@ -92,6 +94,7 @@ func _ready() -> void:
 			var model: Node3D = model_factory.call("char_" + role)
 			add_child(model)
 			if enemy: _tint(model)
+			else: characters.dress(model, role)
 			var health := Label3D.new()
 			health.position.y = 2.2
 			health.billboard = BaseMaterial3D.BILLBOARD_ENABLED

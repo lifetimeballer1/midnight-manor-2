@@ -174,20 +174,35 @@ func attach(game, b: Dictionary, view: Dictionary) -> void:
 		smoke.amount = 6 + int(b.get("tier", 1)) * 2   # taller tiers smoke more
 		smoke.lifetime = 4.2
 		smoke.position = Vector3(0.5, view["label"].position.y - 0.4, -0.35)
+		for part in native:
+			if part.mesh != null and "chimney" in str(part.name).to_lower():
+				var box: AABB = part.mesh.get_aabb()
+				var top: Vector3 = part.global_transform * Vector3(box.get_center().x, box.end.y, box.get_center().z)
+				smoke.position = root_node.to_local(top)
+				break
 		smoke.direction = Vector3.UP
 		smoke.spread = 14
 		smoke.gravity = Vector3(0.035, 0.08, 0)
 		smoke.initial_velocity_min = 0.2
 		smoke.initial_velocity_max = 0.35
-		var mesh := SphereMesh.new()
-		mesh.radius = 0.09
-		mesh.height = 0.18
-		mesh.radial_segments = 6
-		mesh.rings = 3
+		# Billboard soft discs that swell and thin as they rise (looks pass 2),
+		# instead of hard little spheres.
+		var mesh := QuadMesh.new()
+		mesh.size = Vector2(0.34, 0.34)
 		var material := StandardMaterial3D.new()
-		material.albedo_color = Color(0.2, 0.19, 0.18, 0.3)
+		material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		material.billboard_mode = BaseMaterial3D.BILLBOARD_ENABLED
+		material.albedo_texture = VillageUI.soft_disc_texture()
+		material.albedo_color = Color(0.55, 0.52, 0.5, 0.26)
 		material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		material.disable_receive_shadows = true
 		mesh.material = material
+		var swell := Curve.new()
+		swell.add_point(Vector2(0.0, 0.55))
+		swell.add_point(Vector2(1.0, 1.9))
+		smoke.scale_amount_curve = swell
+		smoke.scale_amount_min = 0.8
+		smoke.scale_amount_max = 1.2
 		smoke.mesh = mesh
 		root_node.add_child(smoke)
 		view["smoke"] = smoke
