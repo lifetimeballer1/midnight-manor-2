@@ -39,6 +39,7 @@ var horn_called: bool = false     # the player sounded the horn for the coming r
 # Farm estates: a connected patch of farm zone is one farm. village_growth.gd fills this in from the
 # zone on its own clock: house building id -> {tiles, fields: Array[Vector2i], name}. Derived, not saved.
 var estates: Dictionary = {}
+const UNSTAFFED_RATE: float = 0.35   # workplace output with nobody posted (economy spine)
 const ESTATE_TILES_PER_HAND: int = 4
 const ESTATE_MAX_HANDS: int = 8
 var navigation_revision: int = 0
@@ -1925,11 +1926,12 @@ func production_rate(b: Dictionary) -> float:
 	for u in units:
 		if int(u["workplace"]) == int(b["id"]) and u["hp"] > 0 and u["order"].is_empty() and not u["hold"] and not raid_active and not raid_warning:
 			posted += 1
-	# A lone workplace: any posted crew adds 25%. A farm estate grows with its land, and
-	# reaches its full +25% only with one hand for every few tiles (crew_cap).
-	var hands: float = 1.25 if posted > 0 else 1.0
-	if estates.has(int(b["id"])):
-		hands = 1.0 + 0.25 * minf(1.0, float(posted) / float(crew_cap(b)))
+	# Staffing is the economy spine: an unstaffed workplace only trickles (x0.35), one
+	# posted hand works at the authored rate, and a full crew (crew_cap hands) adds 25%.
+	# Professions are a real choice, not a flat bonus. Estates scale the same way.
+	var hands: float = UNSTAFFED_RATE
+	if posted > 0:
+		hands = 1.0 + 0.25 * minf(1.0, float(maxi(0, posted - 1)) / float(maxi(1, crew_cap(b) - 1)))
 	var rate: float = float(spec["rate"]) * float(spec["tiers"][int(b["tier"]) - 1]["rateMultiplier"]) * hands * estate_scale(b)
 	rate *= needs.production_multiplier()
 	# Well fed (bread at the last meal): townMeal.wellFed gathering bonus.

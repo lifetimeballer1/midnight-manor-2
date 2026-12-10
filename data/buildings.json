@@ -51,7 +51,7 @@
     },
     "buildSeconds": 4,
     "production": "food",
-    "rate": 2,
+    "rate": 0.8,
     "reserve": 400,
     "workplace": "farmer",
     "tiers": [
@@ -95,7 +95,7 @@
     },
     "buildSeconds": 4,
     "production": "wood",
-    "rate": 2,
+    "rate": 0.8,
     "reserve": 500,
     "workplace": "lumberjack",
     "tiers": [
@@ -136,7 +136,7 @@
     },
     "buildSeconds": 3,
     "production": "wood",
-    "rate": 1,
+    "rate": 0.5,
     "reserve": 300,
     "workplace": "lumberjack",
     "hosts": [
@@ -169,7 +169,7 @@
     },
     "buildSeconds": 4,
     "production": "gold",
-    "rate": 2,
+    "rate": 0.8,
     "reserve": 600,
     "workplace": "miner",
     "tiers": [
@@ -699,7 +699,7 @@
     },
     "buildSeconds": 4,
     "production": "food",
-    "rate": 1,
+    "rate": 0.5,
     "reserve": 300,
     "workplace": "fisherman",
     "tiers": [
@@ -744,7 +744,7 @@
     },
     "buildSeconds": 4,
     "production": "food",
-    "rate": 1.5,
+    "rate": 0.7,
     "reserve": 400,
     "workplace": "shepherd",
     "tiers": [
@@ -779,7 +779,7 @@
     },
     "buildSeconds": 4,
     "production": "food",
-    "rate": 1,
+    "rate": 0.5,
     "reserve": 300,
     "workplace": "butcher",
     "tiers": [
@@ -1051,7 +1051,7 @@
     },
     "buildSeconds": 4,
     "production": "food",
-    "rate": 1.2,
+    "rate": 0.6,
     "reserve": 350,
     "workplace": "forager",
     "tiers": [
@@ -1082,7 +1082,7 @@
     "cost": {"wood": 90, "food": 30},
     "buildSeconds": 5,
     "production": "wood",
-    "rate": 1.8,
+    "rate": 0.8,
     "reserve": 400,
     "workplace": "heartwarden",
     "minLevel": 6,
@@ -1173,7 +1173,7 @@
     },
     "buildSeconds": 5,
     "production": "frostwood",
-    "rate": 1.5,
+    "rate": 0.7,
     "reserve": 400,
     "workplace": "woodward",
     "minLevel": 6,
@@ -1210,7 +1210,7 @@
     },
     "buildSeconds": 6,
     "production": "plate",
-    "rate": 0.6,
+    "rate": 0.4,
     "reserve": 400,
     "workplace": "smelter",
     "requiresBuilding": {
@@ -1249,7 +1249,7 @@
     },
     "buildSeconds": 4,
     "production": "food",
-    "rate": 2.2,
+    "rate": 0.9,
     "reserve": 350,
     "workplace": "diver",
     "requiresBuilding": {
@@ -1287,7 +1287,7 @@
     "cost": {"wood": 70, "food": 40},
     "buildSeconds": 4,
     "production": "food",
-    "rate": 2.2,
+    "rate": 0.9,
     "reserve": 350,
     "workplace": "mudlark",
     "minLevel": 6,
@@ -1310,7 +1310,7 @@
     },
     "buildSeconds": 5,
     "production": "gold",
-    "rate": 2.4,
+    "rate": 1.0,
     "reserve": 500,
     "workplace": "sapper",
     "requiresBuilding": {
