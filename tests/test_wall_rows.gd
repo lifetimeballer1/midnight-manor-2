@@ -123,6 +123,7 @@ func _run() -> void:
 		game._process(0.1)
 		check(game.paused and game.sim.paused, "cancelling does not undo an existing pause")
 		game.paused = false
+		game.selected_building = int(game.sim.buildings[1]["id"])
 		game._upgrade_wall_row()
 		game.wall_row_confirm_button.pressed.emit()
 		check(game.sim.resources["wood"] == 4904, "Confirm charges the displayed cost exactly once")

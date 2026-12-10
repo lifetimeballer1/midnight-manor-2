@@ -50,7 +50,7 @@ func _run() -> void:
 	check(sim.build("stone_quarry", 1, 5), "research unlocks quarry before Stone costs")
 	step(sim, 7)
 	var quarry: Dictionary = sim.buildings.back()
-	step(sim, 5)
+	step(sim, 20)  # unstaffed trickle
 	check(float(quarry["reserve"]) >= 5, "quarry produces real Stone on-site")
 	check(sim.collect(int(quarry["id"])) >= 5 and sim.resources["stone"] >= 5, "Stone uses normal collection and capacity rules")
 	check(not living.pave(sim, Vector2i(1, 5)), "paving still cannot overlap a building footprint")
@@ -133,10 +133,12 @@ func _run() -> void:
 	var road_route: Array[Vector2i] = empty.route(Vector2i(2, 3), Vector2i(11, 3))
 	check(road_route.size() == 10, "roads do not invent long detours")
 	var a: Dictionary = {"id": 500, "type": "warrior", "level": 1, "x": 2.5, "y": 3.5, "phase": "idle"}
+	empty.motion_state[500] = {"factor": 1.0}
 	empty._walk(a, Vector2(3.5, 3.5), 0.05)
 	check(is_equal_approx(float(a["x"]) - 2.5, 1.5 * 1.15 * 0.05), "bonus changes real friendly movement")
 	var enemy: Dictionary = {"id": 501, "type": "raider", "x": 2.5, "y": 3.5, "phase": "idle"}
 	var before: Dictionary = empty.living.cells.duplicate(true)
+	empty.motion_state[501] = {"factor": 1.0}
 	empty._walk(enemy, Vector2(3.5, 3.5), 0.05, true)
 	check(is_equal_approx(float(enemy["x"]) - 2.5, 1.2 * 0.05), "enemy has no road speed bonus")
 	check(empty.living.cells == before, "enemies do not wear friendly paths")

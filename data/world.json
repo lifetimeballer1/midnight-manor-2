@@ -399,7 +399,7 @@
       "They are over the fence! Wave {wave}, {count} strong — stand together!"
     ],
     "victoryLines": [
-      "The bell rings long — the Manner stands. {kills} fell, their pouches ours (+{loot} gold). Mend what broke.",
+      "The bell rings long — the Manor stands. {kills} fell, their pouches ours (+{loot} gold). Mend what broke.",
       "Quiet again. {kills} raiders down, +{loot} gold in salvage. Oil the hinges and reset the traps."
     ],
     "defeatLines": [

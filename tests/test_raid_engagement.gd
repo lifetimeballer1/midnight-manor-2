@@ -49,9 +49,9 @@ func _spawns_on_land() -> void:
 		sim.wave = 5
 		sim._spawn_raid()
 		var on_land: bool = true
-		for enemy: Dictionary in sim.enemies:
+		for enemy: Dictionary in sim.enemies + sim.pending_spawns:
 			on_land = on_land and sim.in_world(sim.tile_of(enemy)) and not sim._blocked(sim.tile_of(enemy), true)
-		check(on_land and sim.enemies.size() >= 4, "raiders enter on claimed land with %s held" % str(claim))
+		check(on_land and sim.enemies.size() + sim.pending_spawns.size() >= 4, "raiders enter on claimed land with %s held" % str(claim))
 	var base = Sim.new()
 	check(base._entry_point(Vector2(0.5, 3.5)) == Vector2(0.5, 3.5), "a spawn already on the land is left where it was")
 
@@ -81,6 +81,7 @@ func _walled_fighter_moves_up() -> void:
 	for i in 30:
 		sim.tick_count += 1
 		sim._unit_tick(warrior, 0.1)
+		sim._pending_strikes_tick(0.1)
 	check(sim.position_of(warrior).distance_to(sim.position_of(raider)) < start - 0.5, "a walled-in fighter moves up to the wall nearest the raider")
 	check(sim.position_of(warrior).x > 3.4, "the walled-in fighter stands at the wall facing the raider")
 
@@ -96,14 +97,18 @@ func _strikes_attacker_in_reach() -> void:
 	var far: Dictionary = _raider(sim, float(hall["x"]) - 0.5, float(hall["y"]) + 0.5)
 	var near: Dictionary = _raider(sim, 3.2, 13.5)
 	sim.raid_active = true
-	sim.tick_count += 1
-	sim._unit_tick(warrior, 0.1)
+	for i in 4:
+		sim.tick_count += 1
+		sim._unit_tick(warrior, 0.1)
+		sim._pending_strikes_tick(0.1)
 	check(float(near["hp"]) < float(near["max_hp"]) and is_equal_approx(float(far["hp"]), float(far["max_hp"])), "a held fighter strikes the raider already in reach")
 	var free: Dictionary = _fighter(sim, "warrior", 3.2, 12.7)
 	free["cooldown"] = 0.0
 	var before: float = float(near["hp"])
-	sim.tick_count += 1
-	sim._unit_tick(free, 0.1)
+	for i in 4:
+		sim.tick_count += 1
+		sim._unit_tick(free, 0.1)
+		sim._pending_strikes_tick(0.1)
 	check(float(near["hp"]) < before, "a free fighter strikes an attacker beside it before chasing the Manor's")
 
 

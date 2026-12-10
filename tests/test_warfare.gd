@@ -219,8 +219,10 @@ func _veterans() -> void:
 	for index in WarRules.KILLS_PER_LEVEL:
 		var foe: Dictionary = _raider(sim, 4.0, 3.5, "raider", 1.0)
 		warrior["cooldown"] = 0.0
-		sim.tick_count += 1   # a fresh tick, so the threat ranks see the new raider
-		sim._fighter(warrior, 0.1)
+		for i in 4:   # 0.25s windup, then the strike lands
+			sim.tick_count += 1
+			sim._fighter(warrior, 0.1)
+			sim._pending_strikes_tick(0.1)
 		check(foe.get("slayer", -1) == int(warrior["id"]), "the fighter is credited with its kill %d" % (index + 1))
 		sim.enemies.erase(foe)
 	check(int(warrior["level"]) == 2, "enough kills raise a fighter a level")

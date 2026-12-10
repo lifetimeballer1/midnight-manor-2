@@ -39,6 +39,11 @@ var horn_called: bool = false     # the player sounded the horn for the coming r
 # Farm estates: a connected patch of farm zone is one farm. village_growth.gd fills this in from the
 # zone on its own clock: house building id -> {tiles, fields: Array[Vector2i], name}. Derived, not saved.
 var estates: Dictionary = {}
+const UNSTAFFED_RATE: float = 0.35
+# Regeneration trio: veins and ponds thin under work and recover at rest.
+# Stock 0..1 lives on the building dict (additive save key; old saves read 1.0).
+const REGEN_VEIN_SECONDS: Dictionary = {"mine": 1200.0, "stone_quarry": 1200.0, "pond": 900.0}
+const REGEN_RECOVER_SECONDS: Dictionary = {"mine": 2400.0, "stone_quarry": 2400.0, "pond": 1200.0}   # workplace output with nobody posted (economy spine)
 const ESTATE_TILES_PER_HAND: int = 4
 const ESTATE_MAX_HANDS: int = 8
 var navigation_revision: int = 0
@@ -150,6 +155,11 @@ func _init() -> void:
 	workplace_specs["stone_quarry"] = {"stands": [[-1.5, -0.5], [1.5, -0.5]], "target": [0, 0]}
 	var all_quests: Array = JSON.parse_string(FileAccess.get_file_as_string("res://data/quests.json"))
 	quests = _normalise_quests(all_quests)
+	# Raid pacing is data, not hardcode: first raid, interval and warning all
+	# come from world.json homeRaids (director.warning overrides warning).
+	var raids: Dictionary = world_specs.get("homeRaids", {})
+	next_raid_at = float(raids.get("firstAt", 300))
+	raid_span = float(raids.get("interval", 240))
 	resources = world_specs["startingResources"].duplicate(true)
 	for entry: Dictionary in world_specs["buildings"]:
 		buildings.append(_new_building(entry["type"], int(entry["x"]), int(entry["y"]), false))
@@ -1723,6 +1733,8 @@ func _separation_tick(dt: float) -> void:
 	for entry: Array in bodies:
 		var u: Dictionary = entry[0]
 		var enemy: bool = bool(entry[1])
+		if not enemy and bool(u.get("hold", false)):
+			continue  # a held defender is never shoved off their post
 		var pos: Vector2 = position_of(u)
 		var push := Vector2.ZERO
 		var cell := Vector2i(floori(pos.x), floori(pos.y))
@@ -1795,6 +1807,10 @@ func tick(dt: float) -> void:
 		if spec.get("production") != null:
 			var rate: float = production_rate(b)
 			b["reserve"] = maxf(float(b["reserve"]), minf(reserve_cap(b), float(b["reserve"]) + rate * dt))
+			if REGEN_VEIN_SECONDS.has(str(b["type"])):
+				var pace: float = clampf(rate / maxf(0.01, float(spec["rate"])), 0.0, 1.25)
+				var stock: float = regen_stock(b) - dt * pace / float(REGEN_VEIN_SECONDS[str(b["type"])]) + dt / float(REGEN_RECOVER_SECONDS[str(b["type"])])
+				b["regen_stock"] = clampf(stock, 0.0, 1.0)
 		for recipe: Dictionary in spec.get("refine", []):
 			_refine(recipe, dt)
 	for u in units:
@@ -1920,11 +1936,12 @@ func production_rate(b: Dictionary) -> float:
 	for u in units:
 		if int(u["workplace"]) == int(b["id"]) and u["hp"] > 0 and u["order"].is_empty() and not u["hold"] and not raid_active and not raid_warning:
 			posted += 1
-	# A lone workplace: any posted crew adds 25%. A farm estate grows with its land, and
-	# reaches its full +25% only with one hand for every few tiles (crew_cap).
-	var hands: float = 1.25 if posted > 0 else 1.0
-	if estates.has(int(b["id"])):
-		hands = 1.0 + 0.25 * minf(1.0, float(posted) / float(crew_cap(b)))
+	# Staffing is the economy spine: an unstaffed workplace only trickles (x0.35), one
+	# posted hand works at the authored rate, and a full crew (crew_cap hands) adds 25%.
+	# Professions are a real choice, not a flat bonus. Estates scale the same way.
+	var hands: float = UNSTAFFED_RATE
+	if posted > 0:
+		hands = 1.0 + 0.25 * minf(1.0, float(maxi(0, posted - 1)) / float(maxi(1, crew_cap(b) - 1)))
 	var rate: float = float(spec["rate"]) * float(spec["tiers"][int(b["tier"]) - 1]["rateMultiplier"]) * hands * estate_scale(b)
 	rate *= needs.production_multiplier()
 	# Well fed (bread at the last meal): townMeal.wellFed gathering bonus.
@@ -1946,7 +1963,33 @@ func production_rate(b: Dictionary) -> float:
 	rate *= legacy_bonus
 	# Today's omen (village_daily.gd) may favour one resource.
 	rate *= daily.rate_for(str(spec.get("production", "")))
+	rate *= regen_factor(b)
 	return rate
+
+
+func regen_stock(b: Dictionary) -> float:
+	# "regen_stock", not "stock": that key is the materials bill's delivered stock.
+	var saved: Variant = b.get("regen_stock", b.get("stock", 1.0))
+	return clampf(float(saved), 0.0, 1.0) if saved is int or saved is float else 1.0
+
+
+func regen_factor(b: Dictionary) -> float:
+	if not REGEN_VEIN_SECONDS.has(str(b["type"])):
+		return 1.0
+	return 0.35 + 0.65 * regen_stock(b)   # a thin vein still yields, never zero
+
+
+# Same resting/recovering language as forest and fishing.
+func regen_state(b: Dictionary) -> Dictionary:
+	if not REGEN_VEIN_SECONDS.has(str(b["type"])):
+		return {"state": "none", "label": "", "stock": 1.0}
+	var stock: float = regen_stock(b)
+	var what: String = "pond" if str(b["type"]) == "pond" else "vein"
+	if stock >= 0.66:
+		return {"state": "thriving", "label": "Thriving — the %s is rich." % what, "stock": stock}
+	if stock >= 0.33:
+		return {"state": "recovering", "label": "Recovering — the %s is thinning; rest restores it." % what, "stock": stock}
+	return {"state": "resting", "label": "Resting — the %s is thin; unstaff it a while to recover." % what, "stock": stock}
 
 
 # What the village makes in a minute at today's pace, per resource and source:
@@ -2561,7 +2604,7 @@ func _spawn_raid() -> void:
 	aftermath.begin_raid()
 	var faction: Dictionary = _active_faction()
 	var roles: Array = faction.get("roles", ["raider"])
-	var count: int = mini(int(world_specs["homeRaids"].get("maxCount", 8)), wave + 1)
+	var count: int = mini(int(world_specs["homeRaids"].get("maxCount", 8)), int(world_specs["homeRaids"].get("firstCount", 2)) if wave == 1 else wave + 1)
 	count = maxi(1, roundi(float(count) * MoonRules.enemy_multiplier(moon_phase)))
 	var base: float = 70.0 + mini(wave, 30) * 10.0
 	var bounds: Rect2i = world_bounds()
@@ -2667,12 +2710,18 @@ func _tower_target(origin: Vector2) -> Dictionary:
 	return best if not best.is_empty() else nearest
 
 
+func raid_warning_seconds() -> float:
+	var raids: Dictionary = world_specs.get("homeRaids", {})
+	var director: Dictionary = raids.get("director", {})
+	return float(director.get("warning", raids.get("warning", 25)))
+
+
 func _raid_tick(dt: float) -> void:
 	if not raid_active:
 		# Ambient raids stay out of the onboarding lane until the Chronicle has
 		# taught defenses. Manual/test and scripted warnings still proceed.
-		if not raid_warning and elapsed < 600.0 and "the-first-horn" not in completed_quests:
-			# Give a new player ten active minutes to learn the village unless the
+		if not raid_warning and "the-first-horn" not in completed_quests and elapsed < 600.0:
+			# Ambient raids wait until the defense lesson is done, unless the
 			# Chronicle deliberately summons the first defense lesson sooner.
 			next_raid_at = maxf(next_raid_at, elapsed + 90.0)
 			return
@@ -2680,7 +2729,7 @@ func _raid_tick(dt: float) -> void:
 			# The threat meter holds while the Hall lies in ruins: the village rises before it is raided again.
 			# Once it stands there is at least a minute of quiet before the horns.
 			next_raid_at = maxf(next_raid_at + dt, elapsed + 85.0)
-		elif elapsed >= next_raid_at - 25:
+		elif elapsed >= next_raid_at - raid_warning_seconds():
 			raid_warning = true
 		if raid_warning and elapsed >= next_raid_at:
 			_spawn_raid()
@@ -3132,7 +3181,7 @@ func export_state() -> Dictionary:
 			for transient in ["edge_goal", "edge_tile", "edge_rev", "edge_bid"]:
 				(u as Dictionary).erase(transient)
 	return {"version": 4, "living": living.state(), "chronicle": chronicle.state(), "needs": needs.state(), "aftermath": aftermath.state(), "stewards": stewards.state(), "daily": daily.state(), "drill": drill.state(), "vale_united": vale_united, "frontier": frontier.state(), "home_raid": home_raid.state(),
-		"buildings": buildings.duplicate(true), "units": units.duplicate(true), "enemies": enemies.duplicate(true),
+		"buildings": buildings.duplicate(true), "units": units.duplicate(true), "enemies": (enemies + pending_spawns).duplicate(true),
 		"resources": resources.duplicate(true), "pending_rewards": pending_rewards.duplicate(true), "gathered": gathered.duplicate(true),
 		"completed_quests": completed_quests.duplicate(), "quest_progress": quest_progress.duplicate(true),
 		"optional_won": optional_won.duplicate(), "raid_stats": raid_stats.duplicate(true),

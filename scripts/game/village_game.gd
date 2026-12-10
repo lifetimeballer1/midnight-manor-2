@@ -2542,6 +2542,8 @@ func _ui() -> void:
 	ui.body("Build your village beneath the moon.\nGather, grow, and hold the walls.", intro)
 	welcome_help = ui.body("", intro)
 	_refresh_input_copy()
+	if sim.elapsed <= 0.0:
+		ui.body("First steps: Zone \u2192 Farms, paint a 2x2 field, then Collect what it grows. Homes and farms are zoned and rise free; defences are hand-placed in Build. No raid comes until the Chronicle teaches the horn.", intro, 12)
 	ui.body("Your current Chronicle objective stays visible while you play. Builds never spend resources until you confirm.", intro, 12)
 	ui.body("Saved on this device. The manor keeps earning for up to 8 hours while you are away.", intro, 12)
 	var enter_button := ui.gold_button("Continue Village" if sim.elapsed > 0.0 else "Enter Village", _enter_village, intro, 48.0)
@@ -3810,6 +3812,11 @@ func _show_neighbour_raid(id: String, fighters: int, strength: int, battle: Dict
 	music.set_calm(false)
 
 
+# Overridden by the realm layer (village_realm.gd); the base game has no realm to save.
+func realm_save() -> bool:
+	return false
+
+
 func _save_neighbour_raid() -> void:
 	var r = get("realm")
 	if r == null or neighbour_raid_view == null or not is_instance_valid(neighbour_raid_view):
@@ -3979,6 +3986,9 @@ func _build_inspector() -> void:
 	inspect_reserve = ui.bar(0, 1, ocol)
 	if produced != null and sim.crew_of(b) == 0 and float(b["remaining"]) <= 0.0:
 		ui.body("No workers yet · a crew adds 25% output", ocol, 12)
+	var regen: Dictionary = sim.regen_state(b)
+	if str(regen["state"]) != "none":
+		ui.body(str(regen["label"]), ocol, 12)
 	var perk: String = sim.perks.describe(sim, b)
 	if not perk.is_empty():
 		ui.body(perk, ocol, 12)
@@ -4208,8 +4218,27 @@ func _mentor_advice() -> String:
 		return "Your Chronicle is written. Tend the village and explore the frontier."
 	for objective: Dictionary in quest["objectives"]:
 		if sim._objective_value(objective) < sim._objective_target(objective):
-			return "%s: %s" % [str(quest["name"]), str(objective.get("text", quest["text"]))]
+			return "%s: %s%s" % [str(quest["name"]), str(objective.get("text", quest["text"])), _mentor_how(objective)]
 	return "The next page of the Chronicle is ready."
+
+
+# One honest next tap for the current objective, so early advice teaches the
+# verb instead of repeating the goal. Zone-grown buildings are painted, not bought.
+func _mentor_how(objective: Dictionary) -> String:
+	var kind: String = str(objective.get("kind", ""))
+	var types: Array = objective.get("types", [])
+	var first: String = str(types[0]) if not types.is_empty() else ""
+	if kind == "build" and not first.is_empty():
+		if _zone_grown(first):
+			return " \u2014 %s Zone, paint its ground (2x2 for a farm); it rises free." % _input_verb()
+		return " \u2014 %s Build and place it by hand; nothing is spent until you confirm." % _input_verb()
+	if kind == "recruit":
+		return " \u2014 open People to hire, or wait for a newcomer to take the job."
+	if kind in ["gather", "deliver_resources"]:
+		return " \u2014 %s Collect to bank what your workplaces have made." % _input_verb()
+	if kind == "survive_raid":
+		return " \u2014 defences are hand-placed in Build; the horn warns before raiders arrive."
+	return ""
 
 
 func _prepare_expedition(region: String) -> void:
@@ -5704,7 +5733,9 @@ func _update_raid_arrows() -> void:
 		hud_root.add_child(arrow)
 		raid_arrows.append(arrow)
 	var show: bool = sim.raid_warning
-	var sides: Array[int] = sim.raid_sides(sim.wave + 1) if show else []
+	var sides: Array[int] = []
+	if show:
+		sides = sim.raid_sides(sim.wave + 1)
 	var vp: Vector2 = get_viewport().get_visible_rect().size
 	var bounds: Rect2i = sim.world_bounds()
 	var pulse: float = 0.65 + 0.35 * sin(Time.get_ticks_msec() / 160.0)

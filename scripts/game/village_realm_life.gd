@@ -34,7 +34,6 @@ const CLEAR_JOBS_MAX: int = 3               # concurrent clearing jobs (phone pe
 const CLEAR_CHOP_SECONDS: float = 6.0
 const REALM_EDGE: float = 44.0                # where travellers stop, just past the village plots
 const REALM_FIGHTER_MODELS: Array[String] = ["char_warrior", "char_archer", "char_halberdier", "char_pikewoman"]
-const SeasonRules = preload("res://scripts/game/season_rules.gd")
 
 var _realm_outpost_views: Dictionary = {}     # outpost id -> Node3D
 var _realm_travellers: Array[Dictionary] = []  # {model, player, path: Array[Vector3], leg, arrive: Callable}
@@ -526,7 +525,7 @@ func _realm_land_card() -> void:
 	ui.rule(side_content)
 	# Deep-world slice 1: clear forest, then claim the cleared ground by deed.
 	if realm.is_cleared(at):
-		ui.body("Cleared ground — a stump remains. Buy the deed to claim it for the manor; clearing inside your claim is permanent, outside it the forest regrows.", side_content)
+		ui.body(str(realm.forest_state(at)["label"]) + " Buy the deed to claim it for the manor.", side_content)
 	elif not realm.tree_at(at).is_empty():
 		var clear_why: String = realm.clear_reason(at)
 		if clear_why.is_empty() and _clear_jobs.size() >= CLEAR_JOBS_MAX:
@@ -566,7 +565,8 @@ func _realm_fish_card() -> void:
 	ui.heading("FISHING SPOT", side_content)
 	ui.rule(side_content)
 	if owner == "home":
-		ui.body("The manor's fishers work this jetty. It lands %d Food every minute of play." % RealmMap.FISH_FOOD, side_content)
+		ui.body("The manor's fishers work this jetty. It lands about %d Food every minute of play." % maxi(1, int(round(float(RealmMap.FISH_FOOD) * realm.fish_factor(_realm_card_fish)))), side_content)
+		ui.body(str(realm.fish_state(_realm_card_fish)["label"]), side_content, 12)
 		ui.body("River spots held: %d of %d" % [realm.home_fishing_spots(), realm.fishing_spots.size()], side_content, 12)
 		return
 	if owner != "":
