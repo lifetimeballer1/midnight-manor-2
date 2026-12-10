@@ -25,7 +25,7 @@ extends "res://scripts/game/village_motion.gd"
 const RealmMap = preload("res://scripts/game/realm_map.gd")
 
 const REALM_SEED: int = 7
-const REALM_PAN: float = 236.0
+const REALM_PAN: float = 384.0          # pan into the streamed outer chunks, not just the realm edge
 const REALM_ZOOM_MAX: float = 130.0
 const REALM_FAR: float = 460.0
 const REALM_NEAR_BACK: float = 240.0
@@ -42,6 +42,9 @@ const REALM_POLL: float = 0.25
 const REALM_TREE_CHUNKS: int = 36
 const REALM_TREE_CHUNKS_LOW: int = 16
 const REALM_TREE_BUILDS_PER_POLL: int = 3
+const REALM_OUTER_CHUNKS: int = 20       # streamed outer chunks kept loaded (phone-safe cap)
+const REALM_OUTER_CHUNKS_LOW: int = 12
+const REALM_OUTER_BUILDS_PER_POLL: int = 2
 const REALM_GRASS_ZOOM: float = 55.0        # tufts only show from this close; further they're specks
 const REALM_GRASS_CHUNKS: int = 9
 const REALM_GRASS_CHUNKS_LOW: int = 4
@@ -88,6 +91,8 @@ var _realm_tree_material: ShaderMaterial = null
 var _realm_water_material: ShaderMaterial = null
 var _last_season_look: String = ""
 var _realm_trees: Dictionary = {}          # Vector2i chunk -> Array[MultiMeshInstance3D]
+var _realm_outer: Dictionary = {}          # Vector2i outer chunk -> Array[MultiMeshInstance3D]
+var _realm_stream_revision: int = -1       # last outer-delta set the chunks were built from
 var _realm_cleared_revision: int = -1      # last cleared set the chunks were built from
 var _realm_grass: Dictionary = {}          # Vector2i chunk -> MultiMeshInstance3D
 var _realm_grass_job: Dictionary = {}      # the chunk being scattered a slice per frame, if any
@@ -138,7 +143,7 @@ func _ready() -> void:
 	_realm_build_river_works()
 	_realm_build_finds()
 	_realm_build_tree_meshes()
-	_realm_build_border_forest()
+	# Border forest retired: outer chunks stream that ground now (slice 8).
 	_realm_build_banners()
 	_camera_update()
 	for arg in args:
@@ -250,6 +255,7 @@ func realm_stream(force: bool) -> void:
 				node.queue_free()
 			_realm_trees.erase(chunk)
 	_realm_stream_trees(focus, reach, force)
+	_realm_stream_outer(focus, reach, force)
 	_realm_stream_grass(focus, reach, force)
 	_realm_stream_sites(focus, reach + 10.0)
 	_realm_stream_fishers(focus, reach + 10.0)
@@ -916,7 +922,37 @@ func _realm_stream_trees(focus: Vector2, reach: float, force: bool) -> void:
 
 
 func _realm_build_chunk(chunk: Vector2i) -> Array:
-	var trees: Array[Dictionary] = realm.trees_in_chunk(chunk, 0.6 if _realm_phone else 1.0)
+	return _realm_build_trees(realm.trees_in_chunk(chunk, 0.6 if _realm_phone else 1.0))
+
+
+# Outer chunks stream like inner tree chunks: load near the camera focus, unload beyond,
+# a couple built per poll so panning never hitches. Content is seeded; only deltas save.
+func _realm_stream_outer(focus: Vector2, reach: float, force: bool) -> void:
+	if realm.stream_revision != _realm_stream_revision:
+		_realm_stream_revision = realm.stream_revision
+		for chunk: Vector2i in _realm_outer.keys():
+			for node: Node in _realm_outer[chunk]:
+				node.queue_free()
+			_realm_outer.erase(chunk)
+	var cap: int = REALM_OUTER_CHUNKS_LOW if _realm_phone else REALM_OUTER_CHUNKS
+	var wanted: Array[Vector2i] = realm.stream_wanted_chunks(focus, reach, cap)
+	for chunk: Vector2i in _realm_outer.keys():
+		if chunk not in wanted:
+			for node: Node in _realm_outer[chunk]:
+				node.queue_free()
+			_realm_outer.erase(chunk)
+	var built: int = 0
+	for chunk: Vector2i in wanted:
+		if _realm_outer.has(chunk):
+			continue
+		if not force and built >= REALM_OUTER_BUILDS_PER_POLL:
+			break
+		realm.mark_stream_visited(chunk)
+		_realm_outer[chunk] = _realm_build_trees(realm.outer_trees_in_chunk(chunk, 0.6 if _realm_phone else 1.0))
+		built += 1
+
+
+func _realm_build_trees(trees: Array[Dictionary]) -> Array:
 	var nodes: Array = []
 	for shape in _realm_tree_meshes.size():
 		var picked: Array[Dictionary] = []
