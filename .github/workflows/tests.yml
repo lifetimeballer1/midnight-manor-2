@@ -71,6 +71,8 @@ jobs:
         with:
           path: .godot
           key: godot-import-${{ env.GODOT_VERSION }}-${{ hashFiles('art/**', 'audio/**', 'ui/**', '**/*.import', 'project.godot') }}
+          restore-keys: |
+            godot-import-${{ env.GODOT_VERSION }}-
 
       - name: Import project
         run: godot --headless --editor --import --path .
