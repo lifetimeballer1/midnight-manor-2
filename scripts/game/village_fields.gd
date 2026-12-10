@@ -77,7 +77,7 @@ func sync(sim, host, delta: float) -> void:
 		var b: Dictionary = sim.get_building(id)
 		if b.is_empty():
 			continue
-		parts.append([id, str(b["type"]), stage_of(sim, id), (sim.estates[id]["fields"] as Array).size(), sim.estates[id]["fields"].hash()])
+		parts.append([id, str(b["type"]), stage_of(sim, id), (sim.estates[id]["fields"] as Array).size(), sim.estates[id]["fields"].hash(), int(sim.soil_of(b) * 3.0), bool(b.get("fallow", false))])
 	parts.append(sim.aftermath.trampled.size())
 	parts.append(sim.aftermath.rubble.hash())
 	var signature: int = hash(parts)
@@ -116,6 +116,11 @@ func _rebuild(sim, host) -> void:
 					_ground[tile] = ground
 			var wave: float = _wave(centre.x, centre.z)
 			var bed: Color = (GROUND.get(crop, GROUND["farm"]) as Color).darkened(0.06 * wave)
+			if crop in ["farm", "grove"]:
+				# Tired soil pales toward dust; a fallow field lies bare and quiet.
+				bed = bed.lerp(Color("9a8668"), (1.0 - sim.soil_of(b)) * 0.55)
+				if bool(b.get("fallow", false)):
+					bed = bed.lerp(Color("6e5a44"), 0.5)
 			placed.append(_box(Vector3(tile_size, 0.04, tile_size), Vector3(centre.x, ground + 0.02, centre.z), bed))
 			var mark: int = posmod(tile.x * 7 + tile.y * 13, 11)
 			if sim.aftermath.trampled.has(tile):
