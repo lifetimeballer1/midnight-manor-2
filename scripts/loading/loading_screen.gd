@@ -137,12 +137,12 @@ func _refresh() -> void:
 		if _shown < item["end"]:
 			label = item["label"]
 			break
-	_status.text = label + "..."
+	_status.text = "%s... %d%%" % [label, int(round(_shown * 100.0))]
 	_bar.value = _shown
 
 
 func _hand_over() -> void:
-	_status.text = "Raising the village..."
+	_status.text = "Raising the village... 100%"
 	# Let the status line reach the screen before the heavy instantiate.
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -183,6 +183,12 @@ func _build_ui() -> void:
 	_bg.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 	_bg.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_screen.add_child(_bg)
+	# Mute the artwork so nothing behind/inside it reads as stray HUD text.
+	var mute := ColorRect.new()
+	mute.color = Color(0.02, 0.03, 0.08, 0.35)
+	mute.set_anchors_preset(Control.PRESET_FULL_RECT)
+	mute.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_screen.add_child(mute)
 	_logo = TextureRect.new()
 	_logo.texture = LOGO
 	_logo.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

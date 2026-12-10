@@ -6,8 +6,8 @@ class_name VillageUI
 # living-trail renderer. Nothing here owns simulation state.
 
 const ResourceIcon = preload("res://scripts/game/resource_icon.gd")
-const THUMB_SIZE: int = 96
-const THUMB_CACHE_LIMIT: int = 32
+const THUMB_SIZE: int = 192
+const THUMB_CACHE_LIMIT: int = 64
 const THUMB_RENDER_SIZE: int = 256
 # Director-locked UI update (Balanced HUD / Left rail / Compact cards / Both responsive).
 const SAFE_MARGIN: float = 24.0
@@ -755,12 +755,14 @@ func categories_of(type_name: String) -> String:
 func texture(asset_key: String, factory: Callable) -> Texture2D:
 	sources[asset_key] = asset_key
 	if cache.has(asset_key):
-		return cache[asset_key]
+		var hit: Texture2D = cache[asset_key]
+		cache.erase(asset_key)   # LRU: re-insert as most recently used
+		cache[asset_key] = hit
+		return hit
 	var placeholder: Texture2D = _placeholder()
 	cache[asset_key] = placeholder
-	if cache.size() > THUMB_CACHE_LIMIT:
-		cache.clear()
-		cache[asset_key] = placeholder
+	while cache.size() > THUMB_CACHE_LIMIT:
+		cache.erase(cache.keys()[0])   # evict least recently used, not everything
 	if not queue.has(asset_key) and queue.size() < THUMB_CACHE_LIMIT:
 		factories[asset_key] = factory
 		queue.append(asset_key)
@@ -792,6 +794,14 @@ func _render(asset_key: String, factory: Callable) -> void:
 	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	add_child(viewport)
 	viewport.add_child(holder)
+	# Ambient so shadow sides are not near-black in the card render.
+	var thumb_world := WorldEnvironment.new()
+	var thumb_env := Environment.new()
+	thumb_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	thumb_env.ambient_light_color = Color("8a94b8")
+	thumb_env.ambient_light_energy = 0.5
+	thumb_world.environment = thumb_env
+	viewport.add_child(thumb_world)
 	var bounds: AABB = _bounds(holder)
 	var extent: float = maxf(bounds.size.x, bounds.size.z)
 	if extent > 0.001:

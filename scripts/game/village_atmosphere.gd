@@ -5,7 +5,7 @@ const SLAB_BASE := Color("4d6038")   # the base slab colour set in village_game.
 const VIGNETTE_NAME := "AtmosphereVignette"
 const VIGNETTE_SHADER := """
 shader_type canvas_item;
-uniform float strength : hint_range(0.0, 1.0) = 0.6;
+uniform float strength : hint_range(0.0, 1.0) = 0.38;
 uniform vec3 tint = vec3(0.03, 0.05, 0.12);
 
 void fragment() {
@@ -111,9 +111,11 @@ static func _moon_texture() -> GradientTexture2D:
 
 
 static func _tune_environment(env: Environment) -> void:
+	# Single grade owner (Phase 1): village_game.gd no longer sets its own.
 	env.adjustment_enabled = true
-	env.adjustment_contrast = 1.12
-	env.adjustment_saturation = 0.82
+	env.adjustment_brightness = 1.02
+	env.adjustment_contrast = 1.06
+	env.adjustment_saturation = 0.94
 	env.glow_enabled = true
 	env.glow_intensity = 0.26
 	env.glow_strength = 0.68

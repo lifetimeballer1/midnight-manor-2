@@ -16,12 +16,14 @@ const HUD_FADE: float = 0.35
 const HUD_STAGGER: float = 0.08
 # The camera always sits 60 units from its target, so distance fog was a flat
 # milky wash over the whole village. Depth fog starts just past the target.
-const HAZE_BEGIN: float = 46.0
-const HAZE_END: float = 200.0
+const HAZE_BEGIN_NIGHT: float = 85.0
+const HAZE_BEGIN_DAY: float = 110.0
+const HAZE_END_NIGHT: float = 170.0
+const HAZE_END_DAY: float = 230.0
 const HAZE_NIGHT: float = 0.6
 const HAZE_DAY: float = 0.42
-const MOON_KEY := Color("9db3e6")      # silver-blue moonlight
-const MOON_AMBIENT := Color("8790b8")
+const MOON_KEY := Color("b9c8ff")      # silver-blue moonlight
+const MOON_AMBIENT := Color("5a6a94")
 const MIST_DAY := Color(0.93, 0.85, 0.68)
 const MIST_MOON := Color(0.62, 0.69, 0.84)  # ground mist under the moon reads cool, not lamp-warm
 const DAY_KEY := Color("fff0d6")       # warm, clean sunlight
@@ -71,17 +73,18 @@ func _apply_lighting() -> void:
 	var b: float = clampf(day_blend, 0.0, 1.0)
 	var wet: float = clampf(rain_level, 0.0, 1.0)
 	environment.fog_mode = Environment.FOG_MODE_DEPTH
-	environment.fog_depth_begin = HAZE_BEGIN - 14.0 * wet
-	environment.fog_depth_end = HAZE_END
+	# Plan values: night 85/170, day 110/230; rain pulls both nearer.
+	environment.fog_depth_begin = lerpf(HAZE_BEGIN_NIGHT, HAZE_BEGIN_DAY, b) * (1.0 - 0.35 * wet)
+	environment.fog_depth_end = lerpf(HAZE_END_NIGHT, HAZE_END_DAY, b) * (1.0 - 0.35 * wet)
 	environment.fog_depth_curve = 1.2
 	environment.fog_density = clampf(lerpf(HAZE_NIGHT, HAZE_DAY, b) + 0.2 * wet, 0.0, 1.0)
 	# Full night: the key light becomes the moon. Dawn and dusk keep the sky
 	# layer's golden sun, so the cool tint fades out before the ramps.
 	var moon_w: float = 1.0 - smoothstep(0.0, 0.3, b)
 	sun.light_color = sun.light_color.lerp(MOON_KEY, 0.8 * moon_w)
-	sun.light_energy *= lerpf(1.0, 0.6, moon_w)
+	# Night base energy (0.52 in village_game.gd) is already the moonlight level.
 	environment.ambient_light_color = environment.ambient_light_color.lerp(MOON_AMBIENT, 0.65 * moon_w)
-	environment.ambient_light_energy *= lerpf(1.0, 0.72, moon_w)
+	# Night ambient base (0.34) likewise; no second dimming here.
 	# Full day: warm key against cool sky-filled shadows gives the forms depth
 	# instead of an all-cream wash. Fades out toward the golden ramps.
 	var noon: float = smoothstep(0.75, 1.0, b)

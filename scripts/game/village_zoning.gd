@@ -133,8 +133,10 @@ func _ready() -> void:
 	town = Town.new()
 	town.realm = realm
 	town.height_at = _town_ground_y
-	if not no_save and FileAccess.file_exists(TOWN_SAVE_PATH):
-		town.from_dict(JSON.parse_string(FileAccess.get_file_as_string(TOWN_SAVE_PATH)))
+	if not no_save:
+		var town_data: Dictionary = safe_read_json(TOWN_SAVE_PATH)
+		if not town_data.is_empty():
+			town.from_dict(town_data)
 	growth = Growth.new()
 	growth.setup(town.village_spec(), Vector2i(roundi(-MAP_ORIGIN.x / TILE), roundi(-MAP_ORIGIN.z / TILE)), roundi(town.cell / TILE))
 	growth.refresh_estates(sim, town)
@@ -189,11 +191,7 @@ func _notification(what: int) -> void:
 func town_save() -> bool:
 	if town == null or no_save or save_blocked:
 		return false
-	var file := FileAccess.open(TOWN_SAVE_PATH, FileAccess.WRITE)
-	if file == null:
-		return false
-	file.store_string(JSON.stringify(town.to_dict()))
-	return true
+	return safe_write_json(TOWN_SAVE_PATH, town.to_dict())
 
 
 # Ground height where the town stands: the realm's drawn ground, or the outskirts' flat haunted
