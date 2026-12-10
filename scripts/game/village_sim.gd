@@ -505,8 +505,45 @@ func wall_row(id: int) -> Array[int]:
 	return horizontal if horizontal.size() >= vertical.size() else vertical
 
 
+# A dragged span: the straight run of the same wall type and level between two
+# segments, so a drag can upgrade part of a row. A gap between them, a bend or a
+# different wall ends the span instead of silently shortening it.
+func wall_span(first_id: int, last_id: int) -> Array[int]:
+	var first: Dictionary = get_building(first_id)
+	var last: Dictionary = get_building(last_id)
+	if first.is_empty() or last.is_empty():
+		return []
+	if str(first["type"]) not in ["wall", "stonewall"] or int(first["size"]) != 1:
+		return []
+	var type_name: String = str(first["type"])
+	var tier: int = int(first["tier"])
+	if str(last["type"]) != type_name or int(last["tier"]) != tier or int(last["size"]) != 1:
+		return []
+	var ax: int = int(first["x"])
+	var ay: int = int(first["y"])
+	var bx: int = int(last["x"])
+	var by: int = int(last["y"])
+	if ax != bx and ay != by:
+		return []
+	var step := Vector2i(0 if ax == bx else (1 if bx > ax else -1), 0 if ay == by else (1 if by > ay else -1))
+	var ids: Array[int] = []
+	var cursor := Vector2i(ax, ay)
+	for _tile in absi(bx - ax) + absi(by - ay) + 1:
+		var found: int = _wall_match(cursor.x, cursor.y, type_name, tier)
+		if found < 0:
+			return []
+		ids.append(found)
+		cursor += step
+	return ids
+
+
 func upgrade_wall_row_reason(id: int) -> String:
-	var ids: Array[int] = wall_row(id)
+	return upgrade_wall_span_reason(wall_row(id))
+
+
+# A whole row and a dragged span follow the same rules: one wall type and level,
+# nothing building or ruined, the next tier unlocked, and one payment for all of it.
+func upgrade_wall_span_reason(ids: Array[int]) -> String:
 	if ids.size() <= 1:
 		return "No matching wall row is connected here."
 	var total: Dictionary = {}
@@ -528,10 +565,13 @@ func upgrade_wall_row_reason(id: int) -> String:
 
 
 func upgrade_wall_row(id: int) -> bool:
-	notice = upgrade_wall_row_reason(id)
+	return upgrade_wall_span(wall_row(id))
+
+
+func upgrade_wall_span(ids: Array[int]) -> bool:
+	notice = upgrade_wall_span_reason(ids)
 	if not notice.is_empty():
 		return false
-	var ids: Array[int] = wall_row(id)
 	var total: Dictionary = {}
 	for wall_id: int in ids:
 		var b: Dictionary = get_building(wall_id)
