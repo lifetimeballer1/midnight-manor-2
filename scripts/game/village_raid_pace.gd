@@ -34,7 +34,7 @@ func _process(delta: float) -> void:
 			if spike_active:
 				spike_worst_tick = maxf(spike_worst_tick, float(Time.get_ticks_usec() - spike_start) / 1000.0)
 			_pace_acc -= step
-	_smooth_actors(delta)
+	# Actor interpolation lives in the base layer now (every frame, all modes).
 
 
 # The game places each model on its simulated spot every frame. During a raid the
