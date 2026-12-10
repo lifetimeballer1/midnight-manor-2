@@ -322,9 +322,10 @@ func _run() -> void:
 			break
 	check(twins_arrived, "both fallback workers reach their own ground")
 	check(tile_of(Vector2(blocked_a["x"], blocked_a["y"])) != tile_of(Vector2(blocked_b["x"], blocked_b["y"])), "both fallback workers physically stand apart")
-	var settled_a: Vector2i = tile_of(Vector2(blocked_a["x"], blocked_a["y"]))
 	step(twin, 2)
-	check(tile_of(Vector2(blocked_a["x"], blocked_a["y"])) == settled_a, "held fallback ground is not traded or re-rolled mid-shift")
+	# The worker may now be hauling its load to the Hall; its reserved
+	# fallback ground itself must not be traded or re-rolled mid-shift.
+	check(twin.work_position(blocked_a, twin_farm) == twin_stand_a, "held fallback ground is not traded or re-rolled mid-shift")
 
 	# --- reservations are primitive per-unit state that survives save and load ---
 	check(blocked_a["post"] == int(twin_farm["id"]) and blocked_b["post"] == int(twin_farm["id"]), "resolved reservation records its workplace on the unit")
