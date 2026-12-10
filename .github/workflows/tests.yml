@@ -1,8 +1,10 @@
 name: Tests
 
+# No push trigger: a branch push that also has a PR used to run this whole
+# workflow twice (push + pull_request) for the same commit, doubling queue
+# time. PRs are the gate; use workflow_dispatch to test a branch with no PR
+# yet, and web.yml calls this via workflow_call before deploying main.
 on:
-  push:
-    branches-ignore: [main] # main runs these through web.yml before deploying
   pull_request:
   workflow_dispatch:
   workflow_call:
@@ -10,13 +12,37 @@ on:
 permissions:
   contents: read
 
+# A newer commit on the same PR/ref cancels the stale run instead of
+# queueing behind it.
+concurrency:
+  group: tests-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   GODOT_VERSION: 4.7.2
   GODOT_STATUS: stable
+  SHARDS: 12
 
 jobs:
-  test:
+  python:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      # All Python suites, once, no Godot download needed (~0.2s locally).
+      - name: Python tests
+        run: python3 -m unittest discover -s tests -p 'test_*.py'
+
+  gdscript:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      # Keep every shard running after a failure so one run shows all the
+      # reds at once instead of fix-one-rerun-find-the-next cycles. The
+      # per-suite timeout below is what bounds a hanging suite.
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
     steps:
       - uses: actions/checkout@v4
 
@@ -36,19 +62,36 @@ jobs:
           sudo mv "Godot_v${GODOT_VERSION}-${GODOT_STATUS}_linux.x86_64" /usr/local/bin/godot
           godot --version
 
+      # Importing 800+ assets is the slow setup step. Cache .godot keyed on
+      # the exact asset/import inputs: code-only changes hit the cache, any
+      # asset change misses and imports fresh (no restore-keys, so a stale
+      # imported asset can never be restored).
+      - name: Cache imported project
+        uses: actions/cache@v4
+        with:
+          path: .godot
+          key: godot-import-${{ env.GODOT_VERSION }}-${{ hashFiles('art/**', 'audio/**', 'ui/**', '**/*.import', 'project.godot') }}
+
       - name: Import project
         run: godot --headless --editor --import --path .
 
-      - name: Python asset tests
-        run: python3 -m unittest tests/test_asset_verification.py
-
-      - name: GDScript suites
+      # Every tests/test_*.gd suite must exit 0 AND print its PASS marker.
+      # A GDScript runtime error does not quit the SceneTree, so a broken
+      # suite would otherwise hang; the timeout turns that into a failure.
+      # Suites are sharded deterministically by sorted index across the
+      # matrix (62 suites / 12 shards = 5-6 each), 2 at a time per runner.
+      # Normal suites finish in seconds (the old 2-3 minute greens); the
+      # 9+ minute reds were hanging suites burning the old 180s timeout.
+      # 60s is still ~20x a normal suite, and bounds a hang wave to ~2min.
+      - name: GDScript suites (shard ${{ matrix.shard }})
+        env:
+          SHARD: ${{ matrix.shard }}
         run: |
           run_suite() {
             t="$1"
             start=$(date +%s)
             rc=0
-            out=$(timeout 180 godot --headless --path . --script "res://$t" -- --no-save 2>&1) || rc=$?
+            out=$(timeout 60 godot --headless --path . --script "res://$t" -- --no-save 2>&1) || rc=$?
             secs=$(( $(date +%s) - start ))
             marker=$(echo "$out" | grep -E '\b(PASS|FAIL)\b' | tail -1 || true)
             if [ $rc -eq 0 ] && echo "$marker" | grep -q PASS; then
@@ -61,8 +104,26 @@ jobs:
           }
           export -f run_suite
           rm -f /tmp/failed_suites.txt
-          ls tests/test_*.gd | xargs -P 4 -I{} bash -c 'run_suite "$@"' _ {}
+          ls tests/test_*.gd | awk -v s="$SHARD" -v n="$SHARDS" '(NR - 1) % n == s' \
+            | tee /tmp/shard_suites.txt \
+            | xargs -P 2 -I{} bash -c 'run_suite "$@"' _ {}
+          echo "Shard $SHARD ran $(wc -l < /tmp/shard_suites.txt) suites"
           if [ -f /tmp/failed_suites.txt ]; then
             echo "Failed suites:"; cat /tmp/failed_suites.txt; exit 1
           fi
-          echo "All GDScript suites passed"
+          echo "All shard $SHARD suites passed"
+
+  # Single summary check with the old job name, so anything watching for
+  # "Tests / test" keeps working.
+  test:
+    needs: [python, gdscript]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Require Python and all GDScript shards green
+        run: |
+          echo "python: ${{ needs.python.result }}"
+          echo "gdscript: ${{ needs.gdscript.result }}"
+          [ "${{ needs.python.result }}" = "success" ] \
+            && [ "${{ needs.gdscript.result }}" = "success" ]
