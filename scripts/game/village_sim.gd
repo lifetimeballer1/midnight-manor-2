@@ -46,6 +46,17 @@ const UNSTAFFED_RATE: float = 0.35
 # Stock 0..1 lives on the building dict (additive save key; old saves read 1.0).
 const REGEN_VEIN_SECONDS: Dictionary = {"mine": 1200.0, "stone_quarry": 1200.0, "pond": 900.0}
 const REGEN_RECOVER_SECONDS: Dictionary = {"mine": 2400.0, "stone_quarry": 2400.0, "pond": 1200.0}   # workplace output with nobody posted (economy spine)
+# Farming depth: crop soil thins under work and recovers at rest, same language as
+# veins/ponds. Soil 0..1 lives on the building dict (additive save keys "soil"/"fallow";
+# old saves read rich and worked). A standing pasture's manure composts the fields
+# (recovery x2); growing wheat, berries and pasture together is rotation (drain x0.5).
+# Either one makes a staffed field sustainable; neither means tired soil and thin yield.
+const SOIL_TYPES: Array[String] = ["farm", "grove"]
+const SOIL_DRAIN_SECONDS: float = 1200.0
+const SOIL_RECOVER_SECONDS: float = 2400.0
+const FESTIVAL_COLLECT: int = 100        # one rich-soil haul this big starts a harvest festival
+const FESTIVAL_GAP_SECONDS: float = 600.0
+var festival_at: float = -1.0e9          # elapsed of the last harvest festival (saved, additive)
 const ESTATE_TILES_PER_HAND: int = 4
 const ESTATE_MAX_HANDS: int = 8
 var navigation_revision: int = 0
@@ -112,6 +123,8 @@ var vale_sworn: int = 0           # rivals sworn to the manor, set by the realm 
 var vale_united: bool = false     # Act XI, Unite the Vale, is done (saved)
 const VALE_BONUS: float = 0.05    # each sworn rival: +5% to every workplace's output
 var legacy_bonus: float = 1.0    # Moon Seals from Manor Renewal, set by the game from its legacy file (not saved here)
+var blessing_factors: Dictionary = {}  # shrine blessings {hearth, stone}, set by the realm layer (not saved)
+var relic_bonus: float = 1.0     # Ember Relic from a ruined temple, set by the realm layer (not saved)
 var raid_span: float = 240.0      # seconds the threat meter takes to fill after the last raid (saved)
 var region_progress: Dictionary = {}
 var next_id: int = 1
@@ -705,6 +718,10 @@ func collect(id: int) -> int:
 	b["reserve"] -= accepted
 	if accepted > 0:
 		notice = "+%d %s." % [accepted, str(resource).capitalize()]
+		if str(b["type"]) in SOIL_TYPES and accepted >= FESTIVAL_COLLECT and soil_of(b) >= 0.66 and not bool(b.get("fallow", false)) and elapsed - festival_at >= FESTIVAL_GAP_SECONDS:
+			festival_at = elapsed
+			needs.morale = minf(100.0, needs.morale + 5.0)
+			notice = "Harvest festival / rich soil, full baskets, +5 morale."
 		var point: Vector2 = center(b)
 		events.append({"kind": "collect", "resource": resource, "amount": accepted, "x": point.x, "y": point.y})
 	elif b["reserve"] >= 1:
@@ -1815,6 +1832,11 @@ func tick(dt: float) -> void:
 				var pace: float = clampf(rate / maxf(0.01, float(spec["rate"])), 0.0, 1.25)
 				var stock: float = regen_stock(b) - dt * pace / float(REGEN_VEIN_SECONDS[str(b["type"])]) + dt / float(REGEN_RECOVER_SECONDS[str(b["type"])])
 				b["regen_stock"] = clampf(stock, 0.0, 1.0)
+			if str(b["type"]) in SOIL_TYPES:
+				var soil_pace: float = clampf(rate / maxf(0.01, float(spec["rate"])), 0.0, 1.25)
+				var drain: float = soil_pace / SOIL_DRAIN_SECONDS * (0.5 if rotation_active() else 1.0)
+				var recover: float = 1.0 / SOIL_RECOVER_SECONDS * (2.0 if compost_active() else 1.0) * (3.0 if bool(b.get("fallow", false)) else 1.0)
+				b["soil"] = clampf(soil_of(b) + dt * (recover - drain), 0.0, 1.0)
 		for recipe: Dictionary in spec.get("refine", []):
 			_refine(recipe, dt)
 	for u in units:
@@ -1936,6 +1958,8 @@ func production_rate(b: Dictionary) -> float:
 	var spec: Dictionary = building_specs[b["type"]]
 	if spec.get("production") == null or float(b["hp"]) <= 0.0 or float(b["remaining"]) > 0.0:
 		return 0.0
+	if bool(b.get("fallow", false)):
+		return 0.0   # a resting field yields nothing while its soil recovers
 	var posted: int = 0
 	for u in units:
 		if int(u["workplace"]) == int(b["id"]) and u["hp"] > 0 and u["order"].is_empty() and not u["hold"] and not raid_active and not raid_warning:
@@ -1970,7 +1994,14 @@ func production_rate(b: Dictionary) -> float:
 	rate *= legacy_bonus
 	# Today's omen (village_daily.gd) may favour one resource.
 	rate *= daily.rate_for(str(spec.get("production", "")))
+	# Shrine blessings and the Ember Relic (exploration finds, realm layer sets the factors).
+	if str(spec.get("production", "")) == "food":
+		rate *= float(blessing_factors.get("hearth", 1.0))
+	if str(b["type"]) in ["mine", "stone_quarry"]:
+		rate *= float(blessing_factors.get("stone", 1.0))
+	rate *= relic_bonus
 	rate *= regen_factor(b)
+	rate *= soil_factor(b)
 	return rate
 
 
@@ -1997,6 +2028,66 @@ func regen_state(b: Dictionary) -> Dictionary:
 	if stock >= 0.33:
 		return {"state": "recovering", "label": "Recovering — the %s is thinning; rest restores it." % what, "stock": stock}
 	return {"state": "resting", "label": "Resting — the %s is thin; unstaff it a while to recover." % what, "stock": stock}
+
+
+# --- Farming depth: soil, compost, rotation, fallow ---
+func soil_of(b: Dictionary) -> float:
+	var saved: Variant = b.get("soil", 1.0)
+	return clampf(float(saved), 0.0, 1.0) if saved is int or saved is float else 1.0
+
+
+func soil_factor(b: Dictionary) -> float:
+	if str(b["type"]) not in SOIL_TYPES:
+		return 1.0
+	return 0.55 + 0.45 * soil_of(b)   # tired soil thins the yield, never to nothing
+
+
+func _standing(type: String) -> bool:
+	for b: Dictionary in buildings:
+		if str(b["type"]) == type and float(b["hp"]) > 0.0 and float(b["remaining"]) <= 0.0:
+			return true
+	return false
+
+
+# Manure from a standing pasture composts every crop field.
+func compost_active() -> bool:
+	return _standing("pasture")
+
+
+# Wheat, berries and grazing together: the village rotates its ground.
+func rotation_active() -> bool:
+	return _standing("farm") and _standing("grove") and _standing("pasture")
+
+
+func set_fallow(id: int, resting: bool) -> bool:
+	var b: Dictionary = get_building(id)
+	if b.is_empty() or str(b["type"]) not in SOIL_TYPES:
+		return false
+	b["fallow"] = resting
+	notice = "Field resting / the soil recovers while it lies fallow." if resting else "Field back to work."
+	revision += 1
+	return true
+
+
+# Same rich/tired/resting honesty as the regeneration trio, with the real numbers.
+func soil_state(b: Dictionary) -> Dictionary:
+	if str(b["type"]) not in SOIL_TYPES:
+		return {"state": "none", "label": "", "soil": 1.0}
+	var soil: float = soil_of(b)
+	var pct: int = roundi(soil * 100.0)
+	var help: Array[String] = []
+	if compost_active():
+		help.append("pasture compost is feeding it")
+	if rotation_active():
+		help.append("rotation is sparing it")
+	var tail: String = (" (" + ", ".join(PackedStringArray(help)) + ")") if not help.is_empty() else ""
+	if bool(b.get("fallow", false)):
+		return {"state": "resting", "label": "Soil %d%% — resting fallow, recovering%s." % [pct, tail], "soil": soil}
+	if soil >= 0.66:
+		return {"state": "rich", "label": "Soil %d%% — rich, full yield%s." % [pct, tail], "soil": soil}
+	if soil >= 0.33:
+		return {"state": "tired", "label": "Soil %d%% — tiring, yield thinning; rest it, or add pasture compost / rotation%s." % [pct, tail], "soil": soil}
+	return {"state": "resting", "label": "Soil %d%% — tired out; rest it fallow, or add pasture compost / rotation%s." % [pct, tail], "soil": soil}
 
 
 # What the village makes in a minute at today's pace, per resource and source:
@@ -2118,6 +2209,12 @@ func _unit_tick(u: Dictionary, dt: float) -> void:
 	if role == "builder":
 		_builder_tick(u, dt)
 		return
+	if float(u["carry"]) >= 1 and str(u["carry_resource"]) not in resources and str(u["carry_resource"]) not in world_specs.get("storageBase", {}):
+		# A load of nothing (a non-producing workplace's null production, saved
+		# by older builds) can never be banked: drop it instead of freezing
+		# at the Hall forever holding it.
+		u["carry"] = 0.0
+		u["carry_resource"] = ""
 	if float(u["carry"]) >= 1:
 		_clear_facing(u)
 		if _walk(u, _edge_goal(u, _hall()), dt):
@@ -2137,14 +2234,19 @@ func _unit_tick(u: Dictionary, dt: float) -> void:
 	_face_job(u, workplace)
 	if _walk(u, stand, dt):
 		u["phase"] = "work"
-		u["cooldown"] += dt
-		if u["cooldown"] >= 2 or float(workplace["reserve"]) >= float(carry_of(u)):
+		# Own timer, NOT u["cooldown"]: tick() decrements cooldown every tick
+		# for fighters, which cancelled this accumulation exactly, so workers
+		# only hauled once the reserve was completely full and extra hands at
+		# a workplace stood frozen while the first hand took every full load.
+		u["work_wait"] = float(u.get("work_wait", 0.0)) + dt
+		var production: Variant = building_specs[workplace["type"]].get("production")
+		if production != null and (float(u["work_wait"]) >= 2 or float(workplace["reserve"]) >= float(carry_of(u))):
 			var amount: int = mini(floori(float(workplace["reserve"])), carry_of(u))
 			if amount > 0:
 				workplace["reserve"] -= amount
 				u["carry"] = amount
-				u["carry_resource"] = str(building_specs[workplace["type"]]["production"])
-				u["cooldown"] = 0
+				u["carry_resource"] = str(production)
+				u["work_wait"] = 0.0
 
 
 # Builders pick a site, fetch what its bill still needs from the central stores, carry it over and
@@ -3193,7 +3295,7 @@ func export_state() -> Dictionary:
 		"completed_quests": completed_quests.duplicate(), "quest_progress": quest_progress.duplicate(true),
 		"optional_won": optional_won.duplicate(), "raid_stats": raid_stats.duplicate(true),
 		"elapsed": elapsed, "xp": xp, "wave": wave, "next_raid_at": next_raid_at, "raid_span": raid_span,
-		"raid_active": raid_active, "raid_warning": raid_warning, "next_id": next_id, "birth_timer": birth_timer, "moon_phase": moon_phase, "expansions": expansions.duplicate(), "seasons": seasons.state()}
+		"raid_active": raid_active, "raid_warning": raid_warning, "festival_at": festival_at, "next_id": next_id, "birth_timer": birth_timer, "moon_phase": moon_phase, "expansions": expansions.duplicate(), "seasons": seasons.state()}
 
 
 func _migrate(state: Dictionary) -> Dictionary:
@@ -3302,6 +3404,7 @@ func restore_state(state: Dictionary) -> bool:
 	var span: Variant = data.get("raid_span", 240.0)
 	raid_span = clampf(float(span), 60.0, 3600.0) if (span is float or span is int) else 240.0
 	moon_phase = MoonRules.clamp_phase(data.get("moon_phase", 0))
+	festival_at = float(data["festival_at"]) if data.get("festival_at") is int or data.get("festival_at") is float else -1.0e9
 	raid_active = data["raid_active"]
 	raid_warning = data["raid_warning"]
 	next_id = int(data["next_id"])
@@ -3379,6 +3482,8 @@ func _validate_state(state: Dictionary) -> bool:
 			if not _number(b.get(key)):
 				return false
 		var spec: Dictionary = building_specs[b["type"]]
+		if b.has("soil") and not _number(b["soil"]): return false
+		if b.has("fallow") and not b["fallow"] is bool: return false
 		if not materials.valid_site(b):
 			return false
 		for key in ["id", "size", "tier"]:
