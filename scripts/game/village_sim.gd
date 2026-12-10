@@ -2111,6 +2111,12 @@ func _unit_tick(u: Dictionary, dt: float) -> void:
 	if role == "builder":
 		_builder_tick(u, dt)
 		return
+	if float(u["carry"]) >= 1 and str(u["carry_resource"]) not in resources and str(u["carry_resource"]) not in world_specs.get("storageBase", {}):
+		# A load of nothing (a non-producing workplace's null production, saved
+		# by older builds) can never be banked: drop it instead of freezing
+		# at the Hall forever holding it.
+		u["carry"] = 0.0
+		u["carry_resource"] = ""
 	if float(u["carry"]) >= 1:
 		_clear_facing(u)
 		if _walk(u, _edge_goal(u, _hall()), dt):
@@ -2130,14 +2136,19 @@ func _unit_tick(u: Dictionary, dt: float) -> void:
 	_face_job(u, workplace)
 	if _walk(u, stand, dt):
 		u["phase"] = "work"
-		u["cooldown"] += dt
-		if u["cooldown"] >= 2 or float(workplace["reserve"]) >= float(carry_of(u)):
+		# Own timer, NOT u["cooldown"]: tick() decrements cooldown every tick
+		# for fighters, which cancelled this accumulation exactly, so workers
+		# only hauled once the reserve was completely full and extra hands at
+		# a workplace stood frozen while the first hand took every full load.
+		u["work_wait"] = float(u.get("work_wait", 0.0)) + dt
+		var production: Variant = building_specs[workplace["type"]].get("production")
+		if production != null and (float(u["work_wait"]) >= 2 or float(workplace["reserve"]) >= float(carry_of(u))):
 			var amount: int = mini(floori(float(workplace["reserve"])), carry_of(u))
 			if amount > 0:
 				workplace["reserve"] -= amount
 				u["carry"] = amount
-				u["carry_resource"] = str(building_specs[workplace["type"]]["production"])
-				u["cooldown"] = 0
+				u["carry_resource"] = str(production)
+				u["work_wait"] = 0.0
 
 
 # Builders pick a site, fetch what its bill still needs from the central stores, carry it over and
