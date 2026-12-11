@@ -42,7 +42,7 @@ void fragment() {
 	// Autumn creeps in from the map edge; big noise keeps the front ragged.
 	vec2 q = abs(wp) / (map_size * 0.5);
 	float edge = max(q.x, q.y);
-	float turn = smoothstep(0.05, 0.95, edge + (n_low - 0.5) * 0.85) * autumn;  # russet reaches the centre in drifts
+	float turn = smoothstep(0.05, 0.95, edge + (n_low - 0.5) * 0.85) * autumn;  // russet reaches the centre in drifts
 
 	vec3 green = mix(lush_a, lush_b, smoothstep(0.3, 0.7, n_mid));
 	vec3 gold = mix(gold_a, gold_b, smoothstep(0.3, 0.7, n_fine));

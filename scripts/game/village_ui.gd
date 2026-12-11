@@ -303,6 +303,10 @@ func button(text: String, action: Callable, parent: Node, minimum: float = 44.0)
 	var made := Button.new()
 	made.text = text
 	made.focus_mode = Control.FOCUS_ALL
+	# Menu rows live in scrolling sheets: a long row (a named villager, a hire cost) must
+	# ellipsize into the sheet's width, not force the sheet wider than a narrow phone.
+	made.clip_text = true
+	made.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	made.custom_minimum_size.y = maxf(MIN_HIT, minimum)
 	made.pressed.connect(action)
 	parent.add_child(made)

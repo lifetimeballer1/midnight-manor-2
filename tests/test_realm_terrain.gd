@@ -201,6 +201,11 @@ func _scene_checks() -> void:
 	for child: Node in game._realm_root.get_children():
 		if child.name.begins_with("BorderForest"):
 			forest += (child as MultiMeshInstance3D).multimesh.instance_count
+	# The border forest is streamed now: the nearest outer chunks (the
+	# edge ring) are loaded from the first frame, so count those too.
+	for chunk: Vector2i in game._realm_outer.keys():
+		for node: Node in game._realm_outer[chunk]:
+			forest += (node as MultiMeshInstance3D).multimesh.instance_count
 	check(forest > 300, "woods cover the foothills past the edge (%d trees)" % forest)
 	# Grass tufts only close up, within the phone cap.
 	game.target = Vector3(120.0, 0.0, -60.0)

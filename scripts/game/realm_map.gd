@@ -83,6 +83,11 @@ const CLEAR_WOOD: int = 12                # wood per cleared tile: ~45s of unsta
 const CLEAR_MAX: int = 512                # saved cleared-tile deltas cap
 const STUMP_SECONDS: float = 600.0        # stump shows this long after clearing
 const REGROW_SECONDS: float = 1800.0      # outside home claim, forest returns after this
+# Streaming expansion (slice 8): seeded outer chunks past the handcrafted realm edge.
+# Content is deterministic from (seed, chunk); saves store only player-change deltas.
+const STREAM_HALF: float = 512.0          # streamed world reaches this far from centre (1024 m square)
+const STREAM_DELTA_MAX: int = 256         # saved outer-chunk deltas cap
+const STREAM_FELLED_MAX: int = 64         # felled trees remembered per chunk
 # Raids: the manor's fighters march out and fight a neighbour.
 const RAID_COST: Dictionary = {"food": 20, "gold": 10}
 const RAID_MIN_FIGHTERS: int = 2
@@ -191,6 +196,8 @@ var finds: Array[Dictionary] = []          # seeded shrines/temples {id, kind, n
 var finds_found: Dictionary = {}           # find id -> elapsed when first offered at; additive save delta
 var blessings: Dictionary = {}             # blessing id -> elapsed when it fades; additive save delta
 var relics: Array[String] = []             # relic ids kept at the manor; additive save delta
+var stream_deltas: Dictionary = {}         # "cx,cz" -> {visited, felled:{index:at}}; additive save delta
+var stream_revision: int = 0               # bumps when outer deltas change (chunk rebuilds)
 var long_night: Dictionary = {}            # {cycle, wave, start_elapsed, next_at, active}
 var _next_outpost: int = 1
 var _elev := FastNoiseLite.new()
@@ -224,6 +231,8 @@ func generate(new_seed: int) -> void:
 	finds_found.clear()
 	blessings.clear()
 	relics.clear()
+	stream_deltas.clear()
+	stream_revision += 1
 	var rng := RandomNumberGenerator.new()
 	rng.seed = new_seed * 7919 + 13
 	_setup_river(rng)
@@ -1732,6 +1741,136 @@ func trees_in_chunk(chunk: Vector2i, density: float = 1.0) -> Array[Dictionary]:
 	return result
 
 
+# --- Streaming outer chunks (slice 8) ----------------------------------------------------------
+# Beyond the handcrafted 512 m realm the world runs on as seeded 64 m chunks to STREAM_HALF.
+# A chunk's trees/rocks are a pure function of (seed, chunk) — never saved. Only player
+# changes are deltas: chunks visited and trees felled (felled trees regrow lazily after
+# REGROW_SECONDS, computed on load from elapsed time; distant chunks never simulate).
+
+func stream_chunk_of(x: float, z: float) -> Vector2i:
+	return Vector2i(floori(x / TREE_CHUNK), floori(z / TREE_CHUNK))
+
+
+func stream_chunk_centre(chunk: Vector2i) -> Vector2:
+	return Vector2((float(chunk.x) + 0.5) * TREE_CHUNK, (float(chunk.y) + 0.5) * TREE_CHUNK)
+
+
+func _stream_key(chunk: Vector2i) -> String:
+	return "%d,%d" % [chunk.x, chunk.y]
+
+
+func _stream_chunk_from_key(key: String) -> Vector2i:
+	var parts: PackedStringArray = key.split(",")
+	if parts.size() != 2:
+		return Vector2i(9999, 9999)
+	return Vector2i(int(parts[0]), int(parts[1]))
+
+
+# Outer = any part past the realm edge, wholly inside the streamed square.
+func is_outer_chunk(chunk: Vector2i) -> bool:
+	var lo := Vector2(float(chunk.x), float(chunk.y)) * TREE_CHUNK
+	var hi: Vector2 = lo + Vector2.ONE * TREE_CHUNK
+	if lo.x < -STREAM_HALF or lo.y < -STREAM_HALF or hi.x > STREAM_HALF or hi.y > STREAM_HALF:
+		return false
+	return lo.x < -HALF or lo.y < -HALF or hi.x > HALF or hi.y > HALF
+
+
+# Outer chunks to keep loaded around a focus, nearest first, capped for the phone budget.
+# Pure: same focus/reach/cap always yields the same set, so load/unload is deterministic.
+func stream_wanted_chunks(focus: Vector2, reach: float, cap: int) -> Array[Vector2i]:
+	var wanted: Array[Vector2i] = []
+	var middle: Vector2i = stream_chunk_of(focus.x, focus.y)
+	var span: int = ceili(reach / TREE_CHUNK) + 1
+	for cz in range(middle.y - span, middle.y + span + 1):
+		for cx in range(middle.x - span, middle.x + span + 1):
+			var chunk := Vector2i(cx, cz)
+			if is_outer_chunk(chunk) and stream_chunk_centre(chunk).distance_to(focus) <= reach + TREE_CHUNK * 0.71:
+				wanted.append(chunk)
+	wanted.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return stream_chunk_centre(a).distance_squared_to(focus) < stream_chunk_centre(b).distance_squared_to(focus))
+	if wanted.size() > cap:
+		wanted.resize(cap)
+	return wanted
+
+
+func mark_stream_visited(chunk: Vector2i) -> bool:
+	if not is_outer_chunk(chunk):
+		return false
+	var key: String = _stream_key(chunk)
+	if stream_deltas.has(key):
+		return false
+	if stream_deltas.size() >= STREAM_DELTA_MAX:
+		return false
+	stream_deltas[key] = {"visited": elapsed, "felled": {}}
+	return true
+
+
+# Fell one generated tree (by its stable cell index) in an outer chunk: a saved delta only.
+func fell_stream_tree(chunk: Vector2i, index: int) -> bool:
+	if not is_outer_chunk(chunk) or index < 0:
+		return false
+	mark_stream_visited(chunk)
+	var delta: Dictionary = stream_deltas.get(_stream_key(chunk), {})
+	if delta.is_empty() or (delta["felled"] as Dictionary).size() >= STREAM_FELLED_MAX:
+		return false
+	(delta["felled"] as Dictionary)[str(index)] = elapsed
+	stream_revision += 1
+	return true
+
+
+func stream_readout() -> Dictionary:
+	var felled: int = 0
+	for key: Variant in stream_deltas:
+		felled += ((stream_deltas[key] as Dictionary).get("felled", {}) as Dictionary).size()
+	return {"visited": stream_deltas.size(), "felled": felled}
+
+
+# Deterministic outer scenery for one chunk, same entry shape as trees_in_chunk plus a
+# stable "index" (cell id) so deltas can name a tree. Only past the realm edge, so it
+# never duplicates the inner streamed trees; high peaks and the river stay bare.
+func outer_trees_in_chunk(chunk: Vector2i, density: float = 1.0) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	if not is_outer_chunk(chunk):
+		return result
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value * 104729 + chunk.x * 8191 + chunk.y * 271
+	var step: float = 4.0
+	var cells: int = int(TREE_CHUNK / step)
+	var corner := Vector2(float(chunk.x), float(chunk.y)) * TREE_CHUNK
+	var felled: Dictionary = (stream_deltas.get(_stream_key(chunk), {}) as Dictionary).get("felled", {})
+	for gz in cells:
+		for gx in cells:
+			var index: int = gz * cells + gx
+			var x: float = corner.x + (float(gx) + rng.randf_range(0.1, 0.9)) * step
+			var z: float = corner.y + (float(gz) + rng.randf_range(0.1, 0.9)) * step
+			var roll: float = rng.randf()
+			var shape: float = rng.randf()
+			var size: float = rng.randf_range(0.9, 1.9)
+			var turn: float = rng.randf_range(0.0, TAU)
+			var tone: int = rng.randi() % 9
+			if maxf(absf(x), absf(z)) <= HALF or maxf(absf(x), absf(z)) > STREAM_HALF:
+				continue
+			if felled.has(str(index)) and elapsed - float(felled[str(index)]) < REGROW_SECONDS:
+				continue   # still felled; regrowth is lazy, from elapsed time alone
+			var y: float = height_at(x, z)
+			if y < WATER_Y + 0.45 or y - BASE_Y > 30.0:
+				continue
+			if river_distance(x, z) < RIVER_HALF + RIVER_BANK + 3.0:
+				continue
+			var biome: String = _biome_for(x, z, y)
+			var chance: float = {"forest": 0.62, "meadow": 0.06, "wheat": 0.03, "rocky": 0.1}.get(biome, 0.0) * density
+			# Woods thin with altitude: foothills wooded, peaks bare rock.
+			chance *= 1.0 - smoothstep(14.0, 30.0, y - BASE_Y) * 0.85
+			if roll >= chance:
+				if biome == "rocky" and roll < chance + 0.06 * density:
+					result.append({"pos": Vector3(x, y, z), "scale": size * 0.9, "turn": turn, "round": false, "kind": 3, "tone": tone, "index": index})
+				continue
+			var kind: int = 1 if shape < 0.4 else (5 if shape < 0.5 else 0)
+			if biome == "rocky" and shape < 0.25:
+				kind = 6
+			result.append({"pos": Vector3(x, y, z), "scale": size, "turn": turn, "round": kind == 1, "kind": kind, "tone": tone, "index": index})
+	return result
+
+
 func _near_site(x: float, z: float, reach: float) -> bool:
 	for site: Dictionary in settlements:
 		if (site["centre"] as Vector2).distance_to(Vector2(x, z)) < reach:
@@ -1855,7 +1994,8 @@ func to_dict() -> Dictionary:
 		"allegiance": allegiance.duplicate(true),
 		"raid_mission": raid_mission.duplicate(true),
 		"long_night": long_night.duplicate(true),
-		"finds": {"found": finds_found.duplicate(), "blessings": blessings.duplicate(), "relics": relics.duplicate()}}
+		"finds": {"found": finds_found.duplicate(), "blessings": blessings.duplicate(), "relics": relics.duplicate()},
+		"stream": stream_deltas.duplicate(true)}
 
 
 # Regenerates the world from its seed, then restores each settlement's growth. Returns false and
@@ -1958,5 +2098,23 @@ func from_dict(data: Variant) -> bool:
 				for find: Dictionary in finds:
 					if str(find.get("relic", "")) == str(relic) and not has_relic(str(relic)):
 						relics.append(str(relic))
+	# Streaming deltas: additive; old saves have explored nothing beyond the edge.
+	var saved_stream: Variant = data.get("stream", {})
+	if saved_stream is Dictionary:
+		for key: Variant in (saved_stream as Dictionary):
+			if stream_deltas.size() >= STREAM_DELTA_MAX:
+				break
+			var chunk: Vector2i = _stream_chunk_from_key(str(key))
+			var entry: Variant = (saved_stream as Dictionary)[key]
+			if not is_outer_chunk(chunk) or not entry is Dictionary:
+				continue
+			var delta: Dictionary = {"visited": clampf(float((entry as Dictionary).get("visited", 0.0)), 0.0, elapsed), "felled": {}}
+			var felled_read: Variant = (entry as Dictionary).get("felled", {})
+			if felled_read is Dictionary:
+				for index: Variant in (felled_read as Dictionary):
+					if (delta["felled"] as Dictionary).size() >= STREAM_FELLED_MAX:
+						break
+					(delta["felled"] as Dictionary)[str(int(str(index)))] = clampf(float(felled_read[index]), 0.0, elapsed)
+			stream_deltas[_stream_key(chunk)] = delta
 	revision += 1
 	return true
