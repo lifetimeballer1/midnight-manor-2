@@ -35,6 +35,11 @@ func sheet_fits(sheet: Control, label: String) -> void:
 
 
 func _run() -> void:
+	# Headless: with stretch mode canvas_items/expand, root.size never yields
+	# the intended viewport (360x760 becomes 399x844: height pinned to the
+	# 844 base, width derived from aspect). Disable stretch so the viewport
+	# is exactly the size under test.
+	root.content_scale_mode = Window.CONTENT_SCALE_MODE_DISABLED
 	for view: Vector2i in [Vector2i(390, 844), Vector2i(360, 760), Vector2i(1280, 800)]:
 		root.size = view
 		game = load("res://scenes/game.tscn").instantiate()
