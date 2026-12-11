@@ -936,8 +936,25 @@ func _realm_stream_outer(focus: Vector2, reach: float, force: bool) -> void:
 			_realm_outer.erase(chunk)
 	var cap: int = REALM_OUTER_CHUNKS_LOW if _realm_phone else REALM_OUTER_CHUNKS
 	var wanted: Array[Vector2i] = realm.stream_wanted_chunks(focus, reach, cap)
-	for chunk: Vector2i in _realm_outer.keys():
+	# The camera starts at the village centre, so focus reach never touches
+	# the realm edge — yet the woods past the edge must be there from the
+	# first frame, as the old fixed border forest was. Keep a two-deep ring
+	# of outer chunks around the edge loaded at all times, as scenery: it
+	# is separate from the focus cap (the phone cap still bounds the
+	# streaming set that follows the camera), and it is never unloaded.
+	var edge_ring: Array[Vector2i] = []
+	for dir: Vector2 in [Vector2(1, 0), Vector2(-1, 0), Vector2(0, 1), Vector2(0, -1), Vector2(1, 1), Vector2(1, -1), Vector2(-1, 1), Vector2(-1, -1)]:
+		for depth: float in [32.0, 96.0]:
+			var chunk: Vector2i = realm.stream_chunk_of(dir.x * (RealmMap.HALF + depth), dir.y * (RealmMap.HALF + depth))
+			if realm.is_outer_chunk(chunk) and chunk not in edge_ring:
+				edge_ring.append(chunk)
+	for chunk: Vector2i in edge_ring:
 		if chunk not in wanted:
+			wanted.push_front(chunk)
+	if wanted.size() > cap + edge_ring.size():
+		wanted.resize(cap + edge_ring.size())
+	for chunk: Vector2i in _realm_outer.keys():
+		if chunk not in wanted and chunk not in edge_ring:
 			for node: Node in _realm_outer[chunk]:
 				node.queue_free()
 			_realm_outer.erase(chunk)
@@ -948,7 +965,10 @@ func _realm_stream_outer(focus: Vector2, reach: float, force: bool) -> void:
 		if not force and built >= REALM_OUTER_BUILDS_PER_POLL:
 			break
 		realm.mark_stream_visited(chunk)
-		_realm_outer[chunk] = _realm_build_trees(realm.outer_trees_in_chunk(chunk, 0.6 if _realm_phone else 1.0))
+		# Ring chunks are the visible border woods: plant them denser than
+		# the sparse outer wilds (same seeded/biome rules, higher chance).
+		var density: float = 1.5 if chunk in edge_ring else (0.6 if _realm_phone else 1.0)
+		_realm_outer[chunk] = _realm_build_trees(realm.outer_trees_in_chunk(chunk, density))
 		built += 1
 
 
