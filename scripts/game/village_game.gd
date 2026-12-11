@@ -2973,14 +2973,12 @@ func _fit_story_banner(vp: Vector2, safe: float, hud_bottom: float) -> void:
 		return   # its text has not been wrapped to its width yet; the next layout pass places it
 	if banner_panel.position.y + height + 8.0 <= top:
 		return
-	var y: float = maxf(hud_bottom + 6.0, top - height - 8.0)
-	banner_panel.position.y = y
-	var clear_top: float = y + height + 8.0
-	for sheet: PanelContainer in sheets:
-		if sheet.position.y < clear_top:
-			var bottom_edge: float = sheet.position.y + sheet.size.y
-			sheet.position.y = clear_top
-			sheet.size.y = maxf(120.0, bottom_edge - clear_top)
+	# The banner is a transient story plate (it retracts on its own after a few seconds); an open
+	# menu is the player's active focus and must keep the room the sheet was fitted to. On a short
+	# phone the banner would otherwise shrink a long menu to barely a third of the screen, so the
+	# banner steps aside instead of the sheet. The objective stays reachable in the dock and in
+	# the Chronicle menu, and the banner's own timer still retires it.
+	banner_panel.hide()
 
 
 func _clear_sidebar() -> void:
